@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-te8IaeJh6Hk8mato3vrBnK8DV7PO0ivL1Hci8CB0iKg=' 'sha256-iZua7WgHakZUyvli5jgKbrqYuJ3v6WZE0FipbV/UfVs=' 'sha256-xRh38eX0b1CQHqcF3M88ztdiE2s1utyAcaF1dMjYFok='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a1a66">
+<meta name="description" content="Connecting graduates. Tracking success. Building futures.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AlumniConnect">
+<meta property="og:description" content="Connecting graduates. Tracking success. Building futures.">
+<meta property="og:url" content="https://eboatapps.com/alumni/">
+<meta property="og:image" content="https://eboatapps.com/alumni/share.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%228%208%2074%2074%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2274%22%20height%3D%2274%22%20rx%3D%2216%22%20fill%3D%22%23fff%22%2F%3E%3Cg%20fill%3D%22%234e2ca7%22%3E%3Cpath%20d%3D%22M27.4%2045.7%2042.700%2053.100q2.300%201.100%204.600%200L62.600%2045.700v8.700c0%204.600-8%207.300-17.600%207.300s-17.600-2.700-17.600-7.300z%22%2F%3E%3Cpath%20d%3D%22M43%2028.6a2%202%200%201%200%204%200a2%202%200%201%200-4%200M33.9%2032.6a1.9%201.9%200%201%200%203.8%200a1.9%201.9%200%201%200-3.8%200M52.3%2033a1.9%201.9%200%201%200%203.8%200a1.9%201.9%200%201%200-3.8%200M23.65%2036.8a2.05%202.05%200%201%200%204.1%200a2.05%202.05%200%201%200-4.1%200M42.7%2035.7a2.3%202.3%200%201%200%204.6%200a2.3%202.3%200%201%200-4.6%200M62.4%2036.7a2%202%200%201%200%204%200a2%202%200%201%200-4%200M34.2%2041.2a2%202%200%201%200%204%200a2%202%200%201%200-4%200M51.6%2041.4a2%202%200%201%200%204%200a2%202%200%201%200-4%200M43%2045.9a2%202%200%201%200%204%200a2%202%200%201%200-4%200M66.4%2046.7a1.3%201.3%200%201%200%202.6%200a1.3%201.3%200%201%200-2.6%200M65.65%2053a2.05%202.05%200%201%200%204.1%200a2.05%202.05%200%201%200-4.1%200M62.7%2064a1.5%201.5%200%201%200%203%200a1.5%201.5%200%201%200-3%200M66.3%2066.3a1.5%201.5%200%201%200%203%200a1.5%201.5%200%201%200-3%200M70%2064a1.5%201.5%200%201%200%203%200a1.5%201.5%200%201%200-3%200%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%234e2ca7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20stroke-width%3D%222.100%22%20d%3D%22M42%2024.500q3-1.400%206%200l23.700%2010.700q3%201.400%200%202.800L48%2049.300q-3%201.400-6%200L18.300%2038q-3-1.400%200-2.800z%22%2F%3E%3Cpath%20stroke-width%3D%22.7%22%20d%3D%22M35.800%2032.600%2045%2028.600l9.200%204.400M45%2028.600v17.300M25.700%2036.800l10.100-4.200L45%2035.700l9.200-2.700%2010.200%203.700M25.700%2036.800l10.500%204.400%208.800-5.500%208.600%205.700-8.600%204.500-8.800-4.700%22%2F%3E%3Cpath%20stroke-width%3D%221%22%20d%3D%22M35.900%2032.600v8.600M67.700%2041v12M67.700%2053l-3.500%2011M67.700%2053v13.300M67.700%2053l3.800%2011%22%2F%3E%3Cpath%20stroke-width%3D%221.300%22%20d%3D%22m45%2035.700%2021.300%204.700q1.400.3%201.400%201.600%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<title>AlumniConnect</title>
+<script>(function helper(SCRIPT, SAVED) {
+  if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
+  const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined }).then(r => r.json());
+  /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
+  const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !/^public(Start|Home|Person|Invite|SignIn)$/.test(name)) throw err; return send(name, args); });
+  const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
+  const address = params => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : ''); };
+  window.google = { script: { run: run(), history: {
+    push: (state, params) => history.pushState(state, '', address(params)),
+    replace: (state, params) => history.replaceState(state, '', address(params)),
+    setChangeHandler: f => addEventListener('popstate', e => f({ state: e.state, location: { parameter: Object.fromEntries(new URLSearchParams(location.search)) } })),
+  } } };
+  const q = new URLSearchParams(location.search), key = q.get('u') || '';
+  let known = SAVED;
+  try { known = JSON.parse(localStorage.getItem('alumni-school')) || SAVED; } catch (err) { /* storage is off */ }
+  if (known.salt !== SAVED.salt || !known.lists.classes) known = SAVED;
+  window.ALUMNI_START = { page: q.get('page') === 'join' ? 'join' : 'home', key: /^[\w-]{40}$/.test(key) ? key : '' };
+  window.ALUMNI_DATA = known;
+  window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify(latest)); } catch (err) { /* storage is off */ } };
+})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"Test School","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","staffUrl":"https://script.google.com/macros/s/AKfycbzEsGXZC6WzPzQ8TVAbqiWjr3aEf26joPdoycK8FcqbILGzUI1fPMfBOdAXomKU5AcJwA/exec?page=staff","lists":{"programmes":["General Science","General Arts","Business","Home Economics","Visual Arts","Agricultural Science","Technical"],"classes":[],"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"ways":["Attend reunions and events","Mentor students","Give career talks","Offer jobs or internships","Help lead my year group","Support school projects"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes, all my details","Yes, only my name, year group and programme","No, leave me out"],"showName":["Yes, show my name","No, show me as Anonymous"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","klass","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","ways","listed","showName","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Class completed","Programme","Marital status","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Ways to take part","Shown to other alumni","Name beside contributions","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","klass","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","ways","listed","showName"]}});</script>
+<style>
+/* The look shared by the public page and the staff page. Change the colours here. */
+:root {
+  --ink: #15133f; --text: #26263f; --soft: #5b5d7a; --line: #dddef0; --wash: #f3f4fd; --tint: #edecfb;
+  --main: #4a1fb0; --main-dark: #35148a; --navy: #0d1f6e; --active: #4f46e5; --danger: #c0262d;
+  --green: #2a9d57; --blue: #2f7bf0; --orange: #e8743b; --violet: #8246d8; --grey: #8d93a6;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--wash); color: var(--text); font: 15px/1.45 "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3 { margin: 0; color: var(--ink); line-height: 1.25; font-weight: 700; }
+p { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+svg { display: block; flex: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.soft { color: var(--soft); }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(21, 19, 63, .05), 0 6px 18px rgba(21, 19, 63, .05); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; background: #fff; color: var(--ink); border: 1px solid #c3c5de; border-radius: 8px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: #f6f6fd; border-color: #a9acd0; }
+.btn.main { background: linear-gradient(180deg, #5426bf, var(--main-dark)); border-color: var(--main-dark); color: #fff; }
+.btn.main:hover { background: var(--main-dark); }
+.btn.danger { color: var(--danger); border-color: #e3a5a8; }
+.btn.danger.main { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.plain { border-color: transparent; background: none; color: var(--main); padding: 8px 10px; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.btn svg { width: 18px; height: 18px; }
+
+/* Form fields */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px 24px; }
+.field { grid-column: span 6; min-width: 0; }
+.field.third { grid-column: span 4; }
+.field.quarter { grid-column: span 3; }
+.field.start { grid-column: 1 / span 6; } /* begins a new line */
+.field.third.start { grid-column: 1 / span 4; }
+.field.long { grid-column: span 8; }
+.motto > span { display: inline-block; white-space: pre; }
+.field.whole { grid-column: 1 / -1; }
+.field > label:not(.btn, .agree), .field > .label, legend { display: block; margin: 0 0 5px; padding: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.req { color: #d92d3a; }
+.opt { font-weight: 400; color: var(--soft); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.box, .in { width: 100%; min-height: 42px; background: #fff; border: 1px solid #b5b8d3; border-radius: 8px; }
+.in { padding: 8px 13px; }
+textarea.in { min-height: 90px; resize: vertical; }
+select.in { appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2315133f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.box { display: flex; align-items: center; padding-left: 12px; gap: 9px; }
+.box > svg { width: 18px; height: 18px; color: var(--ink); }
+.box .in { border: 0; padding-left: 0; min-height: 40px; background-color: transparent; min-width: 0; outline: 0; }
+.in:focus, .box:focus-within { border-color: var(--active); box-shadow: 0 0 0 3px rgba(79, 70, 229, .18); outline: 0; }
+.box .in:focus { box-shadow: none; }
+.eye { display: grid; place-items: center; flex: none; width: 42px; height: 40px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--soft); }
+.eye:hover { color: var(--main); }
+.hint { margin-top: 5px; font-size: 13px; color: var(--soft); }
+.wrong { margin-top: 5px; font-size: 13.5px; font-weight: 600; color: var(--danger); }
+.field.bad .in, .field.bad .box { border-color: var(--danger); }
+.field.bad .box .in { border: 0; }
+.date { display: grid; grid-template-columns: 1fr 1.65fr 1.2fr; gap: 8px; }
+.date select.in { padding-left: 11px; padding-right: 27px; background-position: right 8px center; }
+.place { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+.phone { position: relative; padding-left: 0; gap: 0; }
+.phone .flag { position: relative; display: flex; align-items: center; gap: 5px; align-self: stretch; padding: 0 6px 0 11px; }
+.phone .flag select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.phone .flag:focus-within { outline: 3px solid #7aa7ff; outline-offset: -3px; border-radius: 8px; }
+.phone .flag svg { width: 22px; height: 16px; }
+.phone .flag svg.caret { width: 14px; height: 14px; }
+.phone .code { padding: 0 6px 0 2px; }
+.other { margin-top: 8px; }
+
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.choices.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(215px, (100% - 21px) / 3)), 1fr)); } /* three in a row at most */
+.choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; background: #fff; border: 1px solid #c3c5de; border-radius: 10px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.choice:hover { border-color: var(--active); }
+.choice input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--main); }
+.choice:has(input:checked) { border-color: var(--main); background: #f3f0fe; box-shadow: inset 0 0 0 1px var(--main); }
+.choice:has(input:focus-visible) { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+.choice input:focus-visible { outline: 0; }
+.field.bad .choice { border-color: #e0a0a3; }
+.two { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+/* The step-by-step form */
+.wizard { overflow: hidden; }
+.form-head { display: flex; align-items: center; gap: 18px; padding: 18px 26px; background: linear-gradient(100deg, #2c1586 0%, #5a35c4 62%, #7a55d6 100%); color: #fff; }
+.form-head > svg { width: 60px; height: 60px; }
+.form-head h1, .form-head h2 { color: #fff; font-size: 25px; }
+.form-head p { margin-top: 3px; font-size: 15px; }
+.badge { margin-left: auto; max-width: 210px; padding: 8px 16px; border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 12px; font-weight: 600; font-size: 14.5px; line-height: 1.25; text-align: center; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); padding: 18px 14px 14px; border-bottom: 1px solid var(--line); }
+.steps li { position: relative; text-align: center; }
+.steps li + li::before { content: ""; position: absolute; top: 16px; right: calc(50% + 21px); left: calc(-50% + 21px); height: 2px; background: #cdcfe6; }
+.steps li.now::before, .steps li.done::before { background: var(--main); }
+.steps button { display: block; position: relative; width: 100%; padding: 0; background: none; border: 0; font-size: 13.5px; line-height: 1.25; color: var(--soft); }
+.steps button:disabled { cursor: default; color: var(--soft); }
+.steps i { display: grid; place-items: center; width: 33px; height: 33px; margin: 0 auto 7px; border: 1.5px solid #a9acc9; border-radius: 50%; background: #fff; font-style: normal; font-size: 15px; }
+.steps .now i { background: var(--main); border-color: var(--main); color: #fff; font-weight: 700; }
+.steps .done i { border-color: var(--main); color: var(--main); }
+.steps .done svg { width: 17px; height: 17px; }
+.steps .now button { color: var(--ink); font-weight: 700; }
+.step-now { display: none; }
+.form-body { padding: 18px 26px 0; }
+.step > h2, .step > h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 11px 16px; background: var(--tint); border-radius: 10px; font-size: 18px; outline: 0; }
+.step > h2 svg, .step > h3 svg { width: 24px; height: 24px; color: var(--main); }
+.sub-title { grid-column: 1 / -1; margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 16px; }
+.form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 26px 24px; }
+.form-foot .gap { flex: 1; }
+.photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.photo .face { width: 64px; height: 64px; }
+.photo label.btn { cursor: pointer; }
+.photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo:has(input:focus-visible) label.btn { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+.agree { display: flex; gap: 11px; align-items: flex-start; }
+.agree input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--main); }
+.sum { border: 1px solid var(--line); border-radius: 10px; }
+.sum summary { padding: 12px 16px; font-weight: 600; color: var(--main); cursor: pointer; }
+.sum dl { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 7px 18px; margin: 0; padding: 4px 16px 16px; }
+.sum dt { color: var(--soft); }
+.sum dd { margin: 0; overflow-wrap: anywhere; }
+.trap { position: absolute; left: -9999px; }
+.problem { margin: 16px 26px 0; padding: 12px 16px; border: 1px solid #e3a5a8; border-radius: 10px; background: #fdf0f0; color: #8f1a20; font-weight: 600; }
+
+.face { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: #dcd6fb; color: #43209c; font-weight: 700; object-fit: cover; overflow: hidden; }
+.face svg { width: 55%; height: 55%; }
+
+/* Coloured number cards */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.stat { display: flex; align-items: center; gap: 14px; min-height: 104px; padding: 16px 20px; border: 0; border-radius: 14px; color: #fff; text-align: left; text-decoration: none; box-shadow: 0 4px 12px rgba(21, 19, 63, .12); }
+.stat > svg { width: 42px; height: 42px; stroke-width: 1.5; }
+.stat span, .stat b { display: block; }
+.stat .name { font-size: 15.5px; font-weight: 600; }
+.stat > :not(svg) { flex: 1; min-width: 0; container-type: inline-size; }
+.stat b { margin: 1px 0; font-size: 20px; font-size: min(30px, 175cqi / var(--n, 5)); line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.stat .part { font-size: 15.5px; font-weight: 600; }
+button.stat:hover { filter: brightness(1.06); }
+.stat.purple { background: linear-gradient(135deg, #8455ee, #6a3ad6); }
+.stat.green { background: linear-gradient(135deg, #1b9048, #147a3a); }
+.stat.amber { background: linear-gradient(135deg, #bd7407, #a05c00); }
+.stat.blue { background: linear-gradient(135deg, #2f78ee, #1d5fd0); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pills button { min-height: 40px; padding: 8px 20px; background: none; border: 0; border-radius: 9px; font-weight: 600; color: var(--ink); }
+.pills button:hover { background: var(--tint); }
+.pills button[aria-selected=true] { background: linear-gradient(180deg, #5426bf, var(--main-dark)); color: #fff; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: 11px 14px; background: #eeeefa; text-align: left; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.table td { padding: 11px 14px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.table tbody tr:first-child td { border-top: 0; }
+.table .right { text-align: right; font-variant-numeric: tabular-nums; }
+.table strong { color: var(--ink); font-weight: 700; }
+.tag { display: inline-block; padding: 3px 13px; border-radius: 20px; font-size: 13.5px; font-weight: 600; white-space: nowrap; background: #e8e9f1; color: #4c5068; }
+.tag.red { background: #fde0e2; color: #9c1b27; } .tag.green { background: #d5f3df; color: #14663a; } .tag.blue { background: #dbe8ff; color: #1d4fbf; }
+.tag.orange { background: #ffe6d6; color: #a34410; } .tag.violet { background: #e9defd; color: #5b2bb0; }
+.empty { padding: 36px 20px; text-align: center; color: var(--soft); }
+.empty > svg { width: 40px; height: 40px; margin: 0 auto 10px; color: #a9acc9; }
+.searchbox { flex: 1 1 260px; max-width: 420px; }
+
+/* A menu that drops down, and the button that opens it */
+.who { display: flex; align-items: center; gap: 9px; padding: 4px 6px; background: none; border: 0; border-radius: 24px; font-weight: 600; font-size: 16px; color: var(--ink); }
+.who:hover { background: var(--tint); }
+.who .face { width: 42px; height: 42px; background: #4b3fd0; color: #fff; }
+.drop { position: absolute; z-index: 30; min-width: 270px; margin: 0; padding: 7px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 36px rgba(21, 19, 63, .2); }
+.drop button, .drop a, .drop li { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; background: none; border: 0; border-radius: 8px; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+.drop button:hover, .drop a:hover, .drop li:hover, .drop li[aria-selected=true] { background: var(--tint); }
+.drop p { padding: 10px 12px; }
+.drop svg { width: 19px; height: 19px; color: var(--main); }
+
+/* One person: who it is, and lists of what is known */
+.id-card { display: flex; flex-wrap: wrap; gap: 20px 26px; align-items: center; padding: 4px 0 20px; }
+.id-card .face { width: 132px; height: 132px; border-radius: 12px; font-size: 44px; }
+.id-card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 25px; }
+.id-card .id { margin: 2px 0 8px; font-size: 14px; color: #6a6c93; }
+.id-card .way { display: flex; align-items: center; gap: 13px; padding: 3px 0; font-size: 16px; overflow-wrap: anywhere; }
+.id-card .way a { color: inherit; }
+.id-card .way svg { color: #33318a; }
+.id-card .row { margin-left: auto; align-self: flex-start; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.id-card > * { min-width: 0; overflow-wrap: anywhere; }
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+.facts { margin: 0; padding: 14px 18px; background: #f7f7fe; border-radius: 12px; }
+.facts div { display: grid; grid-template-columns: 22px minmax(110px, 172px) minmax(0, 1fr); gap: 6px 14px; align-items: start; padding: 7px 0; }
+.facts.tinted div, .facts.bare div { grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); }
+.facts svg { color: #2b2a63; }
+.facts dt { font-weight: 600; color: var(--ink); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.flagged { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 11px 16px; background: #fff3e4; border: 1px solid #f1cfa3; border-radius: 10px; color: #7a3d06; font-weight: 600; }
+.flagged span { flex: 1; min-width: 200px; }
+.wait { display: grid; place-items: center; gap: 14px; padding: 90px 20px; color: var(--main); font-weight: 600; text-align: center; }
+.wait .spin { width: 34px; height: 34px; border-width: 4px; }
+
+/* Bars that lie down: a name, a figure and a bar under them */
+.bar + .bar { margin-top: 13px; }
+.bar .line { display: flex; gap: 16px; justify-content: space-between; align-items: baseline; }
+.bar .line > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.bar .line > :last-child { flex: none; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.track { height: 10px; margin-top: 5px; background: #e9e9f6; border-radius: 0 5px 5px 0; overflow: hidden; }
+.fill { height: 100%; min-width: 3px; background: var(--violet); border-radius: 0 5px 5px 0; }
+
+/* Messages */
+#toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); }
+#toast div { padding: 12px 20px; background: #15133f; color: #fff; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 24px rgba(21, 19, 63, .3); }
+#toast .bad { background: #8f1a20; }
+dialog { width: min(560px, calc(100vw - 28px)); max-width: none; max-height: calc(100vh - 40px); padding: 0; border: 0; border-radius: 16px; color: inherit; box-shadow: 0 24px 60px rgba(21, 19, 63, .35); }
+dialog::backdrop { background: rgba(21, 19, 63, .5); }
+dialog h2 { padding: 20px 24px 0; font-size: 20px; }
+dialog .say { padding: 10px 24px 0; }
+dialog .foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 20px 24px 22px; }
+.spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+@media (max-width: 720px) {
+  .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 0; padding: 14px; }
+  .stat > svg { width: 28px; height: 28px; }
+  .stat > :not(svg) { flex: none; width: 100%; }
+  .stat b { font-size: 18px; font-size: min(24px, 175cqi / var(--n, 5)); }
+  .stat .name, .stat .part { font-size: 14px; }
+  .field, .field.third, .field.long, .field.start, .field.third.start { grid-column: 1 / -1; }
+  .field.quarter { grid-column: span 6; }
+  .grid { column-gap: 12px; } /* the gaps of 12 columns must fit too */
+  .place { grid-template-columns: 1fr; }
+  .date { grid-template-columns: 1.05fr 1.85fr 1.25fr; gap: 6px; }
+  .date select.in { padding-left: 9px; padding-right: 22px; background-position: right 5px center; }
+  dialog { width: min(560px, calc(100vw - 16px)); }
+  dialog h2 { padding: 18px 16px 0; }
+  dialog .say { padding: 10px 16px 0; }
+  dialog .foot { padding: 18px 16px; }
+  .in, .box .in { font-size: 16px; } /* smaller text makes iPhones zoom in */
+  .form-head { padding: 16px; gap: 13px; flex-wrap: wrap; }
+  .form-head > svg { width: 42px; height: 42px; }
+  .form-head > div { flex: 1; min-width: 0; }
+  .form-head h1, .form-head h2 { font-size: 20px; }
+  .form-head p { font-size: 14px; }
+  .form-head .badge { display: none; }
+  .steps { padding: 14px 8px 4px; border: 0; }
+  .steps button span { display: none; }
+  .steps li + li::before { right: calc(50% + 19px); left: calc(-50% + 19px); }
+  .step-now { display: block; padding: 4px 16px 12px; border-bottom: 1px solid var(--line); text-align: center; font-weight: 600; color: var(--ink); }
+  .form-body { padding: 14px 16px 0; }
+  .form-foot { padding: 18px 16px 20px; }
+  .problem { margin: 14px 16px 0; }
+  .sum dl { grid-template-columns: 1fr; gap: 1px; }
+  .sum dd { margin-bottom: 9px; }
+  .id-card { gap: 14px; }
+  .id-card > .face + div { flex: 1 1 190px; }
+  .id-card .face { width: 84px; height: 84px; font-size: 30px; }
+  .id-card h2 { font-size: 21px; }
+  .id-card .row { width: 100%; margin: 0; }
+  .facts div { grid-template-columns: 22px minmax(0, 1fr); }
+  .facts dd { grid-column: 2; }
+  .facts.tinted div, .facts.bare div { grid-template-columns: 1fr; gap: 0; }
+  .facts.tinted dd, .facts.bare dd { grid-column: 1; }
+}
+@media (max-width: 345px) { .field.quarter { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+</style>
+<script>
+/* Tools shared by both pages. Whatever people type is always added as text, never as HTML. */
+
+/* The name of the system, and the words under it. Code.gs holds the same name. */
+const BRAND = 'AlumniConnect', MOTTO = ['Connecting graduates.', 'Tracking success.', 'Building futures.'];
+
+const ICONS = {
+  home: '<path d="M3 11.5 12 3.5l9 8"/><path d="M5.2 9.6V20.5h4.6v-6h4.4v6h4.6V9.6"/>',
+  users: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.8-6 6.5-6s6.5 2.4 6.5 6"/><path d="M15.6 4.7a3.6 3.6 0 0 1 0 6.6M17.6 14.4c2.4.8 3.9 2.8 3.9 5.6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 3.3-6.8 8-6.8s8 2.8 8 6.8"/>',
+  adduser: '<circle cx="9.5" cy="8" r="4"/><path d="M2 20.5c0-4 3-6.8 7.5-6.8 1.5 0 2.8.3 3.9.8"/><path d="M18 14.5v6M15 17.5h6"/>',
+  chart: '<path d="M2.5 20.5h19"/><path d="M5.5 17v-6M10 17V7M14.5 17v-4M19 17V4"/>',
+  pulse: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6.5 13.5 3.2-4 3 3.6L17.500 8"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.500v2.900M12 18.600v2.900M2.500 12h2.900M18.600 12h2.900M5.300 5.300l2 2M16.700 16.700l2 2M5.300 18.700l2-2M16.700 7.300l2-2"/>',
+  money: '<rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 9.800v4.400M18 9.800v4.400"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.800 2H4.200z"/><path d="M10 21.300a2.200 2.200 0 0 0 4 0"/>',
+  down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m15 5.500-6.500 6.500 6.500 6.500"/>', right: '<path d="m9 5.500 6.500 6.500L9 18.500"/>',
+  back: '<path d="M20.500 12h-17M10 5l-7 7 7 7"/>', next: '<path d="M3.500 12h17M14 5l7 7-7 7"/>',
+  search: '<circle cx="10.800" cy="10.800" r="6.800"/><path d="m20.500 20.500-4.900-4.900"/>',
+  plus: '<path d="M12 4.500v15M4.500 12h15"/>', check: '<path d="m4.500 12.500 5 5 10-11"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  save: '<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>',
+  filter: '<path d="M4 5h16l-6.200 7.300v6.200l-3.600 2v-8.200z"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  edit: '<path d="m4 20 1-4.500L16.300 4.200a2 2 0 0 1 2.800 0l.7.7a2 2 0 0 1 0 2.800L8.500 19z"/><path d="m14.300 6.200 3.500 3.500"/>',
+  print: '<path d="M7 9V3.500h10V9"/><path d="M7 17H4.500A1.500 1.500 0 0 1 3 15.500v-5A1.500 1.500 0 0 1 4.500 9h15a1.500 1.500 0 0 1 1.500 1.500v5a1.500 1.500 0 0 1-1.500 1.500H17"/><path d="M7 14h10v6.500H7z"/>',
+  phone: '<path d="M6.600 3.500H4.900c-.9 0-1.600.8-1.500 1.700.6 8.400 7 14.800 15.400 15.400.9.100 1.700-.6 1.700-1.500v-2.700c0-.7-.4-1.200-1-1.400l-3-1c-.5-.2-1.100 0-1.500.4l-1 1.200a13 13 0 0 1-5.600-5.600l1.200-1c.4-.4.6-1 .4-1.500l-1-3c-.2-.6-.7-1-1.400-1z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7.200 8.500 6.300 8.500-6.300"/>',
+  pin: '<path d="M12 21.500s7-6.300 7-11.700a7 7 0 0 0-14 0c0 5.400 7 11.700 7 11.700z"/><circle cx="12" cy="9.800" r="2.600"/>',
+  work: '<rect x="3" y="7.500" width="18" height="12.500" rx="2"/><path d="M8.500 7.500V5.500A1.500 1.500 0 0 1 10 4h4a1.500 1.500 0 0 1 1.500 1.500v2M3 13h18M12 12v2.400"/>',
+  office: '<path d="M4 21V8.500L12 4l8 4.500V21M2.500 21h19M9.500 21v-4.500h5V21M8 11h.01M12 11h.01M16 11h.01M8 14h.01M16 14h.01"/>',
+  ring: '<circle cx="12" cy="15" r="6"/><path d="M9.600 3h4.800L16.300 5.500 12 9 7.700 5.500z"/>',
+  book: '<path d="M12 6.500C10.500 5 8 4.500 3.500 4.500v13.500c4.500 0 7 .5 8.500 2 1.500-1.500 4-2 8.500-2V4.500c-4.500 0-7 .5-8.500 2zM12 6.500V20"/>',
+  calendar: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  copy: '<rect x="8.500" y="8.500" width="12" height="12" rx="2"/><path d="M15.500 8.500v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>',
+  chat: '<path d="m3.500 20.500 1.300-4.400A8.500 8.500 0 1 1 8 19.300z"/><path d="M8.500 10.500h7M8.500 13.500h4.500"/>',
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M11 9v12"/>',
+  menu: '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.300 2"/>',
+  alert: '<path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4.500M12 17.300h.01"/>',
+  camera: '<path d="M4 7.500h3L8.500 5h7L17 7.500h3A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.600"/>',
+  bin: '<path d="M4.500 6.500h15M9 6.500V4h6v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  open: '<path d="M13 4.500h6.500V11M19.500 4.500 11 13M17 14v5.500H4.500V7H10"/>',
+  hands: '<path d="M12 20.500s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7.300 4.500 4.500 0 0 1 20 10c0 5.800-8 10.500-8 10.500z"/>',
+  lock: '<rect x="4.500" y="10.500" width="15" height="10" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.300v2.400"/>',
+  eyeoff: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/>',
+  shield: '<path d="M12 3 4.500 6v5.500c0 4.600 3.200 8 7.500 9.500 4.300-1.500 7.500-4.900 7.500-9.500V6z"/><path d="m8.700 12.200 2.300 2.300 4.300-4.700"/>',
+  close: '<path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/>',
+  exit: '<path d="M14 4.500H6A1.500 1.500 0 0 0 4.500 6v12A1.500 1.500 0 0 0 6 19.500h8M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/>',
+  table: '<rect x="3" y="4.500" width="18" height="15" rx="2"/><path d="M3 9.500h18M3 14.500h18M9.500 9.500v10"/>',
+};
+const PICTURES = {
+  logo: '<svg viewBox="8 8 74 74"><rect x="8" y="8" width="74" height="74" rx="16" fill="#fff"/><g fill="#4e2ca7"><path d="M27.4 45.7 42.700 53.100q2.300 1.100 4.600 0L62.600 45.700v8.700c0 4.600-8 7.300-17.600 7.300s-17.600-2.700-17.600-7.300z"/><path d="M43 28.6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M33.9 32.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M52.3 33a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M23.65 36.8a2.05 2.05 0 1 0 4.1 0a2.05 2.05 0 1 0-4.1 0M42.7 35.7a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M62.4 36.7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M34.2 41.2a2 2 0 1 0 4 0a2 2 0 1 0-4 0M51.6 41.4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M43 45.9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M66.4 46.7a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M65.65 53a2.05 2.05 0 1 0 4.1 0a2.05 2.05 0 1 0-4.1 0M62.7 64a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M66.3 66.3a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M70 64a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0"/><g fill="none" stroke="#4e2ca7" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.100" d="M42 24.500q3-1.400 6 0l23.700 10.700q3 1.400 0 2.800L48 49.300q-3 1.400-6 0L18.300 38q-3-1.400 0-2.800z"/><path stroke-width=".7" d="M35.800 32.600 45 28.600l9.200 4.400M45 28.600v17.300M25.700 36.800l10.100-4.200L45 35.700l9.200-2.700 10.200 3.700M25.700 36.800l10.500 4.400 8.800-5.500 8.600 5.700-8.600 4.500-8.800-4.700"/><path stroke-width="1" d="M35.900 32.600v8.600M67.700 41v12M67.700 53l-3.500 11M67.700 53v13.300M67.700 53l3.800 11"/><path stroke-width="1.300" d="m45 35.700 21.300 4.700q1.400.3 1.400 1.600"/></g></g></svg>',
+  cap: '<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 7 1.500 17.500 24 28l18-8.400V33h3V18.100l1.500-.6z"/><path d="M10 25v9.500c0 3.600 6.300 6.500 14 6.500s14-2.900 14-6.500V25l-14 6.500z"/></svg>',
+  ghana: '<svg viewBox="0 0 22 16"><path fill="#ce1126" d="M0 0h22v5.400H0z"/><path fill="#fcd116" d="M0 5.300h22v5.400H0z"/><path fill="#006b3f" d="M0 10.600h22V16H0z"/><path d="m11 5 .8 2.300h2.400l-1.900 1.500.7 2.300-2-1.400-2 1.400.7-2.300-1.900-1.500h2.400z"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg>',
+  school: '<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+    '<g fill="#fff"><path opacity=".16" d="M0 150V96c14-9 22-6 32-12 12-7 20-3 30-9 10-5 20 0 30-6h76c10 6 20 1 30 6 10 6 18 2 30 9 10 6 18 3 32 12v54z"/>' +
+    '<path opacity=".34" d="M12 78h72v52H12zM176 78h72v52h-72z"/><path opacity=".5" d="M8 78 18 69h62l8 9zM172 78l8-9h62l10 9z"/>' +
+    '<path opacity=".42" d="M84 66h92v64H84z"/><path opacity=".72" d="m76 66 54-25 54 25z"/><path opacity=".6" d="M78 66h104v5H78z"/>' +
+    '<path opacity=".8" d="M90 71h6v51h-6zM105 71h6v51h-6zM149 71h6v51h-6zM164 71h6v51h-6zM119 71h5v51h-5zM136 71h5v51h-5z"/>' +
+    '<path opacity=".62" d="M80 122h100v4H80zM74 126h112v4H74z"/><path opacity=".7" d="M129.300 20h1.400v22h-1.400z"/><path opacity=".85" d="M130.700 21h15l-4 4.500 4 4.500h-15z"/></g>' +
+    '<g fill="#1c0f63" opacity=".5"><path d="M125.500 96h9v26h-9zM20 86h7v11h-7zM33 86h7v11h-7zM46 86h7v11h-7zM59 86h7v11h-7zM72 86h7v11h-7zM20 106h7v11h-7zM33 106h7v11h-7zM46 106h7v11h-7zM59 106h7v11h-7zM72 106h7v11h-7z"/>' +
+    '<path d="M181 86h7v11h-7zM194 86h7v11h-7zM207 86h7v11h-7zM220 86h7v11h-7zM233 86h7v11h-7zM181 106h7v11h-7zM194 106h7v11h-7zM207 106h7v11h-7zM220 106h7v11h-7zM233 106h7v11h-7z"/><circle cx="130" cy="57" r="4.500"/></g>' +
+    '<g fill="#2a1580" opacity=".55"><path d="M0 130h260v20H0z"/><circle cx="6" cy="112" r="13"/><circle cx="254" cy="112" r="13"/><path d="M5 118h2.500v14H5zM252.500 118h2.500v14h-2.500z"/></g></svg>',
+};
+
+function svg(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html; /* only the drawings above, never anything typed by people */
+  const s = t.content.firstChild;
+  s.setAttribute('aria-hidden', 'true');
+  return s;
+}
+const icon = name => svg('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>');
+const picture = name => svg(PICTURES[name]);
+
+const AS_IS = ['value', 'checked', 'disabled', 'hidden', 'selected', 'open'];
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => {
+    if (v === undefined || v === null || v === false) return;
+    if (k.slice(0, 2) === 'on' || AS_IS.includes(k)) e[k] = v;
+    else if (k === 'class') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  });
+  e.append(...kids.flat(5).filter(Boolean)); /* a 0 here is a condition that was not met, never something to show */
+  return e;
+}
+
+const motto = () => el('span', { class: 'motto' }, MOTTO.map(line => el('span', {}, line + ' '))); /* each sentence stays on one line */
+const num = n => Number(n).toLocaleString('en-GB');
+const cash = n => 'GH' + String.fromCharCode(8373) + ' ' + n.toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const sized = text => '--n:' + text.length; /* long amounts get smaller letters, so that they fit their card */
+const share = (n, of) => { const p = of ? 100 * n / of : 0; return (p > 0 && p < .05 ? '<0.1' : p.toFixed(1).replace('.0', '')) + '%'; };
+const plural = (n, one, many) => num(n) + ' ' + (n === 1 ? one : many || one + 's');
+const total = (list, pick) => list.reduce((sum, x) => sum + pick(x), 0);
+const dateText = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const dayText = text => {
+  const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || '');
+  return p ? dateText(new Date(+p[1], p[2] - 1, +p[3])) : text || '';
+};
+const plainDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); /* 2026-12-22, which Excel also reads as a date */
+const today = () => plainDay(new Date());
+const initials = name => String(name).replace(/\(.*?\)/g, '').split(/[\s.]+/).filter(Boolean).map(w => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
+const face = (name, photo, cls) => (photo ? el('img', { class: 'face ' + (cls || ''), src: photo, alt: '' }) : el('span', { class: 'face ' + (cls || ''), 'aria-hidden': 'true' }, initials(name) || icon('user')));
+const matches = (text, typed) => { const t = text.toLowerCase(); return typed.toLowerCase().split(/\s+/).every(w => t.includes(w)); };
+
+/* Asks the script in Google. Works like any other promise. */
+function call(name, ...args) {
+  return new Promise((done, fail) => {
+    google.script.run
+      .withSuccessHandler(r => (r && r.error ? fail(Object.assign(new Error(r.error), { signIn: r.signIn })) : done(r ? r.ok : undefined)))
+      .withFailureHandler(() => fail(new Error(navigator.onLine === false ? 'You are offline. Check your connection and try again.' : 'The connection to Google failed. Please try again, or reload the page.')))[name](...args);
+  });
+}
+
+function toast(text, bad) {
+  let box = document.getElementById('toast');
+  if (!box) document.body.append(box = el('div', { id: 'toast', role: 'status' }));
+  box.replaceChildren(el('div', { class: bad ? 'bad' : '' }, text));
+  clearTimeout(box.timer);
+  box.timer = setTimeout(() => box.replaceChildren(), bad ? 7000 : 3500);
+}
+
+/* A button that shows it is busy, and says so if the work fails. */
+async function busy(button, work, said) {
+  const was = [...button.childNodes];
+  button.disabled = true;
+  button.replaceChildren(el('span', { class: 'spin' }), said || 'Please wait');
+  try {
+    return await work();
+  } finally {
+    button.disabled = false;
+    button.replaceChildren(...was);
+  }
+}
+
+async function copy(text, said) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (err) {
+    const t = el('textarea', { class: 'trap' });
+    t.value = text;
+    (document.querySelector('dialog[open]') || document.body).append(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+  toast(said || 'Copied');
+}
+
+function popup(title, body, foot) {
+  const box = el('dialog', { 'aria-label': title }, el('h2', {}, title), body, el('div', { class: 'foot' }, foot));
+  box.addEventListener('close', () => box.remove());
+  document.body.append(box);
+  box.showModal();
+  return box;
+}
+
+/* Asks first. When it is given the work as well, the box stays open until the work is finished, and says so if it fails. */
+function ask(title, text, yes, work) {
+  return new Promise(done => {
+    let answer = false;
+    const wrong = el('p', { class: 'problem', style: 'margin:14px 24px 0', role: 'alert', hidden: true });
+    const no = el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel');
+    const sure = el('button', { class: 'btn danger main', type: 'button', onclick: async () => {
+      wrong.hidden = no.disabled = true;
+      try {
+        if (work) await busy(sure, work);
+        answer = true;
+        box.close();
+      } catch (err) {
+        if (!box.open) { toast(err.message, true); return; }
+        wrong.textContent = err.message;
+        wrong.hidden = no.disabled = false;
+      }
+    } }, yes);
+    const box = popup(title, [el('p', { class: 'say' }, text), wrong], [no, sure]);
+    box.addEventListener('cancel', e => { if (no.disabled) e.preventDefault(); });
+    box.addEventListener('close', () => done(answer));
+  });
+}
+
+/* A menu under a button */
+function dropDown(from, items, after) {
+  const open = document.querySelector('.drop.menu');
+  if (open) { open.remove(); if (open.from === from) return; }
+  const box = el('div', { class: 'drop menu' }, items);
+  box.from = from;
+  const r = from.getBoundingClientRect();
+  box.style.position = 'fixed';
+  box.style.top = (r.bottom + 6) + 'px';
+  box.style.right = Math.max(8, innerWidth - r.right) + 'px';
+  document.body.append(box);
+  const away = e => { if (e.type === 'keydown' ? e.key === 'Escape' : !from.contains(e.target)) { setTimeout(() => box.remove()); document.removeEventListener('click', away); document.removeEventListener('keydown', away); } };
+  setTimeout(() => { document.addEventListener('click', away); document.addEventListener('keydown', away); });
+  if (after) after();
+}
+
+/* ---------- Passwords ---------- */
+
+/* What is sent is this slow scramble. The password itself never leaves the browser. */
+async function scramble(password, salt) {
+  if (!window.crypto || !crypto.subtle) throw new Error('This browser is too old to sign in safely. Please update it, or use Chrome.');
+  const bytes = text => new TextEncoder().encode(text);
+  const key = await crypto.subtle.importKey('raw', bytes(password.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations: 600000 }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* Says what is wrong with a new password, or nothing. "own" holds the person's name and email. */
+const EASY = 'password passwd passwort pass passw word letmein welcome login admin user test alumni school student ghana accra kumasi africa jesus jesuschrist jesusislord godisgood godislove thankgod blessing blessed iloveyou ilove love lovely football chelsea arsenal liverpool manchester barcelona realmadrid secret changeme sunshine princess monkey dragon'.split(' ');
+function weak(password, own) {
+  const low = password.toLowerCase(), word = low.replace(/[^\p{L}]/gu, ''), digits = low.replace(/\D/g, '');
+  const names = own.join(' ').toLowerCase().split(/[^\p{L}]+/u).filter(w => w.length > 2);
+  const row = (line, part) => line.includes(part) || [...line].reverse().join('').includes(part);
+  if (password.length < 8) return 'Please use at least 8 characters.';
+  if (!word) return 'Please use letters too, not only numbers.';
+  if (new Set(low).size < 5 || EASY.includes(word) || (word.length > 3 && row('abcdefghijklmnopqrstuvwxyz qwertyuiopasdfghjklzxcvbnm', word)) || (word.length < 4 && digits.length > 3 && row('012345678901234567890', digits))) return 'That one is easy to guess. Please choose another.';
+  return names.includes(word) || word === names.join('') ? 'Please do not use only your own name.' : '';
+}
+
+/* A password box, with an eye that shows what was typed */
+function passwordBox(id, use) {
+  const input = el('input', { class: 'in', id, type: 'password', autocomplete: use, autocapitalize: 'none', spellcheck: 'false', maxlength: 200 });
+  const eye = el('button', { class: 'eye', type: 'button', 'aria-label': 'Show the password', 'aria-pressed': 'false', onclick: () => {
+    const shown = input.type === 'password';
+    input.type = shown ? 'text' : 'password';
+    eye.replaceChildren(icon(shown ? 'eyeoff' : 'eye'));
+    eye.setAttribute('aria-pressed', String(shown));
+    input.focus();
+  } }, icon('eye'));
+  return { input, node: el('div', { class: 'box' }, icon('lock'), input, eye) };
+}
+
+/* ---------- One person ---------- */
+const first = p => p.name.replace(/\(.*/, '').trim().split(' ')[0];
+const facts = (cls, rows) => el('dl', { class: 'facts ' + cls }, rows.filter(Boolean).map(r => el('div', { class: r[3] }, r[2] && icon(r[2]), el('dt', {}, r[0]), el('dd', {}, r[1] || el('span', { class: 'soft' }, 'Not given')))));
+
+/* Bars that lie down. rows = [[name, amount], ...], largest first. */
+function lyingBars(rows, show, most) {
+  const box = el('div');
+  const top = Math.max(1, ...rows.map(r => r[1]));
+  const draw = part => box.append(...part.map(r => {
+    const fill = el('div', { class: 'fill' });
+    fill.style.width = (100 * r[1] / top) + '%';
+    if (!r[1]) fill.style.minWidth = 0;
+    if (r[2]) fill.style.background = r[2];
+    return el('div', { class: 'bar' }, el('div', { class: 'line' }, el('span', {}, r[0]), el('span', {}, show(r[1]))), el('div', { class: 'track' }, fill));
+  }));
+  draw(rows.slice(0, most));
+  if (rows.length > most) {
+    const more = el('button', { class: 'btn plain', type: 'button', onclick: () => { more.remove(); draw(rows.slice(most)); } }, 'Show all ' + rows.length);
+    box.append(more);
+  }
+  return box;
+}
+
+/* ---------- Phone numbers ---------- */
+const DIAL = [['Ghana', '233'], ['Nigeria', '234'], ['Togo', '228'], ['Cote d\'Ivoire', '225'], ['Burkina Faso', '226'], ['Benin', '229'],
+  ['United Kingdom', '44'], ['United States or Canada', '1'], ['Germany', '49'], ['Italy', '39'], ['Netherlands', '31'], ['Belgium', '32'], ['France', '33'],
+  ['Spain', '34'], ['Portugal', '351'], ['Switzerland', '41'], ['Austria', '43'], ['Ireland', '353'], ['Sweden', '46'], ['Norway', '47'], ['Denmark', '45'],
+  ['Finland', '358'], ['Poland', '48'], ['Greece', '30'], ['Turkey', '90'], ['Israel', '972'], ['Lebanon', '961'], ['Jordan', '962'], ['United Arab Emirates', '971'],
+  ['Qatar', '974'], ['Saudi Arabia', '966'], ['Kuwait', '965'], ['Oman', '968'], ['Bahrain', '973'], ['South Africa', '27'], ['Kenya', '254'], ['Uganda', '256'],
+  ['Tanzania', '255'], ['Rwanda', '250'], ['Ethiopia', '251'], ['Zambia', '260'], ['Zimbabwe', '263'], ['Botswana', '267'], ['Angola', '244'], ['Congo', '242'],
+  ['Cameroon', '237'], ['Gabon', '241'], ['Equatorial Guinea', '240'], ['Liberia', '231'], ['Sierra Leone', '232'], ['Gambia', '220'], ['Senegal', '221'],
+  ['Guinea', '224'], ['Mali', '223'], ['Niger', '227'], ['Egypt', '20'], ['Morocco', '212'], ['Libya', '218'], ['China', '86'], ['Hong Kong', '852'], ['India', '91'],
+  ['Japan', '81'], ['South Korea', '82'], ['Malaysia', '60'], ['Singapore', '65'], ['Australia', '61'], ['New Zealand', '64'], ['Brazil', '55']];
+
+/* '0201 234 567' and '+233 20 123 4567' both give ['233', '20 123 4567']. Anything unusual is kept as typed. */
+function splitPhone(text) {
+  const raw = String(text || '').trim();
+  let digits = raw.replace(/\D/g, '');
+  if (!digits) return ['233', ''];
+  const abroad = raw[0] === '+' || digits.startsWith('00');
+  if (!abroad && digits.length === 10 && digits[0] === '0') return ['233', spaced('233', digits)];
+  if (!abroad && digits.length === 12 && digits.startsWith('233')) return ['233', spaced('233', digits.slice(3))];
+  if (!abroad && /^[235]\d{8}$/.test(digits)) return ['233', spaced('233', digits)]; /* Excel drops the first 0 */
+  if (!abroad) return ['', raw];
+  digits = digits.replace(/^00/, '');
+  const found = DIAL.map(d => d[1]).filter(c => digits.startsWith(c)).sort((a, b) => b.length - a.length)[0];
+  if (!found) return ['', raw];
+  let rest = raw.replace(/^\s*(\+|00)/, '');
+  for (let i = 0; i < found.length; i++) rest = rest.replace(/^\D*\d/, '');
+  return [found, spaced(found, rest)];
+}
+/* Drops the 0 that is only dialled inside a country (Italy keeps it), and spaces out Ghana numbers. */
+function spaced(code, local) {
+  let tidy = local.replace(/\D+/g, ' ').trim();
+  if (code !== '39') tidy = tidy.replace(/^0[\s0]*/, '');
+  const d = tidy.replace(/ /g, '');
+  return code === '233' && d.length === 9 ? d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5) : tidy;
+}
+/* The digits WhatsApp needs, or nothing if the number is not clear enough. */
+function dialable(text) {
+  const [code, local] = splitPhone(text);
+  const d = local.replace(/\D/g, '');
+  return code && d.length >= 6 ? code + d : '';
+}
+const link = (href, cls, ...kids) => el('a', { href, class: cls, target: '_blank', rel: 'noopener' }, kids);
+const whatsApp = (number, text) => 'https:' + '//wa.me/' + number + '?text=' + encodeURIComponent(text);
+
+/* ---------- The step-by-step form ----------
+   set: lists, person (answers already held, or nothing), photo, mode, title, text, badge, save(answers, photo), cancel
+   mode: 'new' is somebody who registers, 'update' is a signed-in person who asks for a change, 'staff' is the admin */
+/* Ready answers for the form, so that everybody uses the same words. Each list also has Other, for what is not on it. */
+const split = text => text.split('|');
+const TOWNS = Object.fromEntries([
+  ['Ahafo', split('Acherensua|Bechem|Duayaw Nkwanta|Goaso|Hwidiem|Kenyasi|Kukuom|Mim|Techimantia|Yamfo')],
+  ['Ashanti', split('Abofour|Adansi Asokwa|Adugyama|Agogo|Agona|Akomadan|Akrofuom|Asiwa|Barekese|Bekwai|Boamang|Drobonso|Effiduase|Ejisu|Ejura|Fomena|Jacobu|Juaben|Juaso|' +
+    'Kodie|Konongo|Kumasi|Kumawu|Kuntanase|Mampong|Mamponteng|Mankranso|Manso Adubia|Manso Nkwanta|New Edubiase|Nkawie|Nkenkaasu|Nsuta|Nyinahin|Obuasi|' +
+    'Offinso|Tepa|Twedie')],
+  ['Bono', split('Badu|Banda Ahenkro|Berekum|Chiraa|Dormaa Ahenkro|Drobo|Fiapre|Jinijini|Nkrankwanta|Nsawkaw|Nsoatre|Odumase|Sampa|Seikwa|Sunyani|Wamfie|Wenchi')],
+  ['Bono East', split('Amantin|Atebubu|Busunya|Jema|Kajaji|Kintampo|Kwame Danso|Nkoranza|Offuman|Prang|Techiman|Tuobodom|Yeji')],
+  ['Central', split('Abura Dunkwa|Afransi|Agona Nsaba|Agona Swedru|Ajumako|Anomabo|Apam|Assin Bereku|Assin Fosu|Awutu Breku|Breman Asikuma|Cape Coast|Diaso|Dunkwa-on-Offin|' +
+    'Elmina|Essarkyir|Hemang|Kasoa|Mankessim|Moree|Nsuaem Kyekyewere|Potsin|Saltpond|Senya Beraku|Twifo Praso|Winneba')],
+  ['Eastern', split('Abetifi|Aburi|Achiase|Adeiso|Adukrom|Afosu|Akim Manso|Akim Oda|Akim Swedru|Akim Tafo|Akoase|Akosombo|Akropong|Akwatia|Anyinam|Asamankese|Asesewa|Asuom|' +
+    'Atimpoku|Begoro|Coaltar|Donkorkrom|Kade|Kibi|Koforidua|Krobo Odumase|Kukurantumi|Kwabeng|Larteh|Mamfe|Mampong Akuapem|Mpraeso|New Abirem|Nkawkaw|' +
+    'Nsawam|Ntronang|Ofoase|Osino|Somanya|Suhum|Tease|Yayaaso')],
+  ['Greater Accra', split('Abokobi|Accra|Achimota|Ada Foah|Adenta|Amasaman|Ashaiman|Dansoman|Dodowa|Dome|Kpone|La|Madina|Nungua|Pokuase|Prampram|Sege|Tema|Teshie|Weija')],
+  ['North East', split('Bunkpurugu|Chereponi|Gambaga|Nalerigu|Walewale|Yagaba|Yunyoo')],
+  ['Northern', split('Bimbilla|Gushegu|Karaga|Kpandai|Kumbungu|Nanton|Saboba|Sagnarigu|Sang|Savelugu|Tamale|Tatale|Tolon|Wulensi|Yendi|Zabzugu')],
+  ['Oti', split('Chinderi|Dambai|Jasikan|Kadjebi|Kete Krachi|Kpassa|Likpe Mate|Nkonya Ahenkro|Nkwanta|Worawora')],
+  ['Savannah', split('Bole|Buipe|Daboya|Damongo|Kpalbe|Salaga|Sawla')],
+  ['Upper East', split('Bawku|Binduri|Bolgatanga|Bongo|Fumbisi|Garu|Nangodi|Navrongo|Paga|Pusiga|Sandema|Tempane|Tongo|Zebilla|Zuarungu')],
+  ['Upper West', split('Funsi|Gwollu|Hamile|Issa|Jirapa|Lambussie|Lawra|Nadowli|Nandom|Tumu|Wa|Wechiau')],
+  ['Volta', split('Adaklu Waya|Adidome|Aflao|Akatsi|Anfoega|Anloga|Ave Dakpa|Battor|Denu|Dzodze|Dzolokpuita|Ho|Hohoe|Juapong|Keta|Kpando|Kpetoe|Kpeve|Peki|Sogakope|' +
+    'Ve Golokwati')],
+  ['Western', split('Agona Nkwanta|Asankrangwa|Axim|Bogoso|Daboase|Elubo|Esiama|Half Assini|Manso Amenfi|Mpohor|Nkroful|Prestea|Sekondi|Shama|Takoradi|Tarkwa|' +
+    'Wassa Akropong')],
+  ['Western North', split('Awaso|Bibiani|Dadieso|Enchi|Essam|Juaboso|Sefwi Adabokrom|Sefwi Akontombra|Sefwi Bekwai|Sefwi Bodi|Sefwi Wiawso')]]);
+const JOBS = split('Accountant|Administrator|Agricultural Officer|Architect|Auditor|Banker|Business Manager|Carpenter|Chef or Cook|Civil Servant|Cleaner|Clergy|Clerk|' +
+  'Customer Service Officer|Doctor|Driver|Economist|Electrician|Engineer|Environmental Officer|Finance Officer|Fire Officer|Geologist|' +
+  'Human Resource Officer|Immigration Officer|IT Officer|Journalist|Laboratory Technician|Lawyer|Lecturer|Librarian|Machine Operator|Marketing Officer|' +
+  'Mason|Mechanic|Midwife|Nurse|Pharmacist|Physician Assistant|Plumber|Police Officer|Prison Officer|Procurement Officer|Project Officer|' +
+  'Quantity Surveyor|Receptionist|Safety Officer|Sales Officer|Secretary|Security Officer|Social Worker|Software Developer|Soldier|Storekeeper|Supervisor|' +
+  'Surveyor|Teacher|Technician|Welder');
+const TRADES = split('Agro-processing|Barbering|Building and construction|Carpentry and furniture|Catering and restaurant|Cleaning services|Clothing and shoes|Cold store|' +
+  'Consultancy|Cosmetics|Electrical works|Electronics and phone repairs|Events and decoration|Farming|Fashion design and tailoring|Fuel and gas|' +
+  'Hairdressing and beauty|Hotel or guest house|Import and export|Internet and computer services|Livestock and poultry|Mining services|Mobile money|' +
+  'Pharmacy or chemical shop|Photography and video|Plumbing|Printing and design|Private school or tuition|Property and rent|' +
+  'Provisions shop or supermarket|Transport|Vehicle repairs and spare parts|Water production|Welding and fabrication|Wholesale');
+const COLLEGES = [['Universities', split('Accra Technical University|Ashesi University|Bolgatanga Technical University|Cape Coast Technical University|Catholic University of Ghana|' +
+    'Central University|Christian Service University|Dr. Hilla Limann Technical University, Wa|Ghana Communication Technology University|GIMPA|' +
+    'Ho Technical University|KNUST|Koforidua Technical University|Kumasi Technical University|Methodist University Ghana|Pentecost University|' +
+    'Presbyterian University, Ghana|Sunyani Technical University|Takoradi Technical University|Tamale Technical University|' +
+    'University for Development Studies|University of Business and Integrated Development Studies|University of Cape Coast|University of Education, Winneba|' +
+    'University of Energy and Natural Resources|University of Environment and Sustainable Development|University of Ghana|' +
+    'University of Health and Allied Sciences|University of Media, Arts and Communication|University of Mines and Technology|' +
+    'University of Professional Studies, Accra|University of Skills Training and Entrepreneurial Development|' +
+    'University of Technology and Applied Sciences, Navrongo|University outside Ghana|Valley View University')],
+  ['Colleges and institutes', split('Agricultural college|College of education|Nursing or midwifery training college|Professional institute|Security services training school|' +
+    'Technical or vocational institute')]];
+const COURSES = split('Accounting|Agriculture|Architecture|Banking and Finance|Biology|Building Technology|Business Administration|Catering and Hospitality|Chemistry|' +
+  'Civil Engineering|Communication and Journalism|Community Health|Computer Science|Economics|Education|Electrical Engineering|English|' +
+  'Environmental Science|Fashion and Textiles|Fine Art and Design|French|Geography|Geology|History|Home Economics|Human Resource Management|' +
+  'Information Technology|Law|Marketing|Mathematics|Mechanical Engineering|Medical Laboratory Science|Medicine|Midwifery|Mining Engineering|Music|Nursing|' +
+  'Pharmacy|Physics|Planning|Political Science|Procurement and Supply Chain|Psychology|Public Administration|Public Health|Religious Studies|' +
+  'Secretarial Studies|Sociology and Social Work|Statistics|Surveying|Theology|Tourism');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const thisYear = new Date().getFullYear();
+const yearsDown = (last, first) => Array.from({ length: last - first + 1 }, (_, i) => String(last - i)); /* newest first */
+
+const option = (value, text) => el('option', { value }, text === undefined ? value : text);
+/* A list may hold groups: [[title, words], ...] */
+const options = list => list.map(v => (Array.isArray(v) ? el('optgroup', { label: v[0] }, options(v[1])) : option(v)));
+
+/* A dropdown. "other" names a last choice that opens a box, for an answer that is not on the list. */
+function choiceBox(id, label, list, other, first) {
+  const s = el('select', { class: 'in', id }), t = el('input', { class: 'in other', type: 'text', maxlength: 160, autocomplete: 'off', 'aria-label': label + ': type it', hidden: true });
+  let known = [], free = false; /* free: there is no list, only the box to type in */
+  const box = {
+    node: other ? el('div', {}, s, t) : s, pick: s,
+    has: v => known.includes(v),
+    list(words) { known = words.flatMap(v => (Array.isArray(v) ? v[1] : [v])); s.replaceChildren(option('', first || 'Select'), ...options(words), ...(other ? [option('*', other)] : [])); },
+    free(on) { free = on; s.hidden = on; t.hidden = !on; t.value = ''; t.placeholder = on ? first || '' : 'Type it here'; },
+    get: () => (t.hidden ? s.value : t.value.trim()),
+    set(v) { const on = !free && (!v || known.includes(v)); s.value = on ? v : other ? '*' : ''; t.value = on ? '' : v; t.hidden = on || !other; },
+    gap: () => (t.hidden ? 'Please choose one.' : 'Please fill this in.'),
+    at: () => (t.hidden ? s : t),
+  };
+  box.free(false);
+  s.addEventListener('change', () => { t.hidden = s.value !== '*'; if (!t.hidden) t.focus(); });
+  box.list(list);
+  return box;
+}
+
+/* A date to choose: day, month and year. "last" and "first" are the years on the list. */
+function dateBox(id, label, last, first) {
+  const day = el('select', { class: 'in', id, 'aria-label': label + ': day' }), month = el('select', { class: 'in', 'aria-label': label + ': month' }, option('', 'Month'), MONTHS.map((m, i) => option(String(i + 1).padStart(2, '0'), m)));
+  const year = el('select', { class: 'in', 'aria-label': label + ': year' }, option('', 'Year'), options(yearsDown(last, first)));
+  const fit = () => { /* only the days that the month has */
+    const was = day.value, most = new Date(+year.value || 2000, +month.value || 1, 0).getDate();
+    if (day.options.length === most + 1) return;
+    day.replaceChildren(option('', 'Day'), ...Array.from({ length: most }, (_, i) => option(String(i + 1).padStart(2, '0'), String(i + 1))));
+    day.value = +was <= most ? was : '';
+  };
+  month.addEventListener('change', fit);
+  year.addEventListener('change', fit);
+  fit();
+  const parts = [year, month, day];
+  return {
+    node: el('div', { class: 'date' }, day, month, year),
+    get: () => (parts.some(p => p.value) ? parts.map(p => p.value).join('-') : ''),
+    set: v => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) || ['', '', '', ''];
+      if (m[1] && ![...year.options].some(o => o.value === m[1])) year.append(option(m[1]));
+      year.value = m[1];
+      month.value = m[2];
+      fit();
+      day.value = m[3];
+    },
+    says: v => (!/^\d{4}-\d{2}-\d{2}$/.test(v) ? 'Please choose the day, the month and the year.' : v > today() ? 'This day has not come yet.' : ''),
+    at: () => [day, month, year].find(p => !p.value) || day,
+  };
+}
+
+const STEPS = [['Personal', 'Information', 'user'], ['Education', '& Work', 'book'], ['Engagement', '& Submit', 'hands']], LAST = STEPS.length - 1;
+
+function wizard(set) {
+  const L = set.lists, staff = set.mode === 'staff', fresh = set.mode === 'new', from = Date.now();
+  const inputs = {}; /* key -> { get, set, wrong, node } */
+  let step = 0, reached = fresh ? 0 : LAST, photo; /* photo stays undefined until it is changed */
+  const uid = 'w' + Math.random().toString(36).slice(2, 7) + '-';
+
+  const wrap = (key, label, control, o) => {
+    const need = o.need !== false && !staff || key === 'name';
+    const id = uid + key;
+    const wrong = el('p', { class: 'wrong', id: id + '-wrong', hidden: true });
+    const mark = need ? el('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : !staff && el('span', { class: 'opt' }, ' (optional)');
+    const node = o.group
+      ? el('fieldset', { class: 'field ' + (o.size || 'whole') }, el('legend', {}, label, mark), o.hint && el('p', { class: 'hint', style: 'margin:-2px 0 9px' }, o.hint), control, wrong)
+      : el('div', { class: 'field ' + (o.size || '') }, el('label', { for: id }, label, mark), control, o.hint && el('p', { class: 'hint' }, o.hint), wrong);
+    inputs[key] = Object.assign({ says: () => '' }, o.io, { need, node, label }); /* node is the whole question, with its label */
+    inputs[key].tell = text => {
+      wrong.textContent = text;
+      wrong.hidden = !text;
+      node.classList.toggle('bad', Boolean(text));
+      node.querySelectorAll('input, select, textarea').forEach(i => (text ? i.setAttribute('aria-describedby', wrong.id) : i.removeAttribute('aria-describedby')));
+    };
+    return node;
+  };
+  const input = (key, more) => el('input', Object.assign({ class: 'in', id: uid + key, type: 'text', maxlength: 160, autocomplete: 'off' }, more, staff && { autocomplete: 'off' })); /* staff must not be offered their own details */
+  const simple = (key, node) => ({ get: () => node.value.trim(), set: v => { node.value = v; } });
+  const text = (key, label, o = {}) => {
+    const i = input(key, o.more);
+    return wrap(key, label, o.icon ? el('div', { class: 'box' }, icon(o.icon), i) : i, Object.assign({ io: Object.assign(simple(key, i), o.says && { says: o.says }) }, o));
+  };
+  /* A dropdown. o.other adds a box for an answer that is not on the list. */
+  const pick = (key, label, list, o = {}) => { const box = choiceBox(uid + key, label, list, o.other && 'Other'); return wrap(key, label, box.node, Object.assign({ io: box }, o)); };
+  const radios = (key, label, list, o = {}) => {
+    const all = list.map(v => el('input', { type: 'radio', name: uid + key, value: v }));
+    const io = { get: () => (all.find(r => r.checked) || {}).value || '', set: v => all.forEach(r => { r.checked = r.value === v; }) };
+    return wrap(key, label, el('div', { class: 'choices ' + (o.cls || '') }, all.map((r, i) => el('label', { class: 'choice' }, r, (o.say || list)[i]))), Object.assign({ io, group: true }, o));
+  };
+
+  /* Step 1 */
+  const dob = Object.assign(dateBox(uid + 'dob', 'Date of birth', thisYear - 10, 1920), { gap: () => 'Please choose the day, the month and the year.' });
+  const code = el('select', { 'aria-label': 'Country code' }, DIAL.map(d => el('option', { value: d[1] }, d[0] + ' (+' + d[1] + ')')), el('option', { value: '' }, 'Other country'));
+  const flag = el('span', { class: 'flag' }), plus = el('span', { class: 'code' });
+  const tel = input('phone', { type: 'tel', maxlength: 30, autocomplete: 'tel-national' });
+  const drawFlag = () => {
+    const caret = icon('down');
+    caret.setAttribute('class', 'caret');
+    flag.replaceChildren(picture(code.value === '233' ? 'ghana' : 'globe'), caret, code);
+    plus.textContent = code.value && '+' + code.value;
+    tel.placeholder = code.value === '233' ? '24 123 4567' : code.value ? '' : '+ and the full number';
+  };
+  code.addEventListener('change', () => { const at = document.activeElement === code; drawFlag(); if (at) code.focus(); });
+  const phone = {
+    get: () => { const t = tel.value.trim(); return !t ? '' : code.value ? '+' + code.value + ' ' + spaced(code.value, t) : t; },
+    set: v => { const p = splitPhone(v); code.value = p[0]; tel.value = p[1]; drawFlag(); },
+    at: () => tel,
+    says: v => { const n = v.replace(/\D/g, '').length - code.value.length; return (code.value === '233' ? n === 9 : n >= 6 && n <= 15) ? '' : 'Please enter the full phone number' + (code.value === '233' ? ', for example 24 123 4567.' : '.'); },
+  };
+  tel.addEventListener('change', () => { /* someone who types +44... or 0244... in full is understood */
+    if (/^\s*(\+|00|233[\d ]{9,})/.test(tel.value)) phone.set(tel.value); else if (code.value) tel.value = spaced(code.value, tel.value);
+  });
+
+  /* A town: from the list of its region, from all the lists, or typed when it is in another country. A town that is chosen first brings its region with it. */
+  const townBox = (key, label, bring, first) => {
+    const box = choiceBox(uid + key, label, [], 'Other', first);
+    let now = null;
+    box.follow = (area, abroad) => {
+      const next = abroad ? '*' : area;
+      if (next === now) return;
+      const was = now === null ? '' : box.get(), typed = was && !box.has(was) && now !== '*' && !abroad; /* typed by hand: it stays */
+      now = next;
+      box.free(abroad);
+      box.list(abroad ? [] : area ? TOWNS[area] || [] : Object.entries(TOWNS));
+      box.set(typed || box.has(was) ? was : '');
+    };
+    box.pick.addEventListener('change', () => { if (now === '' && box.has(box.pick.value)) bring(Object.keys(TOWNS).find(r => TOWNS[r].includes(box.pick.value))); });
+    return box;
+  };
+
+  const regionPick = el('select', { class: 'in', id: uid + 'region' }, option('', 'Select'), options(L.regions)), regionType = el('input', { class: 'in', type: 'text', maxlength: 80, 'aria-label': 'State or region' });
+  const inGhana = () => ['', 'Ghana'].includes(inputs.country.get());
+  const region = {
+    get: () => (inGhana() ? regionPick.value : regionType.value.trim()),
+    set: v => { regionPick.value = L.regions.includes(v) ? v : ''; regionType.value = L.regions.includes(v) ? '' : v; },
+    at: () => regionPick, gap: () => 'Please choose one.',
+  };
+  const town = townBox('town', 'Town/City', r => { regionPick.value = r; });
+  const setTown = town.set;
+  town.set = v => { town.follow(region.get(), !inGhana()); setTown(v); };
+  const showRegion = () => {
+    regionPick.hidden = !inGhana();
+    regionType.hidden = inGhana();
+    inputs.region.need = inGhana() && !staff;
+    town.follow(inGhana() ? region.get() : '', !inGhana());
+    if (staff) return;
+    const mark = inputs.region.node.querySelector('label').lastChild;
+    mark.className = inGhana() ? 'req' : 'opt';
+    mark.textContent = inGhana() ? ' *' : ' (optional)';
+  };
+
+  /* The classes follow the programme: General Science 1, General Science 2 and so on. The school may put in a list of its own, under Settings. */
+  const klass = choiceBox(uid + 'klass', 'Class Completed', L.classes, 'Other'), setKlass = klass.set;
+  const classesOf = p => [p].concat(Array.from({ length: 10 }, (_, i) => p + ' ' + (i + 1)));
+  let classesNow = null;
+  const showClasses = () => {
+    const p = inputs.programme.get();
+    if (L.classes.length || p === classesNow) return;
+    const was = classesNow === null ? '' : klass.get(), typed = was && !klass.has(was); /* typed by hand: it stays */
+    classesNow = p;
+    klass.list(p ? classesOf(p) : L.programmes.map(x => [x, classesOf(x)]));
+    klass.set(typed || klass.has(was) ? was : '');
+  };
+  klass.set = v => { showClasses(); setKlass(v); };
+  klass.pick.addEventListener('change', () => { if (classesNow === '') { const p = L.programmes.find(x => classesOf(x).includes(klass.pick.value)); if (p) inputs.programme.set(p); } });
+
+  /* The place of work, kept as "Tarkwa, Western" or "London, United Kingdom" */
+  const area = el('select', { class: 'in', id: uid + 'workplace' }, option('', 'Region or country'), options([['In Ghana', L.regions], ['Outside Ghana', L.countries.filter(c => c !== 'Ghana')]]));
+  const workTown = townBox('worktown', 'Town of work', r => { area.value = r; }, 'Town or city'), setWorkTown = workTown.set;
+  const followArea = () => workTown.follow(area.value, Boolean(area.value) && !L.regions.includes(area.value));
+  const workplace = {
+    get: () => [workTown.get(), area.value].filter(Boolean).join(', '),
+    set: v => {
+      const cut = v.lastIndexOf(', '), end = v.slice(cut < 0 ? 0 : cut + 2), known = end && [...area.options].some(o => o.value === end);
+      area.value = known ? end : '';
+      followArea();
+      setWorkTown(known ? v.slice(0, Math.max(0, cut)) : v);
+    },
+    says: () => (area.value || staff ? '' : 'Please choose the region or country.'),
+    at: () => area, gap: () => 'Please choose the region or country.',
+  };
+
+  const facePlace = el('span', {});
+  const drawFace = () => {
+    const now = photo === undefined ? set.photo : photo;
+    facePlace.replaceChildren(now ? face('', now) : el('span', { class: 'face' }, icon('camera')));
+    chooseText.textContent = now ? 'Change photo' : 'Add a photo';
+    removePhoto.hidden = !now;
+  };
+  const chooseText = el('span');
+  const file = el('input', { type: 'file', accept: 'image/*', id: uid + 'photo' });
+  const removePhoto = el('button', { class: 'btn plain', type: 'button', onclick: () => { photo = ''; drawFace(); } }, 'Remove');
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    try { photo = await shrink(file.files[0]); drawFace(); } catch (err) { toast('That photo could not be opened. Please choose a JPG or PNG picture.', true); }
+    file.value = '';
+  };
+
+  const pages = [
+    [text('name', 'Full Name', { hint: fresh ? 'As in the school\'s records. Add your present name in brackets if it has changed.' : '', more: { autocomplete: 'name', autocapitalize: 'words' } }),
+      pick('gender', 'Gender', L.genders, { size: 'quarter' }), pick('marital', 'Marital Status', L.marital, { size: 'quarter' }),
+      wrap('dob', 'Date of Birth', dob.node, { io: dob }),
+      wrap('phone', 'Phone Number', el('div', { class: 'box phone' }, flag, plus, tel), { io: phone, hint: fresh ? 'You will sign in with this number.' : '' }),
+      text('email', 'Email Address', { icon: 'mail', need: false, more: { type: 'email', autocomplete: 'email' }, says: v => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Please enter a full email address, or leave this blank.') }),
+      text('address', 'Residential Address', { icon: 'pin', more: { placeholder: 'House number or landmark', autocomplete: 'street-address' } }),
+      pick('country', 'Country', L.countries, { size: 'third' }),
+      wrap('region', 'Region', el('div', {}, regionPick, regionType), { size: 'third', io: region }),
+      wrap('town', 'Town/City', town.node, { size: 'third', io: town }),
+      el('div', { class: 'field whole photo' }, facePlace, el('label', { class: 'btn', for: uid + 'photo' }, chooseText), file, removePhoto,
+        el('span', { class: 'hint', style: 'margin:0' }, staff ? 'Other alumni see it only if this person shares all details.' : 'Optional. Other alumni see it only if you share all your details.'))],
+    [pick('year', 'Year of Completion', yearsDown(thisYear, 1930), { size: 'third' }),
+      pick('programme', 'Programme', L.programmes, { size: 'third', other: true }), wrap('klass', 'Class Completed', klass.node, { size: 'third', io: klass }),
+      pick('further', staff ? 'Studied further?' : 'Have you studied further?', ['Yes', 'No'], { size: 'third start' }),
+      pick('level', 'Highest Qualification', L.levels, { size: 'third' }), pick('institution', 'School or Institution', COLLEGES, { size: 'third', other: true }),
+      pick('course', 'Course Studied', COURSES, { size: 'third', other: true }), pick('finished', 'Year Finished', [L.studying].concat(yearsDown(thisYear, 1930)), { size: 'third' }),
+      pick('status', staff ? 'Employment Status' : 'Are you currently working?', L.statuses, { size: 'third start' }),
+      text('company', 'Company / Organisation', { size: 'third' }), pick('job', 'Position / Job Title', JOBS, { size: 'third', other: true }),
+      pick('industry', 'Industry', L.industries, { size: 'third', other: true }), wrap('workplace', 'Work Location', el('div', { class: 'place' }, area, workTown.node), { size: 'long', io: workplace }),
+      text('business', 'Business Name', { size: 'third', hint: fresh ? 'If it has no name, write your own name.' : '' }), pick('trade', 'Type of Business', TRADES, { size: 'third', other: true })],
+    [],
+  ];
+
+  /* The last step */
+  const ways = L.ways.map(w => el('input', { type: 'checkbox', value: w }));
+  pages[LAST].push(wrap('ways', staff ? 'How can this person take part?' : 'How would you like to take part?', el('div', { class: 'choices three' }, ways.map(w => el('label', { class: 'choice' }, w, staff ? w.value.replace(' my ', ' the ') : w.value))),
+    { group: true, need: false, io: { get: () => ways.filter(w => w.checked).map(w => w.value).join(', '), set: v => { const on = v.split(', '); ways.forEach(w => { w.checked = on.includes(w.value); }); } } }));
+  pages[LAST].push(radios('listed', staff ? 'What may other alumni see about this person?' : 'What may other alumni see about you after they sign in?', L.listed,
+    { cls: 'three', say: staff && ['Yes, all details', 'Yes, only the name, year group and programme', 'No, leave this person out'], hint: staff ? 'Choose Yes only if they agreed. Left blank, they are not shown.' : 'All my details means your phone number, address, date of birth, marital status, work and photo too.' }));
+  pages[LAST].push(radios('showName', staff ? 'May other alumni see this person\'s name beside their contributions?' : 'If you give money to a school project, may other alumni see your name and the amount?', L.showName, { cls: 'two', say: staff && ['Yes, show the name', 'No, show as Anonymous'], hint: staff ? 'Left blank, they appear as Anonymous.' : '' }));
+  if (set.mode === 'update') ['listed', 'showName'].forEach(k => { inputs[k].node.hidden = true; }); /* people change these two by themselves, under My Details */
+  const secret = passwordBox(uid + 'password', 'new-password'), again = passwordBox(uid + 'again', 'new-password'), signInWith = el('p', { class: 'field whole soft', style: 'margin-top:-8px' });
+  if (fresh) {
+    pages[LAST].push(el('h3', { class: 'sub-title' }, 'Choose a password'), signInWith,
+      wrap('password', 'Password', secret.node, { hint: 'At least 8 characters. Do not use your Google, bank or mobile money password.', io: { get: () => secret.input.value, says: v => weak(v, [inputs.name.get(), inputs.email.get()]) } }),
+      wrap('again', 'Password Again', again.node, { io: { get: () => again.input.value, says: v => (v === secret.input.value ? '' : 'The two passwords are not the same.') } }));
+  }
+  const review = el('dl'), agree = el('input', { type: 'checkbox' }), agreeWrong = el('p', { class: 'wrong', hidden: true }, 'Please tick this box to continue.');
+  const website = el('input', { class: 'trap', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+  const drawReview = () => {
+    const a = values();
+    review.replaceChildren(...L.formKeys.filter(k => a[k]).flatMap(k => [el('dt', {}, L.headings[L.keys.indexOf(k)]), el('dd', {}, k === 'dob' ? dayText(a[k]) : a[k])]));
+  };
+  if (!staff) {
+    pages[LAST].push(el('details', { class: 'field whole sum', ontoggle: drawReview }, el('summary', {}, 'Check your answers'), review));
+    if (fresh) pages[LAST].push(el('div', { class: 'field whole' }, el('label', { class: 'agree' }, agree, el('span', {}, 'I agree that the school may keep these details in its alumni records and contact me about alumni matters.', el('span', { class: 'req' }, ' *'))), agreeWrong, website));
+  }
+
+  /* Only the questions that fit the answers are shown */
+  const shown = {
+    company: 'Employed', job: 'Employed', industry: 'Employed', workplace: 'Employed', business: 'Self-employed', trade: 'Self-employed',
+  };
+  const fit = () => {
+    const status = inputs.status.get(), studied = inputs.further.get() === 'Yes';
+    Object.keys(shown).forEach(k => { inputs[k].node.hidden = status !== shown[k]; });
+    ['level', 'institution', 'course', 'finished'].forEach(k => { inputs[k].node.hidden = !studied; });
+    showRegion();
+    showClasses();
+    followArea();
+  };
+  const values = () => {
+    const a = {};
+    L.formKeys.forEach(k => { a[k] = inputs[k].node.hidden ? '' : inputs[k].get(); });
+    return a;
+  };
+
+  const Title = set.level || 'h2';
+  const sections = pages.map((fields, i) => el('section', { class: 'step' }, el(Title === 'h1' ? 'h2' : 'h3', { tabindex: '-1' }, icon(STEPS[i][2]), (i + 1) + '. ' + STEPS[i][0] + ' ' + STEPS[i][1]), el('div', { class: 'grid' }, fields)));
+  const dots = STEPS.map((s, i) => el('li', {}, el('button', { type: 'button', 'aria-label': 'Step ' + (i + 1) + ': ' + s[0] + ' ' + s[1], onclick: () => { if (i < step || check(step)) go(i); } }, el('i', {}), el('span', {}, s[0] + ' ' + s[1]))));
+  const stepNow = el('p', { class: 'step-now', 'aria-live': 'polite' });
+  const problem = el('p', { class: 'problem', role: 'alert', hidden: true });
+  const back = el('button', { class: 'btn', type: 'button', onclick: () => go(step - 1) }, icon('back'), 'Back');
+  const next = el('button', { class: 'btn main', type: 'button', onclick: () => { if (check(step)) go(step + 1); } }, 'Next', icon('next'));
+  const send = el('button', { class: 'btn main', type: 'button', onclick: submit }, icon('check'), staff ? 'Save' : fresh ? 'Create my account' : 'Send to the school');
+  const cancel = set.cancel && el('button', { class: 'btn', type: 'button', onclick: set.cancel }, 'Cancel');
+
+  function check(i) {
+    const keys = Object.keys(inputs).filter(k => sections[i].contains(inputs[k].node) && !inputs[k].node.hidden);
+    const bad = keys.filter(k => {
+      const f = inputs[k], v = f.get();
+      const says = v ? f.says(v) : f.need ? (f.gap ? f.gap() : f.node.tagName === 'FIELDSET' ? 'Please choose one.' : 'Please fill this in.') : '';
+      f.tell(says);
+      return says;
+    });
+    if (bad.length) {
+      const f = inputs[bad[0]];
+      (f.at ? f.at() : f.node.querySelector('input:not([hidden])')).focus();
+    }
+    return !bad.length;
+  }
+
+  function go(i) {
+    step = i;
+    reached = Math.max(reached, i);
+    sections.forEach((s, n) => { s.hidden = n !== i; });
+    dots.forEach((d, n) => {
+      d.className = n === i ? 'now' : n < reached || !fresh ? 'done' : '';
+      const b = d.firstChild;
+      b.disabled = n > reached;
+      if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.firstChild.replaceChildren(fresh && n < reached && n !== i ? icon('check') : String(n + 1));
+    });
+    stepNow.textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length + ': ' + STEPS[i][0] + ' ' + STEPS[i][1];
+    back.hidden = i === 0;
+    next.hidden = i === LAST;
+    send.hidden = fresh && i !== LAST;
+    next.className = send.hidden ? 'btn main' : 'btn';
+    problem.hidden = true;
+    fit();
+    signInWith.textContent = 'You will sign in with ' + [inputs.phone.get(), inputs.email.get()].filter(Boolean).join(' or ') + ' and this password.';
+    const d = pages[LAST].find(n => n.tagName === 'DETAILS');
+    if (d && d.open) drawReview();
+    if (node.isConnected) {
+      sections[i].firstChild.focus({ preventScroll: true });
+      if (node.getBoundingClientRect().top < 0) node.scrollIntoView();
+    }
+  }
+
+  async function submit() {
+    for (let i = 0; i <= LAST; i++) if (!quiet(i)) { go(i); check(i); return; }
+    agreeWrong.hidden = !fresh || staff || agree.checked;
+    agree.onchange = () => { if (agree.checked) agreeWrong.hidden = true; };
+    if (!agreeWrong.hidden) { agree.focus(); return; }
+    const now = values(), changes = {};
+    L.formKeys.forEach(k => { if (!staff || set.isNew || now[k] !== base[k]) changes[k] = now[k]; });
+    problem.hidden = true;
+    try {
+      const result = await busy(send, () => set.save(changes, photo, { website: website.value, seconds: Math.round((Date.now() - from) / 1000), password: secret.input.value }));
+      if (fresh) forget();
+      set.done(result);
+    } catch (err) {
+      problem.textContent = err.message;
+      problem.hidden = false;
+      problem.scrollIntoView({ block: 'center' });
+    }
+  }
+  /* Is this step complete? Leaves no messages behind. */
+  const quiet = i => Object.values(inputs).filter(f => sections[i].contains(f.node) && !f.node.hidden).every(f => { const v = f.get(); return v ? !f.says(v) : !f.need; });
+
+  /* Keeps an unfinished form while the tab is open, in case the connection drops */
+  const DRAFT = 'alumni-draft';
+  const forget = () => { try { sessionStorage.removeItem(DRAFT); } catch (err) { /* storage is off */ } };
+  const keep = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify(values())); } catch (err) { /* storage is off */ } };
+  const draft = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT)); } catch (err) { return null; } };
+
+  const node = el('section', { class: 'card wizard' },
+    el('header', { class: 'form-head' }, picture('cap'), el('div', {}, el(Title, {}, set.title), el('p', {}, set.text)), set.badge && el('div', { class: 'badge' }, set.badge)),
+    el('ol', { class: 'steps' }, dots), stepNow,
+    el('div', { class: 'form-body' }, sections), problem,
+    el('div', { class: 'form-foot' }, cancel, el('span', { class: 'gap' }), back, next, send));
+  /* A message goes as soon as the answer is right. If it waited until the box is left, the button being pressed would move away. */
+  const clear = e => Object.values(inputs).filter(f => f.node.classList.contains('bad') && f.node.contains(e.target)).forEach(f => { const v = f.get(); if (v && !f.says(v)) f.tell(''); });
+  node.addEventListener('input', e => { fit(); clear(e); if (fresh) keep(); });
+  node.addEventListener('change', e => {
+    fit();
+    if (e.target.id === uid + 'status' && e.target.value === 'Student' && !inputs.further.get()) { inputs.further.set('Yes'); fit(); }
+    clear(e);
+    if (fresh) keep();
+  });
+  node.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'file') { e.preventDefault(); (step < LAST && !next.hidden ? next : send).click(); } });
+
+  const start = Object.assign({ country: fresh ? 'Ghana' : '' }, set.person, fresh && draft());
+  ['country', 'region', 'programme'].concat(L.formKeys).forEach(k => inputs[k].set(start[k] || '')); /* some lists depend on these three */
+  drawFace();
+  go(0);
+  const base = values();
+  node.isChanged = () => photo !== undefined || L.formKeys.some(k => values()[k] !== base[k]);
+  node.goTo = go;
+  return node;
+}
+
+/* Makes a photo a small square, so that it is quick to send and fits in the database. */
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    for (const size of [264, 220, 176]) {
+      const c = el('canvas', { width: size, height: size }), g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, size, size);
+      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 3, side, side, 0, 0, size, size);
+      for (const quality of [.8, .65, .5]) {
+        const out = c.toDataURL('image/jpeg', quality);
+        if (out.length < 28000) return out;
+      }
+    }
+    throw new Error('too big');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+</script>
+
+<style>
+.wide { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+/* The sign-in screen: the school on one side, the form on the other */
+.gate { display: grid; grid-template-columns: minmax(360px, 43%) minmax(0, 1fr); min-height: 100vh; }
+.gate-side { position: relative; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(180deg, #0a1a66 0%, #14247c 40%, #3b2596 72%, #7450c4 100%); color: #fff; text-align: center; }
+.gate-name { position: relative; padding: 13vh 44px 40px; }
+.gate-name svg { width: 116px; height: 116px; margin: 0 auto 20px; border-radius: 26px; box-shadow: 0 14px 34px rgba(8, 10, 50, .38); }
+.gate-name b { display: block; font-size: 38px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.gate-name .motto { display: block; margin-top: 10px; font-size: 17px; }
+.gate-pic { margin-top: auto; }
+.gate-pic svg { width: 100%; height: auto; }
+.gate-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 22px 24px; }
+.gate-card { width: 100%; max-width: 440px; padding: 30px 34px 28px; }
+.gate-card h1 { font-size: 29px; outline: 0; }
+.gate-card h1 + p { margin-top: 6px; }
+.gate-card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
+.gate-card form > * { grid-column: 1; }
+.gate-card .problem { margin: 0; }
+.gate-card .btn { width: 100%; min-height: 46px; font-size: 16px; }
+.gate-card .spin { color: inherit; }
+.in-box { max-width: none; padding: 0 24px; }
+.between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.between .agree { align-items: center; }
+.as-link { padding: 4px 0; background: none; border: 0; color: var(--main); font-weight: 600; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.as-link:hover { text-decoration-color: currentColor; }
+.or { display: flex; align-items: center; gap: 14px; margin: 20px 0 12px; color: var(--soft); font-size: 14px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.gate-note { display: flex; align-items: flex-start; gap: 9px; max-width: 440px; font-size: 14px; color: var(--soft); }
+.gate-note svg { width: 19px; height: 19px; color: var(--green); }
+.gate-admin { font-size: 14px; }
+.gate-admin a { color: var(--main); font-weight: 600; }
+
+/* The pages after signing in */
+.hero { position: relative; overflow: hidden; background: linear-gradient(100deg, var(--navy) 0%, #35209a 55%, #6a45cf 100%); color: #fff; }
+.hero .school { position: absolute; right: 0; bottom: 0; width: min(430px, 52%); opacity: .5; }
+.hero .school svg { width: 100%; height: auto; }
+.bar-top { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 0; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; background: none; border: 0; color: #fff; text-align: left; }
+.brand svg { width: 46px; height: 46px; }
+.brand b { display: block; font-size: 19px; line-height: 1.2; }
+.brand .under-name { font-size: 13.5px; }
+.bar-top > :last-child { margin-left: auto; }
+.bar-top .who { color: #fff; }
+.bar-top .who:hover { background: rgba(255, 255, 255, .14); }
+.bar-top .who .face { background: rgba(255, 255, 255, .92); color: #43209c; }
+.white { color: var(--main); border-color: #fff; }
+.hero h1 { color: #fff; font-size: clamp(27px, 4vw, 38px); letter-spacing: -.01em; }
+.hero-text { position: relative; max-width: 640px; padding: 22px 0 88px; }
+.hero-text p { margin-top: 6px; font-size: 17px; }
+.over { position: relative; margin-top: -56px; }
+.under { padding-top: 24px; padding-bottom: 40px; }
+.stack > * + * { margin-top: 18px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 18px 22px; }
+.panel-head h2 { font-size: 20px; }
+.inside { padding: 0 22px 24px; }
+.inside .halves { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px; margin-bottom: 18px; }
+.pair .card { padding: 20px 22px 24px; }
+.pair h2 { margin-bottom: 16px; font-size: 18px; }
+.pills { margin-bottom: 18px; }
+.more { padding: 14px 22px 20px; }
+.said { padding: 0 22px 12px; color: var(--soft); font-size: 14px; }
+.year { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 24px; padding: 18px 22px; border-top: 1px solid var(--line); }
+.year h3 { font-size: 24px; }
+.year h3 span { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px 14px; }
+.names li > * { display: flex; gap: 11px; align-items: flex-start; width: 100%; min-width: 0; padding: 8px; background: none; border: 0; border-radius: 10px; text-align: left; }
+.names button:hover { background: var(--tint); }
+.names .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.names strong { display: block; color: var(--ink); }
+.names .soft { display: block; font-size: 14px; }
+.names button > svg { align-self: center; width: 17px; height: 17px; color: #8d8fb5; }
+.group { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 16.5px; }
+.group svg { width: 21px; height: 21px; color: var(--main); }
+.seen { padding: 16px 24px 0; }
+.seen .id-card .face { width: 92px; height: 92px; font-size: 32px; }
+.seen .id-card { padding-bottom: 16px; }
+.seen section + section { margin-top: 18px; }
+.asked li { padding: 3px 0; }
+.foot-note { padding: 6px 0 30px; color: var(--soft); font-size: 14px; }
+.join { max-width: 1000px; margin: 0 auto; padding: 24px 20px 48px; }
+.thanks { padding: 40px 28px; text-align: center; }
+.thanks > svg { width: 68px; height: 68px; margin: 0 auto 16px; padding: 14px; border-radius: 50%; background: #d5f3df; color: #14663a; stroke-width: 2.6; }
+.thanks h1 { font-size: 26px; outline: 0; }
+.thanks > p { max-width: 520px; margin: 10px auto 0; }
+.thanks .btn { margin-top: 24px; }
+
+@media (max-width: 860px) {
+  .gate { display: block; min-height: 0; }
+  .gate-side { min-height: 178px; }
+  .gate-name { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 26px 20px 84px; text-align: left; }
+  .gate-name svg { grid-row: 1 / 3; width: 66px; height: 66px; margin: 0; border-radius: 15px; }
+  .gate-name b { align-self: end; font-size: 25px; }
+  .gate-name .motto { align-self: start; margin-top: 3px; font-size: 14.5px; line-height: 1.35; }
+  .gate-pic { position: absolute; right: 0; bottom: 0; width: 78%; opacity: .42; }
+  .gate-main { position: relative; margin-top: -58px; padding: 0 14px 30px; gap: 18px; }
+  .gate-card { max-width: 520px; padding: 26px 20px 24px; }
+  .gate-card h1 { font-size: 25px; }
+}
+@media (max-width: 720px) {
+  .hero-text { padding: 12px 0 80px; }
+  .hero .school { width: 100%; opacity: .28; }
+  .bar-top .btn { padding: 8px 14px; }
+  .bar-top .who > span:not(.face), .brand .under-name { display: none; }
+  .brand { gap: 10px; }
+  .brand svg { width: 40px; height: 40px; }
+  .brand b { font-size: 17.5px; }
+  .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .pills button { padding: 10px 4px; font-size: 14.5px; }
+  .panel-head, .year { padding-left: 16px; padding-right: 16px; }
+  .said, .more, .inside { padding-left: 16px; padding-right: 16px; }
+  .panel-head .row, .panel-head .row .btn { width: 100%; }
+  .year { grid-template-columns: minmax(0, 1fr); }
+  .year h3 span { display: inline; margin-left: 8px; }
+  .gifts thead { display: none; }
+  .gifts tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .gifts td { padding: 0; border: 0; }
+  .gifts td:nth-child(1) { grid-area: 1 / 1; } .gifts td:nth-child(5) { grid-area: 1 / 2; }
+  .gifts td:nth-child(2) { grid-area: 2 / 2; text-align: right; } .gifts td:nth-child(3) { grid-area: 2 / 1; }
+  .gifts td:nth-child(4) { grid-area: 3 / 1; font-size: 14px; color: var(--soft); }
+  .join { padding: 14px 10px 32px; }
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:40px 20px;text-align:center">Please turn on JavaScript to use this page.</p></noscript>
+<div id="page"></div>
+<script>
+{
+  const START = window.ALUMNI_START; /* stays above DATA: only the first marker is filled in */
+  const DATA = window.ALUMNI_DATA;
+  const page = document.getElementById('page');
+  const history = window.google && google.script.history;
+  let me = null, token = '', long = false; /* what a signed-in person sees, the proof of signing in, and whether to keep it */
+
+  /* ---------- Staying signed in ---------- */
+  const KEEP = 'alumni-signed-in';
+  const STORES = ['sessionStorage', 'localStorage']; /* until the browser is closed, or for 30 days */
+  const kept = () => STORES.map(name => { try { return window[name].getItem(KEEP); } catch (err) { return ''; } });
+  function keep() {
+    STORES.forEach((name, i) => { try { if (token && (i === 1) === long) window[name].setItem(KEEP, token); else window[name].removeItem(KEEP); } catch (err) { /* storage is off: signing in then lasts until the page is closed */ } });
+  }
+  function enter(r, stay) {
+    token = r.token;
+    long = Boolean(stay);
+    me = r;
+    keep();
+    visit('home');
+  }
+  function leave(said) {
+    token = '';
+    me = null;
+    keep();
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    if (history) history.replace({ where: 'home' }, {}, '');
+    window.scrollTo(0, 0);
+    signIn(said);
+  }
+  /* A question that only signed-in people may ask */
+  const mine = (name, ...args) => call(name, ...args).catch(err => { if (err.signIn) leave(err.message); throw err; });
+
+  /* ---------- The sign-in screen ---------- */
+  const button = (cls, text, onclick, name) => el('button', { class: 'btn ' + cls, type: 'button', onclick }, name && icon(name), text);
+  const field = (id, label, control, hint) => el('div', { class: 'field' }, el('label', { for: id }, label), control, hint && el('p', { class: 'hint' }, hint));
+
+  function gate(title, text, ...kids) {
+    page.replaceChildren(el('div', { class: 'gate' },
+      el('header', { class: 'gate-side' }, el('div', { class: 'gate-name' }, picture('logo'), el('b', {}, BRAND), motto()), el('div', { class: 'gate-pic' }, picture('school'))),
+      el('main', { class: 'gate-main' }, el('section', { class: 'card gate-card' }, el('h1', { tabindex: '-1' }, title), text && el('p', { class: 'soft' }, text), kids),
+        el('p', { class: 'gate-note' }, icon('shield'), 'This page never asks for your Google password or your mobile money PIN.'),
+        DATA.staffUrl && el('p', { class: 'gate-admin' }, link(DATA.staffUrl, '', 'Admin sign-in')))));
+  }
+
+  /* A form with one button. "send" does the work. It may give back [box, message] when an answer is missing. */
+  function form(name, said, send, ...kids) {
+    const wrong = el('p', { class: 'problem', role: 'alert', hidden: !said }, said || '');
+    const go = el('button', { class: 'btn main', type: 'submit' }, name);
+    const tell = text => { wrong.textContent = text; wrong.hidden = !text; };
+    return el('form', { novalidate: true, onsubmit: async e => {
+      e.preventDefault();
+      if (go.disabled) return;
+      tell('');
+      const gap = send.gap && send.gap();
+      if (gap) { tell(gap[1]); gap[0].focus(); return; }
+      try { await busy(go, send, 'Please wait'); } catch (err) { if (wrong.isConnected) { tell(err.message); if (send.again) send.again(); } }
+    } }, kids, wrong, go);
+  }
+
+  const whoBox = () => el('input', { class: 'in', id: 'who', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: 120, placeholder: '024 123 4567' });
+  const backToSignIn = () => el('p', { style: 'margin-top:18px;text-align:center' }, el('button', { class: 'as-link', type: 'button', onclick: () => visit('home') }, 'Back to sign in'));
+  const noWho = who => (/@/.test(who.value) || who.value.replace(/\D/g, '').length > 6 ? null : [who, 'Please enter your full phone number or your email.']);
+
+  function signIn(said) {
+    const who = whoBox(), pass = passwordBox('pass', 'current-password'), stay = el('input', { type: 'checkbox' });
+    const send = async () => enter(await call('publicSignIn', { who: who.value, secret: await scramble(pass.input.value, DATA.salt), keep: stay.checked }), stay.checked);
+    send.gap = () => noWho(who) || (pass.input.value ? null : [pass.input, 'Please enter your password.']);
+    send.again = () => pass.input.select();
+    gate('Sign in', 'Use the phone number or email you registered with.',
+      form('Sign in', said, send, field('who', 'Phone number or email', el('div', { class: 'box' }, icon('user'), who)), field('pass', 'Password', pass.node),
+        el('div', { class: 'between' }, el('label', { class: 'agree' }, stay, 'Keep me signed in'), el('button', { class: 'as-link', type: 'button', onclick: () => visit('forgot') }, 'Forgot your password?'))),
+      DATA.open ? [el('p', { class: 'or' }, 'New here?'), button('', 'Create your account', () => visit('join'), 'adduser')] : el('p', { class: 'or' }, 'Registration is closed at the moment'));
+  }
+
+  function forgot() {
+    const who = whoBox();
+    const send = async () => {
+      await call('publicForgot', who.value);
+      gate('Your request has been sent', 'If you are in the records, the school will send a link to the phone number or email it has for you. Use the link to choose a new password.', backToSignIn());
+      page.querySelector('h1').focus();
+    };
+    send.gap = () => noWho(who);
+    gate('Forgot your password?', 'The school will send you a link to choose a new one. You can also ask for a link if you never chose a password.',
+      form('Ask for a link', '', send, field('who', 'Phone number or email', el('div', { class: 'box' }, icon('user'), who))), backToSignIn());
+  }
+
+  /* Two boxes for a new password */
+  function newPassword(own) {
+    const a = passwordBox('new', 'new-password'), b = passwordBox('again', 'new-password');
+    return { a, nodes: [field('new', 'New password', a.node, 'At least 8 characters. Do not use your Google, bank or mobile money password.'), field('again', 'New password again', b.node)],
+      gap: () => { const said = weak(a.input.value, own); return said ? [a.input, said] : a.input.value === b.input.value ? null : [b.input, 'The two passwords are not the same.']; } };
+  }
+
+  /* The personal link from the school */
+  function choose(key) {
+    gate('One moment', '', el('div', { class: 'wait', style: 'padding:36px 0 20px' }, el('span', { class: 'spin' })));
+    call('publicInvite', key).then(p => {
+      const two = newPassword([p.name]);
+      const send = async () => {
+        const r = await call('publicChoose', { key, secret: await scramble(two.a.input.value, DATA.salt) });
+        if (r.token) enter(r); else gate('Your password is saved', 'The school has not approved your registration yet. You can sign in as soon as it does.', backToSignIn());
+      };
+      send.gap = two.gap;
+      gate('Hello, ' + first(p), 'Choose a password for the alumni page. You will use it with your phone number or email.', form('Save and sign in', '', send, two.nodes));
+    }, err => gate('This link cannot be used', err.message, backToSignIn()));
+  }
+
+  /* ---------- Registration ---------- */
+  const brand = () => el('button', { class: 'brand', type: 'button', onclick: () => visit('home') }, picture('logo'), el('span', {}, el('b', {}, BRAND), el('span', { class: 'under-name' }, motto())));
+
+  function join() {
+    const place = el('main', { class: 'join' });
+    page.replaceChildren(el('header', { class: 'hero' }, el('div', { class: 'wide' }, el('div', { class: 'bar-top' }, brand(), button('white', 'Sign in', () => visit('home'))))), place);
+    place.append(!DATA.open ? el('div', { class: 'card empty' }, icon('clock'), 'Registration is closed at the moment. Please try again later.') : wizard({
+      lists: DATA.lists, mode: 'new', level: 'h1', badge: DATA.school, title: 'Alumni Registration Form', text: 'Register as an Old Student and update your current information',
+      save: async (answers, photo, { password, ...more }) => call('publicRegister', Object.assign({ answers, photo, secret: await scramble(password, DATA.salt) }, more)),
+      done: r => { if (r.token) { enter(r); toast('Welcome, ' + first(r) + '. You are registered.'); } else finished(place, r); },
+    }));
+  }
+
+  function finished(place, r) {
+    place.replaceChildren(el('section', { class: 'card thanks' }, icon('check'), el('h1', { tabindex: '-1' }, 'Thank you, ' + first(r) + '. Your details have been sent.'),
+      el('p', {}, 'The school checks each new person first. Once you are approved, sign in with your phone number or email and your password.'),
+      el('p', {}, 'Your alumni ID is ', el('strong', {}, r.id), '.'), button('main', 'Back to sign in', () => visit('home'))));
+    window.scrollTo(0, 0);
+    place.querySelector('h1').focus({ preventScroll: true });
+  }
+
+  /* ---------- After signing in ---------- */
+  const TABS = { alumni: ['Alumni List', people], gifts: ['Contributions', contributions], me: ['My Details', myDetails] };
+
+  function home(tab) {
+    const gifts = me.gifts || [], alumni = me.alumni || [], names = Object.keys(TABS).filter(k => k === 'me' || me[k]), on = names.includes(tab) ? tab : names[0];
+    const stat = (colour, name, title, value, part) => el('div', { class: 'stat ' + colour }, icon(name), el('div', {}, el('span', { class: 'name' }, title), el('b', { style: sized(value) }, value), part && el('span', { class: 'part' }, part)));
+    const who = el('button', { class: 'who', type: 'button', 'aria-label': 'Menu for ' + me.name, onclick: () => dropDown(who, [
+      el('button', { type: 'button', onclick: () => visit('me') }, icon('user'), 'My Details'),
+      el('button', { type: 'button', onclick: changePassword }, icon('lock'), 'Change password'),
+      el('button', { type: 'button', onclick: () => leave() }, icon('exit'), 'Sign out'),
+    ]) }, face(me.name, me.photo), el('span', {}, first(me)), icon('down'));
+    page.replaceChildren(
+      el('header', { class: 'hero' }, el('div', { class: 'school' }, picture('school')), el('div', { class: 'wide' }, el('div', { class: 'bar-top' }, brand(), who),
+        el('div', { class: 'hero-text' }, el('h1', {}, 'Welcome, ' + first(me)), el('p', {}, DATA.school ? DATA.school + ' Alumni' : motto())))),
+      el('main', { class: 'wide' },
+        el('div', { class: 'stats over' }, stat('purple', 'users', 'Registered alumni', num(me.registered)),
+          me.gifts && stat('green', 'money', 'Contributions', cash(total(gifts, g => g[3])), num(gifts.length) + ' received'),
+          me.gifts && stat('amber', 'hands', 'Projects supported', num(new Set(gifts.map(g => g[2])).size)),
+          me.alumni && stat('blue', 'calendar', 'Year groups listed', num(new Set(alumni.map(a => a[2]).filter(Boolean)).size))),
+        el('div', { class: 'under' }, el('div', { class: 'pills', role: 'tablist' }, names.map(k => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === on), onclick: () => visit(k) }, TABS[k][0]))),
+          el('div', { id: 'tab' }, TABS[on][1]())),
+        el('p', { class: 'foot-note' }, 'Only the school can change the records. To correct your own, open My Details.')));
+  }
+
+  const searchBox = (label, typed) => {
+    const i = el('input', { class: 'in', type: 'search', placeholder: label, 'aria-label': label, autocomplete: 'off', oninput: () => typed(i.value.trim()) });
+    return el('div', { class: 'box searchbox' }, icon('search'), i);
+  };
+
+  /* Each line of me.alumni: id, name, year, programme, and for people who share everything also work and place */
+  function people() {
+    const alumni = me.alumni;
+    if (!alumni.length) return el('div', { class: 'card empty' }, icon('users'), 'Nobody is listed yet.');
+    const list = el('div'), said = el('p', { class: 'said', 'aria-live': 'polite' });
+    const more = button('', 'Show more', () => { most += 300; show(); });
+    let typed = '', most = 90;
+    const line = a => {
+      const text = [face(a[1]), el('span', { class: 'grow' }, el('strong', {}, a[1]), el('span', { class: 'soft' }, a[3]), a[4] && el('span', { class: 'soft' }, a[4]))];
+      return el('li', {}, a.length > 4 ? el('button', { type: 'button', onclick: () => openPerson(a) }, text, icon('right')) : el('div', {}, text));
+    };
+    const show = () => {
+      const found = typed ? alumni.filter(a => matches(a.slice(1).join(' '), typed)) : alumni;
+      said.textContent = found.length ? num(found.length) + (typed ? ' found' : ' listed. Press a name to see the details that person shares.') : 'Nobody matches. Try part of a name, a year, a programme, a job or a town.';
+      const sizes = new Map(), groups = new Map();
+      found.forEach(a => sizes.set(a[2], (sizes.get(a[2]) || 0) + 1));
+      found.slice(0, most).forEach(a => { if (!groups.has(a[2])) groups.set(a[2], []); groups.get(a[2]).push(a); });
+      list.replaceChildren(...[...groups].map(([year, group]) => el('section', { class: 'year' }, el('h3', {}, year || 'No year', el('span', {}, num(sizes.get(year)) + ' listed')), el('ul', { class: 'names' }, group.map(line)))));
+      more.parentNode.hidden = found.length <= most;
+    };
+    const node = el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Alumni by year group'), searchBox('Search by name, year, job or town', t => { typed = t; most = 90; show(); })), said, list, el('div', { class: 'more' }, more));
+    show();
+    return node;
+  }
+
+  const GROUPS = [['Personal', 'user', ['gender', 'dob', 'marital', 'address', 'town', 'region', 'country']], ['School', 'book', ['programme', 'klass', 'year']],
+    ['Work', 'work', ['status', 'job', 'company', 'industry', 'workplace', 'business', 'trade']], ['Further education', 'office', ['further', 'level', 'institution', 'course', 'finished']]];
+  const heading = k => DATA.lists.headings[DATA.lists.keys.indexOf(k)];
+  const groups = p => GROUPS.map(([title, name, keys]) => {
+    const rows = keys.filter(k => p[k]).map(k => [heading(k), k === 'dob' ? dayText(p[k]) : p[k]]);
+    return rows.length > 0 && el('section', {}, el('h3', { class: 'group' }, icon(name), title), facts('bare', rows));
+  });
+  const ways = p => { const n = dialable(p.phone); return [
+    p.phone && el('p', { class: 'way' }, icon('phone'), n ? el('a', { href: 'tel:+' + n }, p.phone) : p.phone), p.email && el('p', { class: 'way' }, icon('mail'), el('a', { href: 'mailto:' + p.email }, p.email))]; };
+
+  function openPerson(a) {
+    const place = el('div', { class: 'seen' }, el('div', { class: 'wait', style: 'padding:44px 0' }, el('span', { class: 'spin' })));
+    const box = popup(a[1], place, [button('', 'Close', () => box.close())]);
+    mine('publicPerson', token, a[0]).then(r => {
+      const p = r.answers, n = dialable(p.phone);
+      place.replaceChildren(el('div', { class: 'id-card' }, face(p.name, r.photo), el('div', {}, el('p', { class: 'soft' }, [p.year, p.programme].filter(Boolean).join(', ')), ways(p)),
+        n && el('div', { class: 'row' }, link(whatsApp(n, ''), 'btn', icon('chat'), 'WhatsApp'))), ...groups(p).filter(Boolean));
+    }, err => place.replaceChildren(el('p', { class: 'soft' }, err.message)));
+  }
+
+  function contributions() {
+    const gifts = me.gifts;
+    if (!gifts.length) return el('div', { class: 'card empty' }, icon('money'), 'Contributions will be listed here once the school records them.');
+    const sums = column => {
+      const m = new Map();
+      gifts.forEach(g => { if (g[column]) m.set(g[column], (m.get(g[column]) || 0) + g[3]); });
+      return [...m].sort((a, b) => b[1] - a[1]);
+    };
+    const body = el('tbody'), said = el('p', { class: 'said', 'aria-live': 'polite', hidden: true });
+    const more = button('', 'Show more', () => { most += 100; show(); });
+    let typed = '', most = 25;
+    const show = () => {
+      const found = typed ? gifts.filter(g => matches(g[0] + ' ' + g[1] + ' ' + g[2], typed)) : gifts;
+      said.hidden = !typed;
+      said.textContent = found.length ? plural(found.length, 'contribution') + ', ' + cash(total(found, g => g[3])) : 'Nothing matches. Try part of a name, a year or a project.';
+      body.replaceChildren(...found.slice(0, most).map(g => el('tr', {}, el('td', {}, el('strong', {}, g[0])), el('td', {}, g[1]), el('td', {}, g[2]), el('td', {}, dayText(g[4])), el('td', { class: 'right' }, el('strong', {}, cash(g[3]))))));
+      more.parentNode.hidden = found.length <= most;
+    };
+    const years = sums(1);
+    const node = el('div', {},
+      el('div', { class: 'pair' },
+        el('section', { class: 'card' }, el('h2', {}, 'Contributions by project'), lyingBars(sums(2), cash, 6)),
+        el('section', { class: 'card' }, el('h2', {}, 'Contributions by year group'), years.length ? lyingBars(years, cash, 6) : el('p', { class: 'soft' }, 'Nothing to show yet.'))),
+      el('section', { class: 'card' },
+        el('div', { class: 'panel-head' }, el('h2', {}, 'Every contribution'), searchBox('Search by name, year or project', t => { typed = t; most = 25; show(); })), said,
+        el('table', { class: 'table gifts' }, el('thead', {}, el('tr', {}, ['Name', 'Year group', 'Project', 'Date'].map(h => el('th', {}, h)), el('th', { class: 'right' }, 'Amount'))), body),
+        el('div', { class: 'more' }, more),
+        el('p', { class: 'said' }, 'People who prefer not to be named appear as Anonymous.')));
+    show();
+    return node;
+  }
+
+  /* ---------- My Details ---------- */
+  const redraw = () => { if (me) home('me'); };
+
+  function myDetails() {
+    const p = me.mine, asked = me.asked;
+    const right = button('', 'My details are correct', async () => {
+      try { me.updated = await busy(right, () => mine('publicConfirm', token)); redraw(); toast('Thank you. The school can see that your details are up to date.'); } catch (err) { toast(err.message, true); }
+    }, 'check');
+    const pick = (key, label, list) => {
+      const all = list.map(v => el('input', { type: 'radio', name: key, value: v, checked: v === p[key] }));
+      return [el('fieldset', { class: 'field whole' }, el('legend', {}, label), el('div', { class: 'choices ' + (list.length > 2 ? 'three' : 'two') }, all.map(r => el('label', { class: 'choice' }, r, r.value)))), () => (all.find(r => r.checked) || {}).value];
+    };
+    const [listedBox, listed] = pick('listed', 'What may other alumni see about you after they sign in?', DATA.lists.listed), [nameBox, showName] = pick('showName', 'May they see your name beside your contributions?', DATA.lists.showName);
+    const share = button('main', 'Save', async () => {
+      try { Object.assign(me, await busy(share, () => mine('publicShare', { token, listed: listed(), showName: showName() }))); redraw(); toast('Saved'); } catch (err) { toast(err.message, true); }
+    }, 'check');
+    return el('div', { class: 'stack' },
+      el('section', { class: 'card' },
+        el('div', { class: 'panel-head' }, el('h2', {}, 'My Details'), el('div', { class: 'row' }, right, button('main', 'Ask for a change', askForChange, 'edit'))),
+        el('div', { class: 'inside' },
+          asked && el('div', { class: 'flagged', style: 'margin-bottom:18px;align-items:flex-start;flex-wrap:nowrap' }, icon('clock'), el('div', {}, 'You asked the school for a change on ' + dateText(new Date(asked.at)) + '. It is waiting for approval.',
+            el('ul', { class: 'asked', style: 'font-weight:400;margin-top:4px' }, Object.keys(asked.changes).map(k => el('li', {}, heading(k) + ': ', el('strong', {}, k === 'dob' ? dayText(asked.changes[k]) : asked.changes[k] || 'removed'))), asked.photo && el('li', {}, 'Photo')))),
+          el('div', { class: 'id-card' }, face(me.name, me.photo), el('div', {}, el('h2', {}, me.name), el('p', { class: 'id' }, 'ID ' + me.id + (me.updated ? ', confirmed on ' + dateText(new Date(me.updated)) : '')), ways(p))),
+          el('div', { class: 'halves' }, groups(p)))),
+      el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'What other alumni see')), el('div', { class: 'inside stack' }, listedBox, nameBox, el('div', { class: 'row' }, share))),
+      el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Password'), el('div', { class: 'row' }, button('', 'Change password', changePassword, 'lock')))));
+  }
+
+  function askForChange() {
+    const waiting = (me.asked && me.asked.changes) || {};
+    const form = wizard({ lists: DATA.lists, mode: 'update', person: Object.assign({}, me.mine, waiting), photo: me.photo, title: 'Ask for a Change', text: 'Correct what is out of date. The school checks it before it is saved.', cancel: redraw,
+      save: (answers, photo) => mine('publicAsk', { token, answers, photo }), done: r => { me.asked = r; redraw(); toast('Sent. You will see the change here once the school approves it.'); } });
+    document.getElementById('tab').replaceChildren(form);
+    form.scrollIntoView();
+  }
+
+  function changePassword() {
+    const old = passwordBox('old', 'current-password'), two = newPassword([me.name, me.mine.email]);
+    const send = async () => {
+      token = await mine('publicPassword', { token, old: await scramble(old.input.value, DATA.salt), secret: await scramble(two.a.input.value, DATA.salt) });
+      keep();
+      box.close();
+      toast('Your password has been changed');
+    };
+    send.gap = () => (old.input.value ? two.gap() : [old.input, 'Please enter your present password.']);
+    const box = popup('Change password', el('div', { class: 'gate-card in-box' }, form('Change password', '', send, field('old', 'Present password', old.node), two.nodes)), [button('', 'Cancel', () => box.close())]);
+    old.input.focus();
+  }
+
+  /* ---------- Moving around ---------- */
+  let here = [];
+  function show(where, key) {
+    here = [where, key];
+    window.scrollTo(0, 0);
+    if (key) choose(key);
+    else if (me) home(where);
+    else if (where === 'join') join();
+    else if (where === 'forgot') forgot();
+    else signIn();
+  }
+  function visit(where) {
+    if (history) history.push({ where }, where === 'join' ? { page: 'join' } : {}, '');
+    show(where);
+  }
+  if (history) history.setChangeHandler(e => { const p = e.location.parameter; show((e.state && e.state.where) || (p.page === 'join' ? 'join' : 'home'), p.u); });
+
+  async function start() {
+    const [now, later] = kept();
+    token = now || later || '';
+    long = !now && Boolean(later);
+    if (START.key || !token) { show(START.page, START.key); return; }
+    page.replaceChildren(el('div', { class: 'wait', style: 'min-height:80vh;align-content:center' }, el('span', { class: 'spin' }), 'Opening the alumni page'));
+    try {
+      me = await call('publicHome', token);
+      show('home');
+    } catch (err) {
+      if (err.signIn) leave();
+      else page.replaceChildren(el('div', { class: 'wait', style: 'min-height:80vh;align-content:center;color:inherit' }, el('p', {}, err.message), button('main', 'Try again', start)));
+    }
+  }
+  start();
+
+  /* On a website of its own this page is a copy, so it asks whether the school has changed its name, lists or settings */
+  if (window.ALUMNI_COPY) call('publicStart').then(latest => {
+    if (JSON.stringify(latest) === JSON.stringify(DATA)) return;
+    Object.assign(DATA, latest);
+    window.ALUMNI_COPY(latest);
+    if (!me && !token && !here[1] && ![...page.querySelectorAll('input')].some(i => i.value && i.type !== 'checkbox' && i.type !== 'radio')) show(...here);
+  }, () => {});
+}
+</script>
+</body>
+</html>
