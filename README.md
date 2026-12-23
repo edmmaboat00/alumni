@@ -2,10 +2,10 @@
 
 Connecting graduates. Tracking success. Building futures.
 
-- `index.html` is the sign-in page for alumni, at https://eboatapps.com/alumni/
-- `admin/index.html` is the sign-in page for admins, at https://eboatapps.com/alumni/admin/
+- `index.html` is the page where everybody signs in, at https://eboatapps.com/alumni/
+- `admin/index.html` is the admin page behind it. It opens for admins only, after they type their password again.
 
-Both are made by a small program from the same files that the private page at Google uses, so they should not be edited by hand.
+Both are made by a small program, so they should not be edited by hand.
 
 No alumni records are kept here. They are in a private Google Sheet, and the pages only ask for them after somebody has signed in.
 

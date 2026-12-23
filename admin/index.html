@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4ZHeNFIbb9kBRlUILSBjGYIrG/jigvkF8NXywmeqBfo=' 'sha256-eLVxieFO3purWEjIHnYYOGh0liMpUyHNP8Jc5QTF8XM=' 'sha256-HF/u+w5bJJJ1NKyeAmnWLawOBuHZEavWs/iIqKKZY+4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hDdpule2VF5JRcUcr7Hrg/H3KTZJd14CKhD+c8cGvVE=' 'sha256-NhL+43GB/NLTQVkByaVMrc+T6nV2EuocF6dl6J/cs34=' 'sha256-gk3VE9QS3TvwU5A07vLLIhaQklWPQ4jP45rJeCBjISs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -24,7 +24,7 @@
     replace: (state, params, hash) => history.replaceState(state, '', address(params, hash)),
     setChangeHandler: f => addEventListener('popstate', e => f({ state: e.state, location: place() })),
   } } };
-  if (ADMIN) { window.ALUMNI_DATA = Object.assign({ web: true }, SAVED); return; } /* what can change comes along when an admin signs in */
+  if (ADMIN) { window.ALUMNI_DATA = SAVED; return; } /* what can change comes along when an admin signs in */
   const q = new URLSearchParams(location.search), key = q.get('u') || '';
   let known = SAVED;
   try { known = JSON.parse(localStorage.getItem('alumni-school')) || SAVED; } catch (err) { /* storage is off */ }
@@ -32,7 +32,7 @@
   window.ALUMNI_START = { page: ['join', 'forgot'].includes(q.get('page')) ? q.get('page') : 'home', key: /^[\w-]{40}$/.test(key) ? key : '' };
   window.ALUMNI_DATA = known;
   window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify(latest)); } catch (err) { /* storage is off */ } };
-})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","staffUrl":"https://eboatapps.com/alumni/admin/","lists":{"programmes":["General Science","General Arts","Business","Home Economics","Visual Arts","Agricultural Science","Technical"],"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes, all my details","Yes, only my name, year group and programme","No, leave me out"],"showName":["Yes, show my name","No, show me as Anonymous"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","showName","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Programme","Marital status","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Name beside contributions","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"],"classes":[],"ways":[]}}, true);</script>
+})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"programmes":["General Science","General Arts","Business","Home Economics","Visual Arts","Agricultural Science","Technical"],"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes, all my details","No, leave me out"],"showName":["Yes, show my name","No, show me as Anonymous"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","showName","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Programme","Marital status","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Name beside contributions","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, true);</script>
 <style>
 /* The look shared by the public page and the staff page. Change the colours here. */
 :root {
@@ -532,6 +532,12 @@ function dropDown(from, items, after) {
   if (after) after();
 }
 
+/* ---------- Staying signed in ---------- */
+
+/* What the browser keeps, under these names. Both pages know them: it is one account, so signing out on one page signs out of both. */
+const KEPT = { member: 'alumni-signed-in', admin: 'alumni-admin', who: 'alumni-who' };
+const signedOut = () => ['sessionStorage', 'localStorage'].forEach(store => Object.values(KEPT).forEach(name => { try { window[store].removeItem(name); } catch (err) { /* storage is off */ } }));
+
 /* ---------- Passwords ---------- */
 
 /* What is sent is this slow scramble. The password itself never leaves the browser. */
@@ -604,9 +610,10 @@ const whoInput = () => el('input', { class: 'in', id: 'who', type: 'text', autoc
 const whoField = who => gateField('who', 'Phone number or email', el('div', { class: 'box' }, icon('user'), who));
 const noWho = who => (/@/.test(who.value) || who.value.replace(/\D/g, '').length > 6 ? null : [who, 'Please enter your full phone number or your email.']);
 
-/* "enter" gets what was typed. The password is scrambled by then. */
-function signInForm(said, salt, enter, ...more) {
+/* "enter" gets what was typed. The password is scrambled by then. "known" is the name to start with, when it is known already. */
+function signInForm(said, salt, known, enter, ...more) {
   const who = whoInput(), pass = passwordBox('pass', 'current-password');
+  who.value = known || '';
   const send = async () => enter({ who: who.value, secret: await scramble(pass.input.value, salt) });
   send.gap = () => noWho(who) || (pass.input.value ? null : [pass.input, 'Please enter your password.']);
   send.again = () => pass.input.select();
@@ -620,8 +627,23 @@ function twoPasswords(own) {
     gap: () => { const said = weak(a.input.value, own); return said ? [a.input, said] : a.input.value === b.input.value ? null : [b.input, 'The two passwords are not the same.']; } };
 }
 
+/* Asks for the password once more, before something that matters. "work" gets its scramble. Closing the box means no. */
+const passwordAgain = (text, salt, work) => new Promise((done, fail) => {
+  const pass = passwordBox('once', 'current-password');
+  const send = async () => {
+    done(await work(await scramble(pass.input.value, salt)));
+    box.close();
+  };
+  send.gap = () => (pass.input.value ? null : [pass.input, 'Please enter your password.']);
+  send.again = () => pass.input.select();
+  const box = popup('Confirm with your password', [el('p', { class: 'say' }, text), el('div', { class: 'gate-card in-box' }, gateForm('Confirm', '', send, gateField('once', 'Your password', pass.node)))],
+    el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel'));
+  box.addEventListener('close', () => fail(new Error('Nothing has been saved, because the password was not given.')));
+  pass.input.focus();
+});
+
 /* The box to change a password. "work" sends the scramble of the old one and of the new one. */
-function passwordChange(own, salt, work, note) {
+function passwordChange(own, salt, work) {
   const old = passwordBox('old', 'current-password'), two = twoPasswords(own);
   const send = async () => {
     await work({ old: await scramble(old.input.value, salt), secret: await scramble(two.a.input.value, salt) });
@@ -629,7 +651,7 @@ function passwordChange(own, salt, work, note) {
     toast('Your password has been changed');
   };
   send.gap = () => (old.input.value ? two.gap() : [old.input, 'Please enter your present password.']);
-  const box = popup('Change password', [note && el('p', { class: 'say' }, note), el('div', { class: 'gate-card in-box' }, gateForm('Change password', '', send, gateField('old', 'Present password', old.node), two.nodes))],
+  const box = popup('Change password', [el('div', { class: 'gate-card in-box' }, gateForm('Change password', '', send, gateField('old', 'Present password', old.node), two.nodes))],
     el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel'));
   old.input.focus();
 }
@@ -703,7 +725,7 @@ const whatsApp = (number, text) => 'https:' + '//wa.me/' + number + '?text=' + e
 
 /* ---------- The step-by-step form ----------
    set: lists, person (answers already held, or nothing), photo, mode, title, text, badge, save(answers, photo), cancel
-   mode: 'new' is somebody who registers, 'update' is a signed-in person who asks for a change, 'staff' is the admin */
+   mode: 'new' is somebody who registers, 'update' is a signed-in person who changes their own details, 'staff' is the admin */
 /* Ready answers for the form, so that everybody uses the same words. Each list also has Other, for what is not on it. */
 const split = text => text.split('|');
 const TOWNS = Object.fromEntries([
@@ -946,7 +968,7 @@ function wizard(set) {
     [text('name', 'Full Name', { hint: fresh ? 'As in the school\'s records. Add your present name in brackets if it has changed.' : '', more: { autocomplete: 'name', autocapitalize: 'words' } }),
       pick('gender', 'Gender', L.genders, { size: 'quarter' }), pick('marital', 'Marital Status', L.marital, { size: 'quarter' }),
       wrap('dob', 'Date of Birth', dob.node, { io: dob }),
-      wrap('phone', 'Phone Number', el('div', { class: 'box phone' }, flag, plus, tel), { io: phone, hint: fresh ? 'You will sign in with this number.' : '' }),
+      wrap('phone', 'Phone Number', el('div', { class: 'box phone' }, flag, plus, tel), { io: phone, hint: fresh ? 'You will sign in with this number.' : staff ? '' : 'You sign in with this number or your email.' }),
       text('email', 'Email Address', { icon: 'mail', need: false, more: { type: 'email', autocomplete: 'email' }, says: v => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Please enter a full email address, or leave this blank.') }),
       text('address', 'Residential Address', { icon: 'pin', more: { placeholder: 'House number or landmark', autocomplete: 'street-address' } }),
       pick('country', 'Country', L.countries, { size: 'third' }),
@@ -1008,7 +1030,7 @@ function wizard(set) {
   const problem = el('p', { class: 'problem', role: 'alert', hidden: true });
   const back = el('button', { class: 'btn', type: 'button', onclick: () => go(step - 1) }, icon('back'), 'Back');
   const next = el('button', { class: 'btn main', type: 'button', onclick: () => { if (check(step)) go(step + 1); } }, 'Next', icon('next'));
-  const send = el('button', { class: 'btn main', type: 'button', onclick: submit }, icon('check'), staff ? 'Save' : fresh ? 'Create my account' : 'Send to the school');
+  const send = el('button', { class: 'btn main', type: 'button', onclick: submit }, icon('check'), fresh ? 'Create my account' : 'Save');
   const cancel = set.cancel && el('button', { class: 'btn', type: 'button', onclick: set.cancel }, 'Cancel');
 
   function check(i) {
@@ -1059,7 +1081,7 @@ function wizard(set) {
     agree.onchange = () => { if (agree.checked) agreeWrong.hidden = true; };
     if (!agreeWrong.hidden) { agree.focus(); return; }
     const now = values(), changes = {};
-    L.formKeys.forEach(k => { if (!staff || set.isNew || now[k] !== base[k]) changes[k] = now[k]; });
+    L.formKeys.forEach(k => { if (fresh || set.isNew || now[k] !== base[k]) changes[k] = now[k]; }); /* only what has changed, so that nothing newer is overwritten */
     problem.hidden = true;
     try {
       const result = await busy(send, () => set.save(changes, photo, { website: website.value, seconds: Math.round((Date.now() - from) / 1000), password: secret.input.value }));
@@ -1143,7 +1165,7 @@ async function shrink(file) {
 .side nav button:hover { background: rgba(255, 255, 255, .1); }
 .side nav button[aria-current] { background: linear-gradient(90deg, #4a45de, #6055ec); }
 .side nav svg { width: 21px; height: 21px; }
-.side nav .out { position: relative; margin-top: 13px; }
+.side nav .out { position: relative; margin-top: 13px; } /* the first of the two ways out */
 .side nav .out::before { content: ""; position: absolute; top: -8px; left: 4px; right: 4px; border-top: 1px solid rgba(255, 255, 255, .18); }
 .side nav .count { margin-left: auto; min-width: 25px; padding: 0 7px; border-radius: 13px; background: #d92d3a; font-size: 13.5px; line-height: 25px; text-align: center; }
 @media (max-height: 700px) { .side-brand { padding: 11px 12px 10px; } .side-brand svg { width: 49px; height: 54px; margin-bottom: 5px; } .side nav { padding: 10px 11px; } .side nav button { min-height: 40px; padding: 6px 15px; } }
@@ -1251,43 +1273,16 @@ async function shrink(file) {
 .asks .row { margin-left: auto; }
 .asks .warn { display: flex; gap: 8px; margin-top: 5px; font-size: 14.5px; font-weight: 600; color: #8a4508; }
 .asks .warn svg { width: 18px; height: 18px; }
-.diff { margin: 7px 0 0; }
-.diff div { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); gap: 2px 14px; padding: 3px 0; }
-.diff dt { font-weight: 600; }
-.diff dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; margin: 0; }
-.diff dd svg { width: 16px; height: 16px; color: #8d8fb5; }
-.diff .face { width: 76px; height: 76px; border-radius: 10px; }
 .note { padding: 0 20px 14px; color: var(--soft); }
-
-/* Signing out */
-.outs { display: grid; gap: 12px; padding: 14px 24px 0; }
-.outs > * { display: flex; align-items: flex-start; gap: 14px; padding: 15px 17px; background: #fff; border: 1px solid #c3c5de; border-radius: 12px; color: var(--text); text-align: left; text-decoration: none; }
-.outs > :hover { border-color: var(--main); background: #f3f0fe; }
-.outs svg { width: 26px; height: 26px; margin-top: 1px; color: var(--main); }
-.outs b { display: block; margin-bottom: 2px; font-size: 16.5px; color: var(--ink); }
-.left { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
-.left main { max-width: 480px; padding: 34px 30px 32px; text-align: center; }
-.left main > svg { width: 100px; height: 110px; margin: 0 auto 14px; }
-.left h1 { font-size: 25px; outline: 0; }
-.left p { margin-top: 8px; }
-.left .row { justify-content: center; margin-top: 22px; }
 
 /* Admins */
 .asks .tag { margin-left: 9px; vertical-align: 1px; }
-.address { padding: 0 20px 18px; }
-.address .addr { max-width: 620px; }
 .choices.tall { grid-template-columns: minmax(0, 1fr); }
 .choices.tall .choice { align-items: flex-start; }
 .choices.tall .choice input { margin-top: 3px; }
 .choices.tall .soft { display: block; font-weight: 400; }
 .letter { margin: 14px 24px 0; padding: 13px 16px; background: var(--tint); border-radius: 10px; color: var(--ink); overflow-wrap: anywhere; }
 .under-letter { padding: 14px 24px 0; }
-.ticket { margin: 16px 24px 0; padding: 4px 18px; background: #f3f0fe; border: 1px solid #d5d0f5; border-radius: 12px; }
-.ticket div { padding: 11px 0; }
-.ticket div + div { border-top: 1px solid #ddd8f7; }
-.ticket dt { font-size: 14px; }
-.ticket dd { margin: 0; font-size: 16.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
-.ticket .word { font: 700 25px/1.35 Consolas, Menlo, monospace; letter-spacing: .03em; }
 
 /* Engagement and settings */
 .pad { padding: 20px 22px 24px; }
@@ -1304,6 +1299,7 @@ async function shrink(file) {
 .shade { display: none; }
 
 .head h1 .on-phone { display: none; }
+@media (max-width: 1300px) { .records .acts > :first-child:not(:only-child) { display: none; } } /* a press on the row does the same */
 @media (max-width: 1250px) {
   .list .wide-only { display: none; }
   .list th, .list td { padding-left: 9px; padding-right: 9px; }
@@ -1341,14 +1337,13 @@ async function shrink(file) {
   .list .quiet { font-size: 14px; color: var(--soft); }
   .list .acts-cell { position: absolute; top: 9px; right: 8px; }
   .list .acts > :first-child:not(:only-child) { display: none; } /* a tap on the row does the same */
+  .records .acts > :nth-child(3) { display: none; } /* on a phone, Remove is on the profile */
   .profile { padding: 0 14px 18px; }
   .asks li { padding: 14px; }
   .asks .row { width: 100%; margin: 0; }
   .asks .row .btn { flex: 1 1 auto; }
-  .diff div { grid-template-columns: minmax(0, 1fr); }
   .note { padding: 0 14px 12px; }
   .gift-form { padding-left: 16px; padding-right: 16px; }
-  .outs { padding: 12px 16px 0; }
   .standing .space { height: 140px; }
   .standing b { font-size: 13px; } .under-bar { font-size: 12.5px; }
   .pager { padding: 14px; }
@@ -1383,22 +1378,20 @@ async function shrink(file) {
 {
   const DATA = window.ALUMNI_DATA;
   const L = DATA.lists, KEYS = L.keys, COLUMNS = KEYS.join(); /* sent with every question: the script says so when this page is out of date */
-  /* This file makes two pages. At Google it opens only for the account that owns the records. On the school's website (WEB) the admins sign in with a password. */
-  const WEB = Boolean(DATA.web);
   const app = document.getElementById('app'), view = document.getElementById('view'), gate = document.getElementById('gate');
-  /* people: everybody who has been let in. waiting: those who still wait for approval. byId holds both. */
-  const db = { people: [], waiting: [], byId: new Map(), gifts: [], requests: [], signIns: {}, admins: {}, photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
-  let now = { view: 'dashboard', id: '' }, form = null, left = WEB; /* left: nobody is signed in, so nothing is kept or drawn */
+  /* people: the members. waiting: those who still wait for approval. gone: those who have been removed. byId holds all three. */
+  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], requests: [], signIns: {}, admins: {}, photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
+  let now = { view: 'dashboard', id: '' }, form = null, left = true; /* left: nobody is signed in, so nothing is kept or drawn */
 
   /* ---------- Asking the script ---------- */
-  let token = '', turn = 0; /* the proof of signing in, on the website only. "turn" goes up when somebody signs out. */
+  let token = '', turn = 0; /* the proof of signing in. "turn" goes up when somebody signs out. */
   const never = () => new Promise(() => {});
   async function call(name, ...args) {
     const mine = turn;
     let answer, wrong;
-    try { answer = WEB ? await window.call('publicAdminAsk', token, name, ...args, COLUMNS) : await window.call(name, ...args, COLUMNS); } catch (err) { wrong = err; }
+    try { answer = await window.call('publicAdminAsk', token, name, ...args, COLUMNS); } catch (err) { wrong = err; }
     if (mine !== turn) return never(); /* too late: whoever asked has signed out */
-    if (WEB && wrong && wrong.signIn) { leave(wrong.message); return never(); }
+    if (wrong && wrong.signIn) { lock(wrong.message); return never(); }
     if (wrong) throw wrong;
     return answer;
   }
@@ -1406,8 +1399,9 @@ async function shrink(file) {
   /* ---------- Who may do what ---------- */
   const [ADMIN, MAIN] = ['Admin', 'Main admin'];
   const roleOf = p => db.admins[p.id] || '';
-  const main = () => db.me.main || (!WEB && !db.at); /* at Google only the owner can open the page, so the menu is whole from the start */
+  const main = () => db.me.main;
   const mayChange = p => db.me.main || p.id === db.me.id || !roleOf(p); /* admins leave each other's records alone */
+  const mayRemove = p => allowed(p) && mayChange(p) && p.id !== db.me.id; /* nobody removes themselves */
 
   const COLOUR = { 'Employed': ['var(--green)', 'green'], 'Self-employed': ['var(--blue)', 'blue'], 'Unemployed': ['var(--orange)', 'orange'], 'Student': ['var(--violet)', 'violet'], 'Retired': ['var(--grey)', ''],
     'Married': ['var(--green)', 'green'], 'Single': ['var(--blue)', 'blue'], 'Divorced': ['var(--orange)', 'orange'], 'Separated': ['var(--violet)', 'violet'], 'Widowed': ['var(--grey)', ''] };
@@ -1422,7 +1416,6 @@ async function shrink(file) {
   const home = () => db.settings.siteUrl || db.settings.publicUrl || '', joinLink = () => home() && home() + '?page=join';
   const passwordLink = p => (home() && p.key ? home() + '?u=' + p.key : ''); /* lets this person choose a password, once */
   const hasPassword = p => db.signIns[p.id] !== undefined;
-  const adminHome = () => (db.settings.siteUrl ? db.settings.siteUrl.replace(/[^/]*$/, '') + 'admin/' : ''); /* where admins sign in with a password */
   const signInName = p => [p.phone, p.email].filter(Boolean).join(' or ');
   const since = ms => { const d = Math.floor((new Date().setHours(23, 59, 59) - ms) / 864e5); return !ms ? '' : d < 1 ? 'Today' : d < 2 ? 'Yesterday' : d < 30 ? d + ' days ago' : dateText(new Date(ms)); };
   const ago = ms => since(ms).replace(/^[TY]/, c => c.toLowerCase()); /* inside a sentence */
@@ -1434,7 +1427,8 @@ async function shrink(file) {
     all.sort((a, b) => b.first - a.first || (a.id < b.id ? 1 : -1));
     db.byId = new Map(all.map(p => [p.id, p]));
     db.waiting = all.filter(p => p.access === 'Waiting');
-    db.people = all.filter(p => p.access !== 'Waiting');
+    db.people = all.filter(allowed);
+    db.gone = all.filter(p => p.access !== 'Waiting' && !allowed(p));
   }
   const setPeople = rows => hold(rows.map(toPerson));
   function setPerson(row) {
@@ -1458,14 +1452,14 @@ async function shrink(file) {
   const MENU = [['dashboard', 'Dashboard', 'home'], ['records', 'Alumni Records', 'users'], ['approvals', 'Approvals', 'shield'], ['add', 'Add Alumni', 'adduser'], ['gifts', 'Contributions', 'money'],
     ['reports', 'Reports & Analytics', 'chart'], ['engagement', 'Engagement', 'pulse'], ['settings', 'Settings', 'gear', true], ['admins', 'Admins', 'key', true]]; /* true: only for main admins */
   const toAnswer = () => db.waiting.length + db.requests.length;
-  const whatWaits = () => [db.waiting.length > 0 && plural(db.waiting.length, 'new person', 'new people'), db.requests.length > 0 && plural(db.requests.length, 'request')].filter(Boolean).join(' and ');
+  const whatWaits = () => [db.waiting.length > 0 && plural(db.waiting.length, 'new person', 'new people'), db.requests.length > 0 && plural(db.requests.length, 'forgotten password')].filter(Boolean).join(' and ');
   const schoolName = () => ofSchool(db.settings.school);
   function drawSide() {
     if (left) return;
     document.getElementById('side').replaceChildren(
       el('div', { class: 'side-brand' }, picture('logo'), BRAND, schoolName() && el('small', {}, schoolName())),
-      el('nav', { 'aria-label': 'Main menu' }, MENU.filter(m => !m[3] || main()).map(m => el('button', { type: 'button', 'aria-current': now.view === m[0] || (m[0] === 'records' && ['person', 'edit'].includes(now.view)) ? 'page' : null, onclick: () => go(m[0]) }, icon(m[2]), m[1], m[0] === 'approvals' && toAnswer() > 0 && el('span', { class: 'count' }, num(toAnswer())))),
-        el('button', { class: 'out', type: 'button', onclick: signOut }, icon('exit'), 'Sign out')),
+      el('nav', { 'aria-label': 'Main menu' }, MENU.filter(m => !m[3] || main()).map(m => el('button', { type: 'button', 'aria-current': now.view === m[0] || (m[0] === 'records' && ['person', 'edit', 'removed'].includes(now.view)) ? 'page' : null, onclick: () => go(m[0]) }, icon(m[2]), m[1], m[0] === 'approvals' && toAnswer() > 0 && el('span', { class: 'count' }, num(toAnswer())))),
+        el('button', { class: 'out', type: 'button', onclick: () => goOut(false) }, icon('back'), 'Alumni page'), el('button', { type: 'button', onclick: () => goOut(true) }, icon('exit'), 'Sign out')),
       el('div', { class: 'side-pic' }, picture('school')));
   }
   const menu = open => app.classList.toggle('menu-open', open);
@@ -1476,7 +1470,7 @@ async function shrink(file) {
     const news = db.settings.approve ? 0 : db.people.filter(p => p.first > db.seen && Date.now() - p.first < 30 * 864e5).length; /* with approval on, new people are under Approvals */
     const odd = db.people.filter(p => p.check).length, due = db.people.filter(isDue).length, sum = toAnswer() + news + odd;
     const bell = el('button', { class: 'round', type: 'button', 'aria-label': 'What needs attention: ' + sum, onclick: () => dropDown(bell, [
-      toAnswer() > 0 && el('button', { type: 'button', onclick: () => go('approvals') }, icon('shield'), whatWaits() + ' to approve'),
+      toAnswer() > 0 && el('button', { type: 'button', onclick: () => go('approvals') }, icon('shield'), 'Waiting: ' + whatWaits()),
       news && el('button', { type: 'button', onclick: () => openRecords({}) }, icon('adduser'), plural(news, 'new registration')),
       odd && el('button', { type: 'button', onclick: () => go('engagement', 'check') }, icon('alert'), plural(odd, 'record needs', 'records need') + ' checking'),
       due && el('button', { type: 'button', onclick: () => go('engagement', 'due') }, icon('clock'), plural(due, 'person is', 'people are') + ' due for an update'),
@@ -1484,13 +1478,12 @@ async function shrink(file) {
     ], () => { if (news) call('staffSeen').then(t => { db.seen = t; drawHead(); }, () => {}); }) }, icon('bell'), sum > 0 && el('span', { class: 'count' }, sum > 99 ? '99+' : String(sum)));
     const name = db.me.name || 'Admin';
     const who = el('button', { class: 'who', type: 'button', 'aria-label': 'Menu for ' + name, onclick: () => dropDown(who, [
-      el('p', { class: 'soft', style: 'overflow-wrap:anywhere' }, db.me.owner ? db.me.email : db.me.role),
-      home() && link(home(), '', icon('open'), 'Open the alumni page'),
+      el('p', { class: 'soft' }, db.me.role),
+      el('button', { type: 'button', onclick: () => goOut(false) }, icon('back'), 'Back to the alumni page'),
       home() && el('button', { type: 'button', onclick: () => copy(home(), 'Link to the alumni page copied') }, icon('copy'), 'Copy the link for alumni'),
       db.sheet && link(db.sheet, '', icon('sheet'), 'Open the Google Sheet'),
       el('button', { type: 'button', onclick: () => start(true) }, icon('clock'), 'Reload the records'),
-      WEB && el('button', { type: 'button', onclick: changePassword }, icon('lock'), 'Change password'),
-      el('button', { type: 'button', onclick: signOut }, icon('exit'), 'Sign out'),
+      el('button', { type: 'button', onclick: () => goOut(true) }, icon('exit'), 'Sign out'),
     ]) }, face(name), el('span', {}, name), icon('down'));
     document.getElementById('head').replaceChildren(
       el('button', { class: 'round burger', type: 'button', 'aria-label': 'Open the menu', onclick: () => menu(true) }, icon('menu')),
@@ -1498,22 +1491,25 @@ async function shrink(file) {
     drawSide();
   }
 
-  /* ---------- Signing in, on the website ---------- */
-  const KEEP = 'alumni-admin'; /* kept until the tab is closed, so that the page can be loaded again */
-  const kept = () => { try { return sessionStorage.getItem(KEEP) || ''; } catch (err) { return ''; } };
-  if (WEB) afterBack(() => kept() === token);
-  const keep = () => { try { if (token) sessionStorage.setItem(KEEP, token); else sessionStorage.removeItem(KEEP); } catch (err) { /* storage is off: signing in then lasts until the page is loaded again */ } };
+  /* ---------- The lock ---------- */
+  /* People sign in on the alumni page. The button there leads here, and this page asks for the password once more before it opens. */
+  const kept = name => { try { return sessionStorage.getItem(name) || ''; } catch (err) { return ''; } };
+  const keep = () => { try { if (token) sessionStorage.setItem(KEPT.admin, token); else sessionStorage.removeItem(KEPT.admin); } catch (err) { /* storage is off: the page then stays open until it is loaded again */ } };
+  afterBack(() => Boolean(token) && kept(KEPT.admin) === token);
   function signIn(said) {
+    const who = kept(KEPT.who);
     app.hidden = true;
     gate.hidden = false;
-    gate.replaceChildren(gateScreen('Admin sign in', 'Only for admins. The password is the same as on the alumni page.',
-      signInForm(said, DATA.salt, async typed => enter(await window.call('publicAdminSignIn', { ...typed, columns: COLUMNS })), el('a', { class: 'as-link', href: '../?page=forgot' }, 'Forgot your password?')),
-      el('a', { href: '../' }, 'To the alumni page')));
+    gate.replaceChildren(gateScreen('Admin', who ? 'This part is locked. Type your password again to open it.' : 'This part is locked. It opens for admins only, with their own account.',
+      signInForm(said, DATA.salt, who, async typed => enter(await window.call('publicAdminSignIn', { ...typed, columns: COLUMNS })), el('a', { class: 'as-link', href: '../?page=forgot' }, 'Forgot your password?')),
+      el('a', { href: '../' }, 'Back to the alumni page')));
     window.scrollTo(0, 0);
+    if (who) document.getElementById('pass').focus();
   }
   function enter(r) {
     token = r.token;
     keep();
+    alsoMember(r.member);
     left = false;
     gate.hidden = true;
     gate.replaceChildren();
@@ -1521,54 +1517,45 @@ async function shrink(file) {
     take(r);
     open();
   }
-  const changePassword = () => passwordChange([db.me.name, (db.byId.get(db.me.id) || {}).email || ''], DATA.salt, async secrets => {
-    token = await call('staffPassword', secrets);
-    keep();
-  }, 'This is also your password for the alumni page.');
-
-  /* ---------- Signing out ---------- */
-  /* At Google the page has no password: it opens with a Google account. So there are two ways out there, this page only or the whole browser. */
-  const adminPage = () => DATA.staffUrl || (db.settings.staffUrl ? db.settings.staffUrl + '?page=staff' : '');
-  const googleOut = () => 'https:' + '//accounts.google.com/Logout' + (adminPage() ? '?continue=' + encodeURIComponent(adminPage()) : '');
-  async function signOut() {
-    menu(false);
-    if (form && form.isChanged() && !await ask('Leave without saving?', 'The changes on this form have not been saved.', 'Leave')) return;
-    if (WEB) { leave(); return; }
-    const way = (tag, props, name, title, text) => el(tag, props, icon(name), el('span', {}, el('b', {}, title), text));
-    const box = popup('Sign out', el('div', { class: 'outs' },
-      way('button', { type: 'button', onclick: () => { box.close(); leave(); } }, 'lock', 'This page only', 'For your own computer. The records leave the screen. Google stays signed in, so this page can be opened again here.'),
-      way('a', { href: googleOut(), target: '_top', onclick: () => setTimeout(() => { box.close(); leave(); }) }, 'exit', 'This page and Google', 'For a shared computer. Gmail and YouTube in this browser are signed out too. You need your Google password to come back.')),
-    el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel'));
+  /* It is one account, so whoever opens this page directly is signed in on the alumni page too */
+  function alsoMember(proof) {
+    const id = t => String(t || '').split('.')[0];
+    try {
+      if (id(localStorage.getItem(KEPT.member)) === id(proof)) return; /* that one lasts longer */
+      localStorage.removeItem(KEPT.member);
+      sessionStorage.setItem(KEPT.member, proof);
+    } catch (err) { /* storage is off */ }
   }
-  /* Nothing about anybody stays behind. "said" tells why, when the page itself ends the visit: then the address stays too, to go on from after signing in again. */
-  function leave(said) {
+  /* Nothing about anybody stays on the page. "said" tells why, when the page itself ends the visit: then the address stays too, to go on from after the password. */
+  function lock(said) {
     turn++;
     left = true;
     form = null;
+    token = '';
+    keep();
     hold([]);
     Object.assign(db, { gifts: [], requests: [], signIns: {}, admins: {}, photos: new Set(), me: {}, at: 0 });
     document.querySelectorAll('.drop, #tip, #toast').forEach(e => e.remove()); /* a message at the bottom can hold a name too */
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
-    if (WEB) {
-      token = '';
-      keep();
-      greet.clear();
-      [filter, giftFilter, slice, openTab] = [Object.assign({}, NONE), Object.assign({}, NO_GIFTS), Object.assign({}, NONE), ['', 0]];
-      menu(false);
-      ['side', 'head', 'view'].forEach(id => document.getElementById(id).replaceChildren());
-      if (!said) { now = { view: 'dashboard', id: '' }; history.replace(now, null, ''); }
-      signIn(said);
-      return;
-    }
-    app.className = 'left';
-    app.replaceChildren(el('main', { class: 'card' }, picture('logo'), el('h1', { tabindex: '-1' }, 'You have left the admin page'), el('p', {}, 'The records are no longer on this screen. On a shared computer, sign out of Google too.'),
-      el('div', { class: 'row' }, adminPage() && el('a', { class: 'btn main', href: adminPage(), target: '_top' }, 'Open it again'), el('a', { class: 'btn', href: googleOut(), target: '_top' }, icon('exit'), 'Sign out of Google'))));
-    app.querySelector('h1').focus();
+    greet.clear();
+    [filter, giftFilter, slice, openTab] = [Object.assign({}, NONE), Object.assign({}, NO_GIFTS), Object.assign({}, NONE), ['', 0]];
+    menu(false);
+    ['side', 'head', 'view'].forEach(id => document.getElementById(id).replaceChildren());
+    app.hidden = true;
+    if (said) signIn(said);
+  }
+  /* Back to the alumni page, in the same tab. This page is locked behind you. "out" signs out of both. */
+  async function goOut(out) {
+    menu(false);
+    if (form && form.isChanged() && !await ask('Leave without saving?', 'The changes on this form have not been saved.', 'Leave')) return;
+    lock();
+    if (out) signedOut();
+    location.replace('../');
   }
 
   /* ---------- Moving around ---------- */
   const history = window.google && google.script.history;
-  const VIEWS = { dashboard, records, approvals, add, gifts, reports, engagement, settings, admins, person, edit };
+  const VIEWS = { dashboard, records, approvals, add, gifts, reports, engagement, settings, admins, person, edit, removed };
   const mark = () => history.push(now, null, now.view + (now.id ? '-' + now.id : ''));
   async function go(where, id, quietly) {
     if (form && form.isChanged() && !await ask('Leave without saving?', 'The changes on this form have not been saved.', 'Leave')) { if (quietly) mark(); return; }
@@ -1664,8 +1651,7 @@ async function shrink(file) {
     const projects = new Map();
     db.gifts.forEach(g => projects.set(g.project, (projects.get(g.project) || 0) + g.amount));
     return [
-      db.me.owner && adminHome() && !Object.values(db.admins).includes(MAIN) && el('div', { class: 'flagged' }, icon('key'), el('span', {}, 'The admin page can now be opened with a password too, on any phone or computer. You do not have one yet.'), button('main', '', 'Get my admin password', myPassword)),
-      toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, 'Waiting for your approval: ' + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
+      toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, 'Waiting for you: ' + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       el('div', { class: 'stats' },
         stat('purple', 'users', 'Total Alumni', n, {}),
         stat('green', 'work', 'Employed', count(all, 'status', 'Employed'), { status: 'Employed' }),
@@ -1720,9 +1706,9 @@ async function shrink(file) {
       page = Math.min(page, last);
       heads.forEach(th => { if (th.key === order[0]) th.setAttribute('aria-sort', order[1] === 1 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
       body.replaceChildren(...list.slice((page - 1) * size, page * size).map((p, i) => el('tr', { onclick: () => go('person', p.id) },
-        el('td', { class: 'no' }, String((page - 1) * size + i + 1)), el('td', { class: 'first' }, el('strong', {}, p.name), p.check && el('span', { class: 'tag orange', style: 'margin-left:8px' }, 'Check'), !allowed(p) && el('span', { class: 'tag red', style: 'margin-left:8px' }, 'Blocked')),
+        el('td', { class: 'no' }, String((page - 1) * size + i + 1)), el('td', { class: 'first' }, el('strong', {}, p.name), p.check && el('span', { class: 'tag orange', style: 'margin-left:8px' }, 'Check')),
         el('td', { class: 'quiet' }, p.programme), el('td', { class: 'quiet' }, p.year), el('td', {}, tag(p.marital)), el('td', {}, tag(p.status)), el('td', { class: 'quiet wide-only' }, position(p)),
-        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, small('eye', 'View ' + p.name, () => go('person', p.id)), mayChange(p) && small('edit', 'Edit ' + p.name, () => go('edit', p.id)))))));
+        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, small('eye', 'View ' + p.name, () => go('person', p.id)), mayChange(p) && small('edit', 'Edit ' + p.name, () => go('edit', p.id)), mayRemove(p) && small('bin', 'Remove ' + p.name, () => remove(p)))))));
       if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default' }, el('td', { colspan: 8, class: 'empty', style: 'width:100%' }, db.people.length ? 'Nobody matches. Try part of a name, or clear the filters.' : 'Nobody is in the register yet.')));
       const to = (n, label, text, off) => el('button', { type: 'button', 'aria-label': label, disabled: off, 'aria-current': text === String(page) ? 'page' : null, onclick: () => { page = n; fill(); } }, text || icon(n < page ? 'left' : 'right'));
       const shown = [...new Set([1, 2, 3, page - 1, page, page + 1, last].filter(n => n >= 1 && n <= last && (page > 3 ? n === 1 || n >= page - 1 : true)))].sort((a, b) => a - b);
@@ -1730,7 +1716,7 @@ async function shrink(file) {
         last > 1 && el('div', {}, to(page - 1, 'Previous page', '', page === 1), shown.map((n, i) => [i > 0 && n - shown[i - 1] > 1 && el('span', { class: 'soft' }, '...'), to(n, 'Page ' + n, String(n))]), to(page + 1, 'Next page', '', page === last)) || '');
     };
     const node = el('section', { class: 'card records ' + (more ? 'open' : '') },
-      el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Alumni Records'), button('main', 'plus', 'Add Alumni', () => go('add')), button('', 'save', 'Export', () => exportPeople(found())), filters),
+      el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Alumni Records'), button('main', 'plus', 'Add Alumni', () => go('add')), button('', 'save', 'Export', () => exportPeople(found())), db.gone.length > 0 && button('', 'bin', 'Removed (' + num(db.gone.length) + ')', () => go('removed')), filters),
       el('div', { class: 'tools quick no-print' }, el('div', { class: 'box searchbox' }, icon('search'), typed),
         chooser('All Programmes', used('programme'), filter.programme, set('programme')), chooser('All Employment', L.statuses, filter.status, set('status')), chooser('All Marital Status', L.marital, filter.marital, set('marital'))),
       extra, el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, el('th', { class: 'no' }, '#'), heads, el('th', { class: 'right' }, 'Actions'))), body), foot);
@@ -1763,7 +1749,7 @@ async function shrink(file) {
   const invite = p => hello(p) + 'You are in our alumni records. To sign in to the alumni page with your phone number or email, first choose a password here: ' + passwordLink(p);
   const newPassword = p => hello(p) + 'You asked for a new password for the alumni page. If you did not, please ignore this message. Choose the new password here: ' + passwordLink(p);
   const welcome = p => hello(p) + 'Your registration has been approved. Sign in with your phone number or email and the password you chose: ' + home();
-  const askToUpdate = p => (hasPassword(p) || !passwordLink(p) ? hello(p) + 'Please check that your alumni details are still right. Sign in and open My Details: ' + home() : invite(p));
+  const askToUpdate = p => (hasPassword(p) || !passwordLink(p) ? hello(p) + 'Please check that your alumni details are still right. Sign in, open My Account and press Edit my details: ' + home() : invite(p));
   const tell = (p, text) => { const n = dialable(p.phone); return [n && link(whatsApp(n, text), 'btn', icon('chat'), 'WhatsApp'),
     p.email && el('a', { class: 'btn', href: 'mailto:' + p.email + '?subject=' + encodeURIComponent(BRAND) + '&body=' + encodeURIComponent(text) }, icon('mail'), 'Email'), button('', 'copy', 'Copy message', () => copy(text, 'Message copied'))]; };
 
@@ -1784,16 +1770,32 @@ async function shrink(file) {
     toast('The registration of ' + p.name + ' has been declined');
     go('approvals');
   });
-  const block = p => ask('Block ' + p.name + '?', 'They are signed out at once, cannot sign in, and are left out of the list that other alumni see. ' + (roleOf(p) ? 'They are not an admin any more. ' : '') + 'Their record stays here.', 'Block', async () => {
+  /* ----- Taking somebody out of the group ----- */
+  const remove = p => ask('Remove ' + p.name + ' from the group?', 'They are signed out at once, cannot sign in any more, and other alumni no longer see them.' + (roleOf(p) ? ' They are not an admin any more either.' : '') + ' Nothing is deleted: you can bring them back later.', 'Remove', async () => {
     setPeople(await call('staffAccess', { ids: [p.id], access: 'Blocked' }));
-    delete db.admins[p.id]; /* somebody who is kept out is no longer an admin either */
-    toast(p.name + ' cannot sign in any more');
+    delete db.admins[p.id];
+    toast(p.name + ' has been removed. You find them under Alumni Records, Removed.');
     drawHead();
-    draw();
+    form = null;
+    if (now.view === 'records') draw(); else go('records');
   });
+  const bringBack = (e, p) => setAccess(e, [p], 'Approved', p.name + ' is back in the group');
+  const erase = p => ask('Delete ' + p.name + ' for good?', 'This deletes their record, photo, password and change history, and it cannot be undone. Any contributions stay in the accounts, without their name.', 'Delete for good', async () => {
+    takeAway(await call('staffRemove', p.id));
+    toast('The record of ' + p.name + ' has been deleted');
+    go('removed');
+  });
+  function removed() {
+    const list = db.gone.map(p => el('li', {}, face(p.name), el('div', { class: 'grow' }, el('strong', {}, p.name), about(p)),
+      el('div', { class: 'row' }, button('', 'eye', 'View', () => go('person', p.id)), mayChange(p) && [button('danger', 'bin', 'Delete for good', () => erase(p)), button('main', 'check', 'Bring back', e => bringBack(e, p))])));
+    return el('section', { class: 'card' }, el('div', { class: 'title' }, el('button', { class: 'round', type: 'button', 'aria-label': 'Back to the records', onclick: () => go('records') }, icon('back')), el('h2', {}, 'Removed People')),
+      list.length ? [el('p', { class: 'note' }, 'They cannot sign in, and other alumni do not see them.'), el('ul', { class: 'asks' }, list)] : el('p', { class: 'empty' }, 'Nobody has been removed.'));
+  }
+  const about = p => el('div', { class: 'soft' }, [p.year && 'Completed ' + p.year, p.programme, p.phone, p.email].filter(Boolean).join(', '));
+
   const named = () => [BRAND, schoolName()].filter(Boolean).join(', ');
   const PAPER = 'no-print', printed = () => el('p', { class: 'print-only soft' }, named() + '. Printed on ' + dateText(new Date()) + '.');
-  const shares = v => (/^No/.test(v) ? 'Nothing' : /only/.test(v) ? 'Name, year group and programme' : 'All details'); /* everything, unless the admin hid the person, or an older form asked and the person chose less */
+  const shares = v => (/^No/.test(v) ? 'Nothing' : 'All details'); /* unless an admin has hidden the person */
   const cameLast = p => (!hasPassword(p) ? 'No password chosen yet' : db.signIns[p.id] ? since(db.signIns[p.id]) : 'Not yet');
 
   async function saveBits(e, p, changes, said) {
@@ -1831,8 +1833,7 @@ async function shrink(file) {
       ['Engagement', el('div', { class: 'halves' },
         el('div', {}, facts('bare', [['Other alumni see', shares(p.listed)], ['Name beside gifts', /^No/.test(p.showName) ? 'No, Anonymous' : 'Yes'], ['Last signed in', cameLast(p)], ['Last contacted', dayText(p.contacted) || 'Never']]),
           el('div', { class: 'row no-print', style: 'margin-top:12px' }, may && p.contacted !== today() && button('', 'check', 'Contacted today', e => saveBits(e, p, { contacted: today(), notes: notes.value.trim() }, 'Saved')), may && allowed(p) && (/^No/.test(p.listed) ? button('', 'eye', 'Show to other alumni', e => saveBits(e, p, { listed: '', showName: '' }, 'Other alumni see ' + first(p) + ' again'))
-            : button('', 'close', 'Hide from other alumni', e => saveBits(e, p, { listed: L.listed[2], showName: L.showName[1] }, 'Other alumni do not see ' + first(p) + ' any more'))),
-            may && allowed(p) && p.id !== db.me.id && button('danger', 'lock', 'Block', () => block(p))),
+            : button('', 'close', 'Hide from other alumni', e => saveBits(e, p, { listed: L.listed[1], showName: L.showName[1] }, 'Other alumni do not see ' + first(p) + ' any more')))),
           el('h3', { style: 'margin:20px 0 6px' }, 'Contributions'), given.length ? el('ul', { class: 'past' }, given.map(g => el('li', {}, el('strong', {}, cash(g.amount)), ' to ' + g.project, el('div', { class: 'hint' }, dayText(g.date))))) : el('p', { class: 'soft' }, 'None recorded.')),
         el('div', {}, el('h3', { style: 'margin-bottom:8px' }, 'Staff notes'), notes, el('p', { class: 'print-only' }, p.notes || 'None.'), el('div', { class: 'row no-print', style: 'margin:10px 0 20px' }, may && button('', 'check', 'Save notes', e => saveBits(e, p, { notes: notes.value.trim() }, 'Notes saved'))),
           el('h3', { style: 'margin-bottom:6px' }, 'Changes to this record'), past))],
@@ -1843,17 +1844,17 @@ async function shrink(file) {
     pick(openTab[1]);
     return el('section', { class: 'card' },
       el('div', { class: 'title' }, el('button', { class: 'round no-print', type: 'button', 'aria-label': 'Back to the records', onclick: () => go('records') }, icon('back')), el('h2', {}, 'Alumni Profile'),
-        el('div', { class: 'row no-print' }, may && button('', 'edit', 'Edit', () => go('edit', id)), button('main', 'print', 'Print Profile', () => window.print()))),
+        el('div', { class: 'row no-print' }, may && button('', 'edit', 'Edit', () => go('edit', id)), mayRemove(p) && button('danger', 'bin', 'Remove', () => remove(p)), button('main', 'print', 'Print Profile', () => window.print()))),
       el('div', { class: 'profile' }, printed(), !may && el('p', { class: 'soft no-print', style: 'padding-bottom:14px' }, 'This person is an admin. Only a main admin can change this record.'),
-        el('div', { class: 'id-card' }, place, el('div', {}, el('h2', {}, p.name, el('span', { class: 'tag ' + (waits ? 'orange' : allowed(p) ? 'green' : 'red') }, waits ? 'Waiting' : allowed(p) ? 'Alumni' : 'Blocked'), roleOf(p) && el('span', { class: 'tag violet' }, roleOf(p))), el('p', { class: 'id' }, 'ID ' + p.id),
+        el('div', { class: 'id-card' }, place, el('div', {}, el('h2', {}, p.name, el('span', { class: 'tag ' + (waits ? 'orange' : allowed(p) ? 'green' : 'red') }, waits ? 'Waiting' : allowed(p) ? 'Alumni' : 'Removed'), roleOf(p) && el('span', { class: 'tag violet' }, roleOf(p))), el('p', { class: 'id' }, 'ID ' + p.id),
           p.phone && el('p', { class: 'way' }, icon('phone'), number ? el('a', { href: 'tel:+' + number }, p.phone) : p.phone),
           p.email && el('p', { class: 'way' }, icon('mail'), el('a', { href: 'mailto:' + p.email }, p.email)),
           where(p) && el('p', { class: 'way' }, icon('pin'), where(p))),
           el('div', { class: 'row no-print' }, number && link(whatsApp(number, waits || !allowed(p) || !home() ? hello(p) : askToUpdate(p)), 'btn', icon('chat'), 'WhatsApp'),
             own && !waits && allowed(p) && button('', 'copy', 'Copy password link', () => copy(own, 'Copied. This link lets ' + first(p) + ' choose a password. Send it to nobody else.')),
-            db.me.main && adminHome() && !waits && allowed(p) && p.id !== db.me.id && button('', 'key', roleOf(p) ? 'Admin rights' : 'Make admin', () => adminForm(p)))),
+            db.me.main && !waits && allowed(p) && p.id !== db.me.id && button('', 'key', roleOf(p) ? 'Admin rights' : 'Make admin', () => adminForm(p)))),
         waits && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('shield'), el('span', {}, 'Registered ' + ago(p.first) + ' and waiting for your approval.'), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))),
-        !waits && !allowed(p) && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('lock'), el('span', {}, 'Blocked. This person cannot sign in.'), button('', 'check', 'Allow again', e => letIn(e, [p]))),
+        !waits && !allowed(p) && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('lock'), el('span', {}, 'Removed from the group. This person cannot sign in, and other alumni do not see them.'), may && [button('danger', 'bin', 'Delete for good', () => erase(p)), button('main', 'check', 'Bring back', e => bringBack(e, p))]),
         p.check && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('alert'), el('span', {}, p.check), other(p) && button('', 'eye', 'Open the other record', () => go('person', other(p))), may && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))),
         el('div', { class: 'tabs no-print', role: 'tablist' }, tabs), boxes));
   }
@@ -1875,16 +1876,11 @@ async function shrink(file) {
       if (now.view !== 'edit' || now.id !== id) return;
       form = wizard({ lists: L, mode: 'staff', person: p, photo, title: 'Edit Alumni Record', text: p.name + ', ' + p.id, cancel: () => go('person', id),
         save: (changes, picked) => call('staffSave', { id, changes, photo: picked }), done: r => { db.photos.add(id); saved('Saved ')(r); } });
-      place.replaceWith(form, p.id === db.me.id ? '' : el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:16px' }, button('danger', 'bin', 'Remove this person', () => remove(p))));
+      place.replaceWith(form);
     };
     if (db.photos.has(id)) call('staffPerson', id).then(r => show(r.photo), () => show('')); else setTimeout(() => show(''));
     return place;
   }
-  const remove = p => ask('Remove ' + p.name + '?', 'This deletes their record, photo and change history, and it cannot be undone. Any contributions stay in the accounts, without their name.', 'Remove', async () => {
-    takeAway(await call('staffRemove', p.id));
-    toast(p.name + ' has been removed');
-    go('records');
-  });
   function takeAway(r) {
     setPeople(r.people);
     Object.assign(db, { gifts: r.gifts, requests: r.requests, admins: Object.fromEntries(Object.entries(db.admins).filter(a => db.byId.has(a[0]))) });
@@ -1895,36 +1891,27 @@ async function shrink(file) {
   /* ---------- Approvals ---------- */
   function approvals() {
     const row = (p, lines, acts) => el('li', {}, face(p.name), el('div', { class: 'grow' }, el('strong', {}, p.name), lines), el('div', { class: 'row' }, acts));
-    const about = p => el('div', { class: 'soft' }, [p.year && 'Completed ' + p.year, p.programme, p.phone, p.email].filter(Boolean).join(', '));
     const part = (name, title, list, note, extra) => list.length > 0 && el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon(name), title), extra), note && el('p', { class: 'note' }, note), el('ul', { class: 'asks' }, list));
-    const answer = async (e, r, yes, said) => {
+    const done = async (e, r) => {
       const here = now;
       try {
-        const o = await busy(e.currentTarget, () => call('staffAnswer', { id: r.id, kind: r.kind, at: r.at, yes }));
-        setPeople(o.people);
-        Object.assign(db, { requests: o.requests, photos: new Set(o.photos) });
+        db.requests = await busy(e.currentTarget, () => call('staffAnswer', { id: r.id, at: r.at }));
         drawHead();
-        toast(said);
+        toast('Taken off the list');
         if (now === here) draw();
       } catch (err) { toast(err.message, true); }
     };
-    const only = el('span', { class: 'soft' }, 'Only a main admin can answer this.');
-    const of = r => db.byId.get(r.id), asked = kind => db.requests.filter(r => r.kind === kind && of(r));
-    const value = (heading, v) => (heading === L.headings[KEYS.indexOf('dob')] ? dayText(v) : v);
+    const of = r => db.byId.get(r.id), asked = db.requests.filter(of);
     const sheets = [
       part('adduser', 'New people (' + num(db.waiting.length) + ')', db.waiting.map(p => row(p, [about(p), el('div', { class: 'soft' }, 'Registered ' + ago(p.first)), p.check && el('div', { class: 'warn' }, icon('alert'), p.check)],
         [button('', 'eye', 'View', () => go('person', p.id)), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))])),
       'Approve only people you know to be old students. Once approved, they can sign in and see the alumni list.', db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
       part('chat', 'Approved: let them know', [...greet].map(id => db.byId.get(id)).filter(p => p && allowed(p)).map(p => row(p, about(p), tell(p, welcome(p)))), 'Nothing is sent by itself.', button('', 'check', 'Done', () => { greet.clear(); draw(); })),
-      part('edit', 'Requested changes (' + num(asked('Change').length) + ')', asked('Change').map(r => row(of(r), [el('div', { class: 'soft' }, 'Asked ' + ago(r.at)), el('dl', { class: 'diff' },
-        r.changes.map(c => el('div', {}, el('dt', {}, c[0]), el('dd', {}, el('span', { class: 'soft' }, value(c[0], c[1]) || 'Not given'), icon('next'), el('strong', {}, value(c[0], c[2]) || 'Not given')))),
-        r.photo && el('div', {}, el('dt', {}, 'Photo'), el('dd', {}, r.photo === 'none' ? el('strong', {}, 'Remove it') : face(of(r).name, r.photo))))],
-        [button('', 'eye', 'View', () => go('person', r.id))].concat(mayChange(of(r)) ? [button('danger', 'close', 'Decline', e => answer(e, r, false, 'Declined. Nothing was changed.')), button('main', 'check', 'Approve', e => answer(e, r, true, 'The record of ' + of(r).name + ' has been changed'))] : only.cloneNode(true))))),
-      part('lock', 'Forgotten passwords (' + num(asked('Password').length) + ')', asked('Password').map(r => row(of(r), [about(of(r)), el('div', { class: 'soft' }, 'Asked ' + ago(r.at))],
-        mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => answer(e, r, true, 'Taken off the list'))] : only.cloneNode(true))),
+      part('lock', 'Forgotten passwords (' + num(asked.length) + ')', asked.map(r => row(of(r), [about(of(r)), el('div', { class: 'soft' }, 'Asked ' + ago(r.at))],
+        mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => done(e, r))] : el('span', { class: 'soft' }, 'Only a main admin can answer this.'))),
       'Each message holds a link that lets the person choose a new password. Send it only to the phone number or email shown here, because whoever opens it can sign in as that person.'),
     ].filter(Boolean);
-    return sheets.length ? sheets : el('div', { class: 'card empty' }, icon('shield'), el('h2', {}, 'Nothing is waiting for you'), el('p', { style: 'margin-top:6px' }, 'New registrations, requested changes and forgotten passwords appear here.'));
+    return sheets.length ? sheets : el('div', { class: 'card empty' }, icon('shield'), el('h2', {}, 'Nothing is waiting for you'), el('p', { style: 'margin-top:6px' }, 'New registrations and forgotten passwords appear here.'));
   }
 
   /* ---------- Contributions ---------- */
@@ -2123,26 +2110,23 @@ async function shrink(file) {
 
   /* ---------- Settings ---------- */
   function settings() {
-    const s = db.settings, owner = db.me.owner;
+    const s = db.settings;
     let touched = false;
     form = { isChanged: () => touched };
     const input = (id, value, more) => el('input', Object.assign({ class: 'in', id, type: 'text', value }, more));
     const field = (id, label, control, hint, size) => el('div', { class: 'field ' + (size || '') }, el('label', { for: id }, label), control, hint && el('p', { class: 'hint' }, hint));
-    const school = input('s-school', s.school, { maxlength: 80 }), name = input('s-name', db.me.name, { maxlength: 60, placeholder: 'For example Ama Mensah' });
+    const school = input('s-school', s.school, { maxlength: 80 });
     const months = choiceBox('s-months', 'Months', [...new Set([3, 6, 12, 18, 24, 36, s.dueMonths])].sort((a, b) => a - b).map(String));
     months.set(String(s.dueMonths));
     const programmes = el('textarea', { class: 'in', id: 's-programmes', rows: 8, value: s.programmes.join('\n') });
     const flip = (key, title, text) => { const i = el('input', { type: 'checkbox', checked: s[key] }); i.key = key; return el('label', { class: 'switch' }, i, el('span', {}, el('b', {}, title), el('span', { class: 'soft' }, text))); };
     const flips = [flip('open', 'Registration is open', 'New people can fill in the registration form.'), flip('approve', 'New people wait for approval', 'They cannot sign in until you approve them. When this is off, anybody who registers can sign in at once.'),
       flip('showAlumni', 'Show the alumni list', 'With all the details of everybody. You can hide a person on the profile, under Engagement.'), flip('showGifts', 'Show the contributions', 'Name, year group, project, amount and date.')];
-    const site = input('s-site', s.siteUrl, { inputmode: 'url', maxlength: 200, placeholder: 'https:' + '//' });
     const save = button('main', 'check', 'Save settings', async () => {
       try {
         const change = { school: school.value.trim(), dueMonths: Number(months.get()), programmes: programmes.value.split('\n') };
-        if (owner) Object.assign(change, { siteUrl: site.value.trim(), name: name.value.trim() });
         flips.forEach(f => { const i = f.querySelector('input'); change[i.key] = i.checked; });
         db.settings = await busy(save, () => call('staffSettings', change));
-        if (owner) db.me.name = change.name;
         L.programmes = db.settings.programmes;
         drawHead();
         draw(); /* a fresh page, with nothing left to save */
@@ -2151,32 +2135,27 @@ async function shrink(file) {
     });
     const part = (title, ...kids) => el('section', { class: 'card pad settings' }, el('h2', { style: 'margin-bottom:16px;font-size:19px' }, title), kids);
     return el('div', { class: 'stack', oninput: () => { touched = true; } },
-      part('Links', el('div', { class: 'grid' }, showLink('Alumni page', home(), 'Send this to alumni. They sign in here, and new people create an account.'), showLink('Registration form', joinLink(), 'Opens the form for new people directly.'),
-        adminHome() && showLink('Admin page', adminHome(), 'Admins sign in here with their password.'), owner && showLink(adminHome() ? 'Admin page, spare link' : 'Admin page', s.staffUrl && s.staffUrl + '?page=staff', 'Private. It opens only for this Google account, without a password.'))),
+      part('Links', el('div', { class: 'grid' }, showLink('Sign-in page', home(), 'For everybody, admins too. New people create an account there.'), showLink('Registration form', joinLink(), 'Opens the form for new people directly.'))),
       part('Who can sign in', flips.slice(0, 2)),
       part('What signed-in alumni can see', flips.slice(2)),
-      part('School', el('div', { class: 'grid' }, field('s-school', 'School name', school, 'Shown on the registration form, after signing in and in messages, unless the name of the site says it already.'), owner && field('s-name', 'Your name', name, 'Shown at the top right of this page.'), field('s-programmes', 'Programmes, one on each line', programmes),
-        field('s-months', 'Ask for an update after (months)', months.node, 'People then appear under Engagement, Due for an update.', 'start'),
-        owner && field('s-site', 'Own web address of the alumni page', site, 'The website that holds the alumni page and, under admin/, the page where admins sign in. Leave this empty if there is none.', 'whole'))),
+      part('School', el('div', { class: 'grid' }, field('s-school', 'School name', school, 'Shown on the registration form, after signing in and in messages, unless the name of the site says it already.'), field('s-programmes', 'Programmes, one on each line', programmes),
+        field('s-months', 'Ask for an update after (months)', months.node, 'People then appear under Engagement, Due for an update.', 'start'))),
       el('div', { class: 'row' }, save));
   }
 
   /* ---------- Admins ---------- */
   const MAY = { [ADMIN]: 'Sees all the records with every detail, adds, changes and removes people, approves new ones and records contributions.', [MAIN]: 'All of that, and also makes other people admins and changes the settings.' };
-  const adminMessage = p => hello(p) + 'You are now an admin of the alumni records. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in here with your phone number or email and your alumni password: ' : 'First choose a password here: ' + passwordLink(p) + ' Then sign in here with your phone number or email and that password: ') + adminHome();
+  const adminMessage = p => hello(p) + 'You are now an admin of the alumni records. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin, and type the password once more.');
   const refresh = () => { if (!form || !form.isChanged()) draw(); }; /* a note that is still being written stays */
 
   function admins() {
-    if (!adminHome()) return el('div', { class: 'card empty' }, icon('key'), el('h2', {}, 'This needs a website'), el('p', { style: 'margin:6px 0 16px' }, 'Admins sign in with a password on the website that holds the alumni page. Its address goes under Settings, Own web address.'), button('main', 'gear', 'Settings', () => go('settings')));
     const list = Object.keys(db.admins).map(id => db.byId.get(id)).filter(Boolean).sort((a, b) => (roleOf(a) !== roleOf(b) ? (roleOf(a) === MAIN ? -1 : 1) : a.name < b.name ? -1 : 1));
     const row = p => el('li', {}, face(p.name), el('div', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'tag ' + (roleOf(p) === MAIN ? 'violet' : 'blue') }, roleOf(p)), p.id === db.me.id && el('span', { class: 'tag' }, 'You'),
       el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
     p.id !== db.me.id && el('div', { class: 'row' }, button('', 'chat', 'Message', () => tellAdmin(p)), button('', 'edit', 'Change rights', () => adminForm(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
     return [
-      db.me.owner && el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px' }, 'Your own password'), el('p', { style: 'margin:6px 0 14px' }, 'You opened this page with your Google account, so it did not ask for a password. To sign in at the address below, on any phone or computer, you need one.'),
-        button(Object.values(db.admins).includes(MAIN) ? '' : 'main', 'key', 'Get my admin password', myPassword)),
       el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins'), button('main', 'adduser', 'Make someone an admin', () => adminForm())),
-        el('div', { class: 'address' }, showLink('Admin page', adminHome(), 'Admins sign in here with their phone number or email and their password. It is the same password as on the alumni page.')),
+        el('p', { class: 'note' }, 'Admins sign in on the alumni page like everybody else. They see one more button there, Admin, which asks for their password again.'),
         list.length ? el('ul', { class: 'asks' }, list.map(row)) : el('p', { class: 'empty' }, 'Nobody has been made an admin yet.')),
       el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', [ADMIN, MAIN].map(role => [role, MAY[role]]))),
     ];
@@ -2209,66 +2188,21 @@ async function shrink(file) {
   function tellAdmin(p, fresh) {
     const text = adminMessage(p);
     const box = popup(fresh ? p.name + ' is an admin now' : 'Message to ' + p.name, [
-      el('p', { class: 'say' }, 'Nothing is sent by itself. ' + (hasPassword(p) ? 'This message says where to sign in.' : first(p) + ' has no password yet. This message holds a personal link to choose one, so send it to nobody else.')),
+      el('p', { class: 'say' }, 'Nothing is sent by itself. ' + (hasPassword(p) ? 'This message says how to open the admin page.' : first(p) + ' has no password yet. This message holds a personal link to choose one, so send it to nobody else.')),
       el('p', { class: 'letter' }, text), el('div', { class: 'row under-letter' }, tell(p, text))], button('main', '', 'Done', () => box.close()));
   }
 
-  const takeRights = p => ask('Take away the rights of ' + p.name + '?', 'They are signed out of the admin page at once. Their record stays as it is, and so does their password for the alumni page.', 'Take away', async () => {
+  const takeRights = p => ask('Take away the rights of ' + p.name + '?', 'The admin page closes for them at once. They stay a member, with the same account and password.', 'Take away', async () => {
     db.admins = await call('staffAdmin', { id: p.id, role: '' });
     toast(p.name + ' is not an admin any more');
     refresh();
   });
 
-  /* The owner's own password. Google does not let a page like this one ask for a password, so it makes one up instead. The password is shown once, and only its scramble is sent. */
-  function newWord() {
-    const from = 'abcdefghjkmnpqrstuvwxyz23456789', out = []; /* no l, i, o, 0 or 1, which look alike */
-    while (out.length < 12) crypto.getRandomValues(new Uint8Array(24)).forEach(n => { if (n < 248 && out.length < 12) out.push(from[n % 31]); });
-    return [0, 4, 8].map(n => out.slice(n, n + 4).join('')).join('-');
-  }
-  function myPassword() {
-    const people = db.people.filter(p => allowed(p) && signInName(p)), same = (a, b) => Boolean(a && b) && a.trim().toLowerCase() === b.trim().toLowerCase();
-    const guess = people.find(p => same(p.email, db.me.email)) || people.find(p => same(p.name, db.me.name)) || {};
-    const hint = el('p', { class: 'hint' }), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
-    const say = () => {
-      const p = who.person();
-      stay.hidden = !p || !hasPassword(p);
-      hint.textContent = !p ? 'Type your name and choose it from the list. If you are not in the records, add yourself first.'
-        : p.id + '. You will sign in with ' + signInName(p) + '.' + (hasPassword(p) ? ' You already have a password for the alumni page. Keep it, or make a new one that takes its place.' : '');
-    };
-    const save = async (e, fresh) => {
-      const p = who.person(), pressed = e.currentTarget;
-      wrong.hidden = Boolean(p);
-      if (!p) { wrong.textContent = 'Please choose your own record from the list.'; who.input.focus(); return; }
-      const word = fresh ? newWord() : '', others = [stay, make].filter(b => b !== pressed);
-      others.forEach(b => { b.disabled = true; });
-      try {
-        db.admins = await busy(pressed, async () => call('staffAdmin', { id: p.id, role: MAIN, secret: fresh ? await scramble(word, DATA.salt) : '' }));
-        if (!hasPassword(p)) db.signIns[p.id] = 0;
-        box.close();
-        refresh();
-        ticket(p, word);
-      } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
-      others.forEach(b => { b.disabled = false; });
-    };
-    const who = finder('a-who', { id: guess.id, text: guess.name, people: () => people, changed: () => say() });
-    const stay = button('', 'check', 'Keep the one I have', e => save(e, false)), make = button('main', 'key', 'Make my password', e => save(e, true));
-    const box = popup('Get my Admin Password', el('div', { class: 'gift-form' }, el('div', { class: 'field' }, el('label', { for: 'a-who' }, 'Your own record'), who.node, hint), wrong), [button('', '', 'Cancel', () => box.close()), stay, make]);
-    say();
-    (guess.id ? make : who.input).focus();
-  }
-  function ticket(p, word) {
-    const lines = [['Admin page', adminHome()], ['Sign in with', signInName(p)], ['Password', word || 'The one you chose for the alumni page']];
-    const box = popup('Your Admin Page is Ready', [el('dl', { class: 'ticket' }, lines.map((l, i) => el('div', {}, el('dt', {}, l[0]), el('dd', { class: i === 2 && word ? 'word' : '' }, l[1])))),
-      word && el('p', { class: 'say' }, 'Write the password down now. It is shown only this once, and nobody can look it up later. It is your password for the alumni page too. To change it, sign in, press your name at the top and choose Change password.')],
-    [button('', '', 'Close', () => box.close()), word && button('', 'copy', 'Copy', () => copy(lines.map(l => l.join(': ')).join('\n'), 'Copied. Keep it in a safe place.')), link(adminHome(), 'btn main', icon('open'), 'Open the admin page')]);
-    if (word) box.addEventListener('cancel', e => e.preventDefault()); /* not closed by a slip of the finger */
-  }
-
   /* ---------- Start ---------- */
   const open = () => google.script.url.getLocation(l => go(...fromHash(l.hash), true)); /* the page that the address names */
   async function start(again) {
-    if (WEB && !again) {
-      token = kept();
+    if (!again) {
+      token = kept(KEPT.admin);
       if (!token) { signIn(); return; }
       left = false;
     }
