@@ -1,4 +1,4 @@
-# AlumniConnect: the alumni page
+# BOSTECH ALUMNI: the alumni page
 
 Connecting graduates. Tracking success. Building futures.
 
