@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4ZHeNFIbb9kBRlUILSBjGYIrG/jigvkF8NXywmeqBfo=' 'sha256-eLVxieFO3purWEjIHnYYOGh0liMpUyHNP8Jc5QTF8XM=' 'sha256-mYqcKnb+sBOA3Gw9wq+gMXEgP5WHxEV2OwvfdKn0FLs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4ZHeNFIbb9kBRlUILSBjGYIrG/jigvkF8NXywmeqBfo=' 'sha256-eLVxieFO3purWEjIHnYYOGh0liMpUyHNP8Jc5QTF8XM=' 'sha256-HF/u+w5bJJJ1NKyeAmnWLawOBuHZEavWs/iIqKKZY+4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -107,7 +107,6 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 .other { margin-top: 8px; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.choices.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(215px, (100% - 21px) / 3)), 1fr)); } /* three in a row at most */
 .choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; background: #fff; border: 1px solid #c3c5de; border-radius: 10px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .choice:hover { border-color: var(--active); }
 .choice input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--main); }
@@ -115,7 +114,6 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 .choice:has(input:focus-visible) { outline: 3px solid #7aa7ff; outline-offset: 2px; }
 .choice input:focus-visible { outline: 0; }
 .field.bad .choice { border-color: #e0a0a3; }
-.two { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 
 /* The step-by-step form */
 .wizard { overflow: hidden; }
@@ -1795,7 +1793,7 @@ async function shrink(file) {
   });
   const named = () => [BRAND, schoolName()].filter(Boolean).join(', ');
   const PAPER = 'no-print', printed = () => el('p', { class: 'print-only soft' }, named() + '. Printed on ' + dateText(new Date()) + '.');
-  const shares = v => (/^No/.test(v) ? 'Nothing' : /only/.test(v) ? 'Name, year group and programme' : 'All details'); /* everything, unless the person asked for less */
+  const shares = v => (/^No/.test(v) ? 'Nothing' : /only/.test(v) ? 'Name, year group and programme' : 'All details'); /* everything, unless the admin hid the person, or an older form asked and the person chose less */
   const cameLast = p => (!hasPassword(p) ? 'No password chosen yet' : db.signIns[p.id] ? since(db.signIns[p.id]) : 'Not yet');
 
   async function saveBits(e, p, changes, said) {
@@ -1998,7 +1996,7 @@ async function shrink(file) {
     const say = () => {
       const p = who.person();
       year.hidden = Boolean(p);
-      hint.textContent = p ? p.id + ', ' + (p.year || 'no year') + '. ' + (/^No/.test(p.showName) ? 'Asked not to be named, so other alumni see Anonymous.' : 'Signed-in alumni will see this name, unless you hide it below.')
+      hint.textContent = p ? p.id + ', ' + (p.year || 'no year') + '. ' + (/^No/.test(p.showName) ? 'Other alumni see Anonymous instead of this name.' : 'Signed-in alumni will see this name, unless you hide it below.')
         : who.input.value.trim() ? 'Not in the register. Signed-in alumni will see this name, unless you hide it below.' : 'Choose a registered person, or type a name such as 2005 Year Group.';
     };
     say();
@@ -2136,7 +2134,7 @@ async function shrink(file) {
     const programmes = el('textarea', { class: 'in', id: 's-programmes', rows: 8, value: s.programmes.join('\n') });
     const flip = (key, title, text) => { const i = el('input', { type: 'checkbox', checked: s[key] }); i.key = key; return el('label', { class: 'switch' }, i, el('span', {}, el('b', {}, title), el('span', { class: 'soft' }, text))); };
     const flips = [flip('open', 'Registration is open', 'New people can fill in the registration form.'), flip('approve', 'New people wait for approval', 'They cannot sign in until you approve them. When this is off, anybody who registers can sign in at once.'),
-      flip('showAlumni', 'Show the alumni list', 'With all the details of everybody. People who want to show less change that under My Details, or you hide them on their profile, under Engagement.'), flip('showGifts', 'Show the contributions', 'Name, year group, project, amount and date.')];
+      flip('showAlumni', 'Show the alumni list', 'With all the details of everybody. You can hide a person on the profile, under Engagement.'), flip('showGifts', 'Show the contributions', 'Name, year group, project, amount and date.')];
     const site = input('s-site', s.siteUrl, { inputmode: 'url', maxlength: 200, placeholder: 'https:' + '//' });
     const save = button('main', 'check', 'Save settings', async () => {
       try {

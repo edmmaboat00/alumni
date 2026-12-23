@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1FXCnt8PqhrcI3vddKjo8KnvK9mvDgLiscTrw1RTMNc=' 'sha256-eLVxieFO3purWEjIHnYYOGh0liMpUyHNP8Jc5QTF8XM=' 'sha256-KMt3PQ5mNoTGt9abxHHmRz3twBaa4jk3yHOZtRqv4k8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1FXCnt8PqhrcI3vddKjo8KnvK9mvDgLiscTrw1RTMNc=' 'sha256-eLVxieFO3purWEjIHnYYOGh0liMpUyHNP8Jc5QTF8XM=' 'sha256-Gql49Xee142UNff9u8pLAUnPp3knMN5L6igpKiFKN8s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -113,7 +113,6 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 .other { margin-top: 8px; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.choices.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(215px, (100% - 21px) / 3)), 1fr)); } /* three in a row at most */
 .choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; background: #fff; border: 1px solid #c3c5de; border-radius: 10px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .choice:hover { border-color: var(--active); }
 .choice input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--main); }
@@ -121,7 +120,6 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 .choice:has(input:focus-visible) { outline: 3px solid #7aa7ff; outline-offset: 2px; }
 .choice input:focus-visible { outline: 0; }
 .field.bad .choice { border-color: #e0a0a3; }
-.two { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 
 /* The step-by-step form */
 .wizard { overflow: hidden; }
@@ -1368,7 +1366,7 @@ async function shrink(file) {
     };
     const show = () => {
       const found = typed ? alumni.filter(a => matches(a.slice(1).join(' '), typed)) : alumni;
-      said.textContent = found.length ? num(found.length) + (typed ? ' found' : ' listed. Press a name to see the details that person shares.') : 'Nobody matches. Try part of a name, a year, a programme, a job or a town.';
+      said.textContent = found.length ? num(found.length) + (typed ? ' found' : ' listed. Press a name to see the details.') : 'Nobody matches. Try part of a name, a year, a programme, a job or a town.';
       const sizes = new Map(), groups = new Map();
       found.forEach(a => sizes.set(a[2], (sizes.get(a[2]) || 0) + 1));
       found.slice(0, most).forEach(a => { if (!groups.has(a[2])) groups.set(a[2], []); groups.get(a[2]).push(a); });
@@ -1427,7 +1425,7 @@ async function shrink(file) {
         el('div', { class: 'panel-head' }, el('h2', {}, 'Every contribution'), searchBox('Search by name, year or project', t => { typed = t; most = 25; show(); })), said,
         el('table', { class: 'table gifts' }, el('thead', {}, el('tr', {}, ['Name', 'Year group', 'Project', 'Date'].map(h => el('th', {}, h)), el('th', { class: 'right' }, 'Amount'))), body),
         el('div', { class: 'more' }, more),
-        el('p', { class: 'said' }, 'People who prefer not to be named appear as Anonymous.')));
+        gifts.some(g => g[0] === 'Anonymous') && el('p', { class: 'said' }, 'Givers who are not named appear as Anonymous.')));
     show();
     return node;
   }
@@ -1440,14 +1438,6 @@ async function shrink(file) {
     const right = button('', 'My details are correct', async () => {
       try { me.updated = await busy(right, () => mine('publicConfirm', token)); redraw(); toast('Thank you. The school can see that your details are up to date.'); } catch (err) { toast(err.message, true); }
     }, 'check');
-    const pick = (key, label, list) => {
-      const all = list.map(v => el('input', { type: 'radio', name: key, value: v, checked: v === (p[key] || list[0]) })); /* the first one is for everybody who never chose */
-      return [el('fieldset', { class: 'field whole' }, el('legend', {}, label), el('div', { class: 'choices ' + (list.length > 2 ? 'three' : 'two') }, all.map(r => el('label', { class: 'choice' }, r, r.value)))), () => (all.find(r => r.checked) || {}).value];
-    };
-    const [listedBox, listed] = pick('listed', 'What may other alumni see about you after they sign in?', DATA.lists.listed), [nameBox, showName] = pick('showName', 'May they see your name beside your contributions?', DATA.lists.showName);
-    const share = button('main', 'Save', async () => {
-      try { Object.assign(me, await busy(share, () => mine('publicShare', { token, listed: listed(), showName: showName() }))); redraw(); toast('Saved'); } catch (err) { toast(err.message, true); }
-    }, 'check');
     return el('div', { class: 'stack' },
       el('section', { class: 'card' },
         el('div', { class: 'panel-head' }, el('h2', {}, 'My Details'), el('div', { class: 'row' }, right, button('main', 'Ask for a change', askForChange, 'edit'))),
@@ -1456,7 +1446,6 @@ async function shrink(file) {
             el('ul', { class: 'asked', style: 'font-weight:400;margin-top:4px' }, Object.keys(asked.changes).map(k => el('li', {}, heading(k) + ': ', el('strong', {}, k === 'dob' ? dayText(asked.changes[k]) : asked.changes[k] || 'removed'))), asked.photo && el('li', {}, 'Photo')))),
           el('div', { class: 'id-card' }, face(me.name, me.photo), el('div', {}, el('h2', {}, me.name), el('p', { class: 'id' }, 'ID ' + me.id + (me.updated ? ', confirmed on ' + dateText(new Date(me.updated)) : '')), ways(p))),
           el('div', { class: 'halves' }, groups(p)))),
-      el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'What other alumni see')), el('div', { class: 'inside stack' }, listedBox, nameBox, el('div', { class: 'row' }, share))),
       el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Password'), el('div', { class: 'row' }, button('', 'Change password', changePassword, 'lock')))));
   }
 
