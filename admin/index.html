@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dY29W09CfmJdYdh/hwJ4iP1YQnu4+dvd8gvo8UtCLc=' 'sha256-t4CufZ5wxAjFfh8LWEAVcQpuy4kjkE7PUZ2vkVcE83w=' 'sha256-OEnb/ogt8hKuWzvM9ReeORmGjgHW77XDFuqSOdVn8VI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dY29W09CfmJdYdh/hwJ4iP1YQnu4+dvd8gvo8UtCLc=' 'sha256-OEa2vdJLsrmYMoBGaNriDCP0mpqM3JXFAkPQW/ImNPc=' 'sha256-OEnb/ogt8hKuWzvM9ReeORmGjgHW77XDFuqSOdVn8VI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -273,12 +273,6 @@ button.stat:hover { filter: brightness(1.06); }
 .gallery li button:hover { filter: brightness(1.06); }
 .small-picture { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e9e9f6; color: #a9acc9; }
 .small-picture svg { width: 34px; height: 34px; }
-.picture-box { width: min(1000px, calc(100vw - 28px)); }
-.large { display: grid; place-items: center; min-height: 220px; margin: 12px 24px 0; }
-.large > * { grid-area: 1 / 1; }
-.large img { max-width: 100%; max-height: calc(100vh - 230px); border-radius: 8px; }
-.large .first-look { width: 100%; max-width: 640px; opacity: .45; }
-.large .spin { width: 34px; height: 34px; border-width: 4px; color: var(--main); }
 
 /* Messages */
 #toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); }
@@ -289,6 +283,34 @@ dialog::backdrop { background: rgba(21, 19, 63, .5); }
 dialog h2 { padding: 20px 24px 0; font-size: 20px; }
 dialog .say { padding: 10px 24px 0; }
 dialog .foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 20px 24px 22px; }
+
+/* One picture, over the whole page */
+html:has(.full[open]) { overflow: hidden; overscroll-behavior: none; }
+dialog.full { inset: 0; width: 100%; height: 100%; height: 100dvh; max-height: none; margin: 0; border-radius: 0; background: #07071a; color: #fff; box-shadow: none; overflow: hidden; }
+.full[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.full header { z-index: 1; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 20px; }
+.full header > div { flex: 1; min-width: 0; }
+.full h2 { padding: 0; font-size: 18px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.full header p { color: #cfcfe6; font-size: 14px; }
+.full .btn, .full .btn:hover { background: rgba(255, 255, 255, .14); border-color: transparent; color: #fff; }
+.shut, .nearer, .turn { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; }
+.shut:hover, .nearer:hover, .turn:hover { background: rgba(255, 255, 255, .3); }
+.turn { position: absolute; z-index: 1; top: 50%; width: 54px; height: 54px; background: rgba(20, 20, 50, .6); }
+.turn.left { left: 18px; }
+.turn.right { right: 18px; }
+.shut svg, .nearer svg, .turn svg { width: 26px; height: 26px; }
+.large { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.large > * { grid-area: 1 / 1; min-height: 0; }
+.large img { width: 100%; height: 100%; object-fit: contain; }
+.large .whole { cursor: zoom-in; }
+.large.near { display: block; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.large.near .whole { max-width: none; cursor: zoom-out; }
+.full:has(.near) .turn { visibility: hidden; }
+.large .first-look { opacity: .5; }
+.large .spin { place-self: center; width: 38px; height: 38px; border-width: 4px; color: #fff; }
+.large p { place-self: center; padding: 20px; text-align: center; }
+@media (max-width: 720px) and (orientation: portrait) { .turn, .nearer { position: absolute; top: auto; bottom: max(24px, env(safe-area-inset-bottom)); } .nearer { left: calc(50% - 27px); width: 54px; height: 54px; background: rgba(20, 20, 50, .6); } }
+@media (max-height: 500px) { .full[open] { grid-template-rows: minmax(0, 1fr); } .full header { position: absolute; inset: 0 0 auto; background: linear-gradient(rgba(7, 7, 26, .8), rgba(7, 7, 26, 0)); } }
 .spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn .8s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
 
@@ -321,8 +343,10 @@ dialog .foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1
   dialog h2 { padding: 18px 16px 0; }
   dialog .say { padding: 10px 16px 0; }
   dialog .foot { padding: 18px 16px; }
-  .gallery, .gift-form { padding-left: 16px; padding-right: 16px; }
-  .large { margin: 12px 10px 0; }
+  .gift-form { padding-left: 16px; padding-right: 16px; }
+  .gallery { padding: 0 8px 12px; }
+  .gallery h3 { padding-left: 8px; }
+  .gallery ul { gap: 6px; }
   .in, .box .in { font-size: 16px; } /* smaller text makes iPhones zoom in */
   .form-head { padding: 16px; gap: 13px; flex-wrap: wrap; }
   .form-head > svg { width: 42px; height: 42px; }
@@ -755,25 +779,68 @@ const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends 
 
 /* ---------- The gallery ----------
    Both pages show it. pictures = [[id, heading, day, who added it], ...], the newest first; only admins get the last one. Those with
-   the same heading stand together, in the order in which they were added. "little" is an album with the small copies, load(id) brings the large one, and more(picture, close)
-   may give a button to go under it. */
+   the same heading stand together, in the order in which they were added. "little" is an album with the small copies, load(id) brings the
+   large one, and more(picture, close) may give a button to go above it. A picture opens over the whole page. The arrows, the arrow keys
+   and a finger across it turn to the next one; a finger down closes it. A tap makes it fill the page, with nothing dark beside it. */
 const smallPicture = (name, photo) => (photo ? el('img', { class: 'small-picture', src: photo, alt: '' }) : el('span', { class: 'small-picture' }, icon('image')));
 function gallery(pictures, little, load, more) {
   const groups = new Map(), had = new Map(), title = p => p[1] || 'Pictures';
   pictures.forEach(p => { if (!groups.has(title(p))) groups.set(title(p), []); groups.get(title(p)).unshift(p); });
   const all = [...groups.values()].flat();
+  const large = p => { if (!had.has(p[0])) had.set(p[0], load(p[0]).catch(err => { had.delete(p[0]); throw err; })); return had.get(p[0]); };
   function open(at) {
-    const p = all[at], first = little.held(p[0]), place = el('div', { class: 'large' });
-    const turn = by => { box.close(); open(at + by); };
-    const arrow = (by, name, label) => all[at + by] && el('button', { class: 'btn', type: 'button', 'aria-label': label, onclick: () => turn(by) }, icon(name));
-    const show = src => { had.set(p[0], src); place.replaceChildren(el('img', { src, alt: title(p) })); };
-    const box = popup(title(p), [el('p', { class: 'say soft' }, 'Picture ' + (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[3] ? ' by ' + p[3] : '')), place],
-      [more && more(p, () => box.close()), arrow(-1, 'left', 'The picture before'), arrow(1, 'right', 'The next picture'), el('button', { class: 'btn main', type: 'button', onclick: () => box.close() }, 'Close')]);
-    box.classList.add('picture-box');
-    box.addEventListener('keydown', e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && all[at + by]) turn(by); });
-    if (had.has(p[0])) { show(had.get(p[0])); return; }
-    place.append(...[first && el('img', { class: 'first-look', src: first, alt: '' }), el('span', { class: 'spin' })].filter(Boolean));
-    load(p[0]).then(show, err => place.replaceChildren(el('p', { class: 'soft' }, err.message)));
+    const name = el('h2'), about = el('p'), acts = el('span'), stage = el('div', { class: 'large' });
+    const arrow = (by, side, label) => el('button', { class: 'turn ' + side, type: 'button', 'aria-label': label, onclick: () => turn(by) }, icon(side));
+    const before = arrow(-1, 'left', 'The picture before'), after = arrow(1, 'right', 'The next picture');
+    const nearer = el('button', { class: 'nearer', type: 'button', 'aria-label': 'Larger', onclick: () => fill() }, icon('search'));
+    const box = el('dialog', { class: 'full', 'aria-label': 'Picture' }, el('header', {}, el('div', {}, name, about), acts, nearer,
+      el('button', { class: 'shut', type: 'button', 'aria-label': 'Close', onclick: () => box.close() }, icon('close'))), stage, before, after);
+    function draw() {
+      const p = all[at], first = little.held(p[0]), here = () => all[at] === p;
+      name.textContent = title(p);
+      about.textContent = (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[3] ? ' by ' + p[3] : '');
+      acts.replaceChildren(...(more ? [more(p, () => box.close())] : []));
+      before.hidden = !all[at - 1];
+      after.hidden = !all[at + 1];
+      stage.classList.remove('near');
+      stage.replaceChildren(...[first && el('img', { class: 'first-look', src: first, alt: '' }), el('span', { class: 'spin' })].filter(Boolean));
+      large(p).then(src => {
+        if (!here()) return;
+        stage.replaceChildren(el('img', { class: 'whole', src, alt: title(p), onclick: fill }));
+        if (all[at + 1]) large(all[at + 1]).catch(() => {}); /* the next one is ready then */
+      }, err => { if (here()) stage.replaceChildren(el('p', {}, err.message)); });
+    }
+    function fill(e) {
+      const img = stage.querySelector('.whole'), r = stage.getBoundingClientRect();
+      if (!img || !img.naturalWidth) return;
+      const near = stage.classList.toggle('near'), w = img.naturalWidth, h = img.naturalHeight, whole = Math.min(r.width / w, r.height / h), full = Math.max(r.width / w, r.height / h);
+      const size = full > 1.3 * whole ? full : 2 * whole; /* a picture of the same shape as the page fills it already */
+      nearer.setAttribute('aria-label', near ? 'The whole picture' : 'Larger');
+      img.style.width = near ? w * size + 'px' : '';
+      img.style.height = near ? h * size + 'px' : '';
+      if (near) stage.scrollTo(((e ? e.clientX - r.x - r.width / 2 : 0) / whole + w / 2) * size - r.width / 2, ((e ? e.clientY - r.y - r.height / 2 : 0) / whole + h / 2) * size - r.height / 2);
+    }
+    function turn(by) {
+      if (!all[at + by]) return;
+      at += by;
+      draw();
+    }
+    let from; /* where one finger came down. Two fingers make the picture larger, and then one finger moves it about */
+    const single = e => e.touches.length === 1 && !stage.classList.contains('near') && !(window.visualViewport && visualViewport.scale > 1.05);
+    stage.addEventListener('touchstart', e => { from = single(e) ? e.touches[0] : undefined; }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (!from) return;
+      const x = e.changedTouches[0].clientX - from.clientX, y = e.changedTouches[0].clientY - from.clientY;
+      from = undefined;
+      if (Math.abs(x) > 45 && Math.abs(x) > 1.4 * Math.abs(y)) turn(x < 0 ? 1 : -1); else if (y > 90 && y > 1.4 * Math.abs(x)) box.close();
+    }, { passive: true });
+    /* The page listens, not the box: the arrow that was pressed is gone at the last picture, and nothing in the box is chosen then */
+    const keys = e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && [...document.querySelectorAll('dialog[open]')].pop() === box) turn(by); };
+    document.addEventListener('keydown', keys);
+    box.addEventListener('close', () => { document.removeEventListener('keydown', keys); box.remove(); });
+    document.body.append(box);
+    box.showModal();
+    draw();
   }
   return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [el('h3', {}, name), el('ul', {}, group.map((p, i) =>
     el('li', {}, el('button', { type: 'button', 'aria-label': name + ', picture ' + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], '')))))]));
