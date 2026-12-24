@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ioA+KA/jCnuazdK7okb+mZj0a7AjokSvssuqVgSlss=' 'sha256-pScNT9rGnthgN0ZfXkIPUXC1taQrKZ6WprsqhA1Mzjk=' 'sha256-xUPl/XV4wMaDI1biTIUzAHkr8/Xysg1Ehm1/hpUmPz8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ioA+KA/jCnuazdK7okb+mZj0a7AjokSvssuqVgSlss=' 'sha256-pScNT9rGnthgN0ZfXkIPUXC1taQrKZ6WprsqhA1Mzjk=' 'sha256-iyKsBDkovhflwQiq27o1jJqYXJzXQW5tB0JGmhdIAxg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -1384,6 +1384,7 @@ async function shrink(file) {
   .records .acts > :nth-child(3) { display: none; } /* on a phone, Remove is on the profile */
   .profile { padding: 0 14px 18px; }
   .asks li { padding: 14px; }
+  .asks .grow { flex-basis: 185px; } /* beside the face */
   .asks .row { width: 100%; margin: 0; }
   .asks .row .btn { flex: 1 1 auto; }
   .note { padding: 0 14px 12px; }
@@ -1726,9 +1727,10 @@ async function shrink(file) {
   function openRecords(set) { filter = Object.assign({}, NONE, set); more = Boolean(set.further); page = 1; go('records'); }
   const pass = (p, f) => ['programme', 'status', 'marital', 'gender', 'region', 'further'].every(k => !f[k] || (p[k] || NOT_GIVEN) === f[k]) && (!f.from || Number(p.year) >= Number(f.from)) && (!f.to || (p.year && Number(p.year) <= Number(f.to)));
   const SEARCHED = ['id', 'name', 'phone', 'email', 'year', 'programme', 'company', 'job', 'industry', 'workplace', 'business', 'trade', 'town', 'region', 'country', 'address', 'institution', 'course'];
+  /* Does this person fit what was typed? A phone number may be typed in any way. */
+  const typedFor = (p, typed) => { const digits = typed.replace(/\D/g, '').replace(/^0/, ''); return matches(SEARCHED.map(k => p[k]).join(' '), typed) || (digits.length > 5 && String(p.phone).replace(/\D/g, '').includes(digits)); };
   function found() {
-    const digits = filter.q.replace(/\D/g, '').replace(/^0/, '');
-    const list = db.people.filter(p => pass(p, filter) && (!filter.q || matches(SEARCHED.map(k => p[k]).join(' '), filter.q) || (digits.length > 5 && String(p.phone).replace(/\D/g, '').includes(digits))));
+    const list = db.people.filter(p => pass(p, filter) && (!filter.q || typedFor(p, filter.q)));
     const [key, way] = order, of = p => (key === 'position' ? position(p) : p[key]);
     return key === 'first' && way === -1 ? list : [...list].sort((a, b) => { const x = of(a), y = of(b); return x === y ? 0 : !x ? 1 : !y ? -1 : (x < y ? -1 : 1) * way; });
   }
@@ -1960,13 +1962,13 @@ async function shrink(file) {
     const sheets = [
       part('adduser', 'New people (' + num(db.waiting.length) + ')', db.waiting.map(p => row(p, [about(p), el('div', { class: 'soft' }, 'Registered ' + ago(p.first)), p.check && el('div', { class: 'warn' }, icon('alert'), p.check)],
         [button('', 'eye', 'View', () => go('person', p.id)), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))])),
-      'Approve only people you know to be old students. Once approved, they can sign in and see the alumni list.', db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
+      'Only admins can approve. Let in only people you know to be old students: they can then sign in and see the alumni list.', db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
       part('chat', 'Approved: let them know', [...greet].map(id => db.byId.get(id)).filter(p => p && allowed(p)).map(p => row(p, about(p), tell(p, welcome(p)))), 'Nothing is sent by itself.', button('', 'check', 'Done', () => { greet.clear(); draw(); })),
       part('lock', 'Forgotten passwords (' + num(asked.length) + ')', asked.map(r => row(of(r), [about(of(r)), el('div', { class: 'soft' }, 'Asked ' + ago(r.at))],
         mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => done(e, r))] : el('span', { class: 'soft' }, 'Only a main admin can answer this.'))),
       'Each message holds a link that lets the person choose a new password. Send it only to the phone number or email shown here, because whoever opens it can sign in as that person.'),
     ].filter(Boolean);
-    return sheets.length ? sheets : el('div', { class: 'card empty' }, icon('shield'), el('h2', {}, 'Nothing is waiting for you'), el('p', { style: 'margin-top:6px' }, 'New registrations and forgotten passwords appear here.'));
+    return sheets.length ? sheets : el('div', { class: 'card empty' }, icon('shield'), el('h2', {}, 'Nothing is waiting for you'), el('p', { style: 'margin-top:6px' }, 'New registrations and forgotten passwords appear here. Only admins see this page.'));
   }
 
   /* ---------- Contributions ---------- */
@@ -2209,35 +2211,51 @@ async function shrink(file) {
       el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
     p.id !== db.me.id && el('div', { class: 'row' }, button('', 'chat', 'Message', () => tellAdmin(p)), button('', 'edit', 'Change rights', () => adminForm(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
     return [
-      el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins'), button('main', 'adduser', 'Make someone an admin', () => adminForm())),
+      el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins')),
         el('p', { class: 'note' }, 'Admins sign in on the alumni page like everybody else. They see one more button there, Admin, which asks for their password again.'),
         list.length ? el('ul', { class: 'asks' }, list.map(row)) : el('p', { class: 'empty' }, 'Nobody has been made an admin yet.')),
+      members(),
       el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', [ADMIN, MAIN].map(role => [role, MAY[role]]))),
     ];
   }
 
-  /* Makes somebody an admin, or changes the rights of one. Without p, the person is chosen from the records. */
+  /* Everybody who could be made an admin, each with a button */
+  function members() {
+    const all = db.people.filter(p => allowed(p) && !roleOf(p)).sort((a, b) => a.name.localeCompare(b.name));
+    const list = el('ul', { class: 'asks members' }), none = el('p', { class: 'empty', 'aria-live': 'polite' }, all.length ? 'Nobody matches. Try part of a name, a year or a phone number.' : 'No other members yet. New people appear here once they are approved.');
+    const typed = el('input', { class: 'in', type: 'search', placeholder: 'Search by name, year or phone', 'aria-label': 'Search the members', autocomplete: 'off', oninput: () => { most = 20; fill(); } });
+    const moreButton = button('', '', 'Show more', () => { most += 50; fill(); });
+    let most = 20;
+    const fill = () => {
+      const t = typed.value.trim(), hits = t ? all.filter(p => typedFor(p, t)) : all;
+      list.replaceChildren(...hits.slice(0, most).map(p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), about(p)), el('div', { class: 'row' }, button('', 'key', 'Make admin', () => adminForm(p))))));
+      list.hidden = !hits.length;
+      none.hidden = hits.length > 0;
+      moreButton.parentNode.hidden = hits.length <= most;
+    };
+    const node = el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Members (' + num(all.length) + ')'), all.length > 0 && el('div', { class: 'box searchbox' }, icon('search'), typed)),
+      el('p', { class: 'note' }, 'Press Make admin beside somebody you trust. Only a main admin sees this page.'), list, none, el('div', { class: 'more' }, moreButton));
+    fill();
+    return node;
+  }
+
+  /* Makes somebody an admin, or changes the rights of one */
   function adminForm(p) {
-    const had = p ? roleOf(p) : '', hint = el('p', { class: 'hint' }), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
-    const say = () => { const x = who.person(); hint.textContent = x ? [x.id, x.year, signInName(x)].filter(Boolean).join(', ') : 'Only people in the records. Add the person first if they are not there yet.'; };
-    const who = !p && finder('a-who', { people: () => db.people.filter(x => allowed(x) && !roleOf(x)), changed: () => say() });
+    const had = roleOf(p), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
     const kinds = [ADMIN, MAIN].map(role => el('input', { type: 'radio', name: 'a-role', value: role, checked: role === (had || ADMIN) }));
     const save = button('main', 'check', had ? 'Save' : 'Make admin', async () => {
-      const x = p || who.person(), role = kinds.find(k => k.checked).value;
-      wrong.hidden = Boolean(x);
-      if (!x) { wrong.textContent = 'Please type a name and choose the person from the list.'; who.input.focus(); return; }
+      const role = kinds.find(k => k.checked).value;
+      wrong.hidden = true;
       try {
-        db.admins = await busy(save, () => call('staffAdmin', { id: x.id, role }));
+        db.admins = await busy(save, () => call('staffAdmin', { id: p.id, role }));
         box.close();
         refresh();
-        if (had) toast(x.name + ': ' + role); else tellAdmin(x, true);
+        if (had) toast(p.name + ': ' + role); else tellAdmin(p, true);
       } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
     });
-    const box = popup(!p ? 'Make Someone an Admin' : had ? 'Rights of ' + p.name : 'Make ' + p.name + ' an Admin', el('div', { class: 'gift-form' }, el('div', { class: 'grid' },
-      who && el('div', { class: 'field whole' }, el('label', { for: 'a-who' }, 'Who'), who.node, hint),
+    const box = popup(had ? 'Rights of ' + p.name : 'Make ' + p.name + ' an Admin', el('div', { class: 'gift-form' }, el('div', { class: 'grid' },
       el('fieldset', { class: 'field whole' }, el('legend', {}, 'Rights'), el('div', { class: 'choices tall' }, kinds.map(k => el('label', { class: 'choice' }, k, el('span', {}, k.value, el('span', { class: 'soft' }, MAY[k.value]))))))),
     !had && el('p', { class: 'hint', style: 'margin-top:14px' }, 'Choose somebody you trust: an admin sees phone numbers, addresses and birthdays.'), wrong), [button('', '', 'Cancel', () => box.close()), save]);
-    if (who) { say(); who.input.focus(); }
   }
 
   function tellAdmin(p, fresh) {
