@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p0Di2vjkXsj4ixOJMIgrwMf8ZYaNYBcZZIiA6xIePjE=' 'sha256-NhL+43GB/NLTQVkByaVMrc+T6nV2EuocF6dl6J/cs34=' 'sha256-Waix8yaK0Ze2Nax6TcA4vdnVkDbv7ZLMMb6tSxPjies='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ybcm3jTRRJzN41iBj3jFI7c+viwrMtb/UzQ2ipvqI9c=' 'sha256-pScNT9rGnthgN0ZfXkIPUXC1taQrKZ6WprsqhA1Mzjk=' 'sha256-RfKTh8/9IfXlXs8nIAcRKY9RXyFGVyNRO0nqgoaETLA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -20,7 +20,7 @@
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
   const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined }).then(r => r.json());
   /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
-  const again = (name, args) => /^public(Start|Home|Person|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Seen)$/.test(args[1]));
+  const again = (name, args) => /^public(Start|Home|Person|Faces|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Seen)$/.test(args[1]));
   const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !again(name, args)) throw err; return send(name, args); });
   const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
   const address = (params, hash) => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : '') + (hash ? '#' + hash : ''); };
@@ -443,8 +443,46 @@ const dayText = text => {
 const plainDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); /* 2026-12-22, which Excel also reads as a date */
 const today = () => plainDay(new Date());
 const initials = name => String(name).replace(/\(.*?\)/g, '').split(/[\s.]+/).filter(Boolean).map(w => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
-const face = (name, photo, cls) => (photo ? el('img', { class: 'face ' + (cls || ''), src: photo, alt: '' }) : el('span', { class: 'face ' + (cls || ''), 'aria-hidden': 'true' }, initials(name) || icon('user')));
+const face = (name, photo, cls) => (photo ? el('img', { class: 'face ' + (cls || ''), src: photo.split(' ')[0], alt: '' }) : el('span', { class: 'face ' + (cls || ''), 'aria-hidden': 'true' }, initials(name) || icon('user')));
 const matches = (text, typed) => { const t = text.toLowerCase(); return typed.toLowerCase().split(/\s+/).every(w => t.includes(w)); };
+
+/* Faces in a list: the initials at first, and then the photo. The page asks for the photos of the people on the screen only, all in
+   one question, and holds them until it is closed. ask(ids) gives { id: photo }. */
+function album(ask) {
+  const held = new Map(), waits = new Map(); /* id: the photo, and id: the faces on the screen that wait for it */
+  let wanted = [], timer;
+  const send = () => {
+    const ids = wanted.splice(0, 60);
+    if (wanted.length) timer = setTimeout(send, 50);
+    const end = got => ids.forEach(id => {
+      const spots = waits.get(id) || [];
+      waits.delete(id);
+      if (!got || !spots.length) return; /* it failed, or the list has been cleared since: the initials stay */
+      held.set(id, got[id] || '');
+      if (got[id]) spots.forEach(s => s.replaceWith(face('', got[id])));
+    });
+    ask(ids).then(end, () => end());
+  };
+  const eye = new IntersectionObserver(all => all.filter(e => e.isIntersecting).forEach(({ target }) => {
+    eye.unobserve(target);
+    const id = target.of;
+    if (held.has(id)) { if (held.get(id)) target.replaceWith(face('', held.get(id))); return; }
+    if (waits.has(id)) { waits.get(id).push(target); return; }
+    waits.set(id, [target]);
+    wanted.push(id);
+    clearTimeout(timer);
+    timer = setTimeout(send, 120);
+  }), { rootMargin: '200px' });
+  return {
+    of(id, name) {
+      const node = face(name, held.get(id));
+      if (!held.has(id)) { node.of = id; eye.observe(node); }
+      return node;
+    },
+    put: (id, photo) => held.set(id, photo),
+    clear() { clearTimeout(timer); wanted = []; held.clear(); waits.clear(); },
+  };
+}
 
 /* Asks the script in Google. Works like any other promise. */
 function call(name, ...args) {
@@ -1134,7 +1172,8 @@ function wizard(set) {
   return node;
 }
 
-/* Makes a photo a small square, so that it is quick to send and fits in the database. */
+/* Makes a photo a small square, so that it is quick to send and fits in the database. After a space comes a very small copy of it,
+   for the lists. */
 async function shrink(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -1150,7 +1189,10 @@ async function shrink(file) {
       g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 3, side, side, 0, 0, size, size);
       for (const quality of [.8, .65, .5]) {
         const out = c.toDataURL('image/jpeg', quality);
-        if (out.length < 28000) return out;
+        if (out.length > 28000) continue;
+        const little = el('canvas', { width: 96, height: 96 });
+        little.getContext('2d').drawImage(c, 0, 0, 96, 96);
+        return out + ' ' + little.toDataURL('image/jpeg', .7);
       }
     }
     throw new Error('too big');
@@ -1194,11 +1236,15 @@ async function shrink(file) {
 .my-face { display: grid; justify-items: center; gap: 11px; }
 .more { padding: 14px 22px 20px; }
 .said { padding: 0 22px 12px; color: var(--soft); font-size: 14px; }
-.year { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 24px; padding: 18px 22px; border-top: 1px solid var(--line); }
-.year h3 { font-size: 24px; }
+.year { display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 8px 22px; padding: 18px 22px; border-top: 1px solid var(--line); }
+.year-head { display: flex; align-items: center; gap: 12px; align-self: start; padding-top: 6px; }
+.year-head > span { display: grid; place-items: center; width: 50px; height: 50px; flex: none; border-radius: 14px; background: linear-gradient(180deg, #5426bf, var(--main-dark)); color: #fff; }
+.year-head svg { width: 31px; height: 31px; }
+.year h3 { font-size: 24px; line-height: 1.15; }
 .year h3 span { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
 .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px 14px; }
 .names li > * { display: flex; gap: 11px; align-items: flex-start; width: 100%; min-width: 0; padding: 8px; background: none; border: 0; border-radius: 10px; text-align: left; }
+.names .face { width: 48px; height: 48px; }
 .names button:hover { background: var(--tint); }
 .names .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .names strong { display: block; color: var(--ink); }
@@ -1239,6 +1285,9 @@ async function shrink(file) {
   .said, .more, .inside { padding-left: 16px; padding-right: 16px; }
   .panel-head .row, .panel-head .row .btn { width: 100%; }
   .year { grid-template-columns: minmax(0, 1fr); }
+  .year-head { padding-top: 0; }
+  .year-head > span { width: 38px; height: 38px; border-radius: 11px; }
+  .year-head svg { width: 24px; height: 24px; }
   .year h3 span { display: inline; margin-left: 8px; }
   .gifts thead { display: none; }
   .gifts tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 16px; border-top: 1px solid var(--line); }
@@ -1278,6 +1327,7 @@ async function shrink(file) {
   function leave(said) {
     token = '';
     me = null;
+    faces.clear();
     signedOut();
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     if (history) history.replace({ where: 'home' }, {}, '');
@@ -1287,6 +1337,7 @@ async function shrink(file) {
   if (window.ALUMNI_COPY) afterBack(() => (kept().find(Boolean) || '') === token);
   /* A question that only signed-in people may ask */
   const mine = (name, ...args) => call(name, ...args).catch(err => { if (err.signIn) leave(err.message); throw err; });
+  const faces = album(ids => mine('publicFaces', token, ids));
 
   /* ---------- The sign-in screen ---------- */
   const button = (cls, text, onclick, name) => el('button', { class: 'btn ' + cls, type: 'button', onclick }, name && icon(name), text);
@@ -1385,21 +1436,21 @@ async function shrink(file) {
     return el('div', { class: 'box searchbox' }, icon('search'), i);
   };
 
-  /* Each line of me.alumni: id, name, year, programme, work, place */
+  /* Each line of me.alumni: id, name, year, programme, work, place, and whether there is a photo */
   function people() {
     const alumni = me.alumni;
     if (!alumni.length) return el('div', { class: 'card empty' }, icon('users'), 'Nobody is listed yet.');
     const list = el('div'), said = el('p', { class: 'said', 'aria-live': 'polite' });
     const more = button('', 'Show more', () => { most += 300; show(); });
     let typed = '', most = 90;
-    const line = a => el('li', {}, el('button', { type: 'button', onclick: () => openPerson(a) }, face(a[1]), el('span', { class: 'grow' }, el('strong', {}, a[1]), el('span', { class: 'soft' }, a[3]), a[4] && el('span', { class: 'soft' }, a[4])), icon('right')));
+    const line = a => el('li', {}, el('button', { type: 'button', onclick: () => openPerson(a) }, a[0] === me.id ? face(a[1], me.photo) : a[6] ? faces.of(a[0], a[1]) : face(a[1]), el('span', { class: 'grow' }, el('strong', {}, a[1]), el('span', { class: 'soft' }, a[3]), a[4] && el('span', { class: 'soft' }, a[4])), icon('right')));
     const show = () => {
-      const found = typed ? alumni.filter(a => matches(a.slice(1).join(' '), typed)) : alumni;
+      const found = typed ? alumni.filter(a => matches(a.slice(1, 6).join(' '), typed)) : alumni;
       said.textContent = found.length ? num(found.length) + (typed ? ' found' : ' listed. Press a name to see the details.') : 'Nobody matches. Try part of a name, a year, a programme, a job or a town.';
       const sizes = new Map(), groups = new Map();
       found.forEach(a => sizes.set(a[2], (sizes.get(a[2]) || 0) + 1));
       found.slice(0, most).forEach(a => { if (!groups.has(a[2])) groups.set(a[2], []); groups.get(a[2]).push(a); });
-      list.replaceChildren(...[...groups].map(([year, group]) => el('section', { class: 'year' }, el('h3', {}, year || 'No year', el('span', {}, num(sizes.get(year)) + ' listed')), el('ul', { class: 'names' }, group.map(line)))));
+      list.replaceChildren(...[...groups].map(([year, group]) => el('section', { class: 'year' }, el('div', { class: 'year-head' }, el('span', {}, picture('cap')), el('h3', {}, (year || 'No year') + ' ', el('span', {}, num(sizes.get(year)) + ' listed'))), el('ul', { class: 'names' }, group.map(line)))));
       more.parentNode.hidden = found.length <= most;
     };
     const node = el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Alumni by year group'), searchBox('Search by name, year, job or town', t => { typed = t; most = 90; show(); })), said, list, el('div', { class: 'more' }, more));

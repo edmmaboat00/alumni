@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hDdpule2VF5JRcUcr7Hrg/H3KTZJd14CKhD+c8cGvVE=' 'sha256-NhL+43GB/NLTQVkByaVMrc+T6nV2EuocF6dl6J/cs34=' 'sha256-gk3VE9QS3TvwU5A07vLLIhaQklWPQ4jP45rJeCBjISs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8ioA+KA/jCnuazdK7okb+mZj0a7AjokSvssuqVgSlss=' 'sha256-pScNT9rGnthgN0ZfXkIPUXC1taQrKZ6WprsqhA1Mzjk=' 'sha256-xUPl/XV4wMaDI1biTIUzAHkr8/Xysg1Ehm1/hpUmPz8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -14,7 +14,7 @@
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
   const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined }).then(r => r.json());
   /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
-  const again = (name, args) => /^public(Start|Home|Person|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Seen)$/.test(args[1]));
+  const again = (name, args) => /^public(Start|Home|Person|Faces|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Seen)$/.test(args[1]));
   const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !again(name, args)) throw err; return send(name, args); });
   const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
   const address = (params, hash) => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : '') + (hash ? '#' + hash : ''); };
@@ -437,8 +437,46 @@ const dayText = text => {
 const plainDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); /* 2026-12-22, which Excel also reads as a date */
 const today = () => plainDay(new Date());
 const initials = name => String(name).replace(/\(.*?\)/g, '').split(/[\s.]+/).filter(Boolean).map(w => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
-const face = (name, photo, cls) => (photo ? el('img', { class: 'face ' + (cls || ''), src: photo, alt: '' }) : el('span', { class: 'face ' + (cls || ''), 'aria-hidden': 'true' }, initials(name) || icon('user')));
+const face = (name, photo, cls) => (photo ? el('img', { class: 'face ' + (cls || ''), src: photo.split(' ')[0], alt: '' }) : el('span', { class: 'face ' + (cls || ''), 'aria-hidden': 'true' }, initials(name) || icon('user')));
 const matches = (text, typed) => { const t = text.toLowerCase(); return typed.toLowerCase().split(/\s+/).every(w => t.includes(w)); };
+
+/* Faces in a list: the initials at first, and then the photo. The page asks for the photos of the people on the screen only, all in
+   one question, and holds them until it is closed. ask(ids) gives { id: photo }. */
+function album(ask) {
+  const held = new Map(), waits = new Map(); /* id: the photo, and id: the faces on the screen that wait for it */
+  let wanted = [], timer;
+  const send = () => {
+    const ids = wanted.splice(0, 60);
+    if (wanted.length) timer = setTimeout(send, 50);
+    const end = got => ids.forEach(id => {
+      const spots = waits.get(id) || [];
+      waits.delete(id);
+      if (!got || !spots.length) return; /* it failed, or the list has been cleared since: the initials stay */
+      held.set(id, got[id] || '');
+      if (got[id]) spots.forEach(s => s.replaceWith(face('', got[id])));
+    });
+    ask(ids).then(end, () => end());
+  };
+  const eye = new IntersectionObserver(all => all.filter(e => e.isIntersecting).forEach(({ target }) => {
+    eye.unobserve(target);
+    const id = target.of;
+    if (held.has(id)) { if (held.get(id)) target.replaceWith(face('', held.get(id))); return; }
+    if (waits.has(id)) { waits.get(id).push(target); return; }
+    waits.set(id, [target]);
+    wanted.push(id);
+    clearTimeout(timer);
+    timer = setTimeout(send, 120);
+  }), { rootMargin: '200px' });
+  return {
+    of(id, name) {
+      const node = face(name, held.get(id));
+      if (!held.has(id)) { node.of = id; eye.observe(node); }
+      return node;
+    },
+    put: (id, photo) => held.set(id, photo),
+    clear() { clearTimeout(timer); wanted = []; held.clear(); waits.clear(); },
+  };
+}
 
 /* Asks the script in Google. Works like any other promise. */
 function call(name, ...args) {
@@ -1128,7 +1166,8 @@ function wizard(set) {
   return node;
 }
 
-/* Makes a photo a small square, so that it is quick to send and fits in the database. */
+/* Makes a photo a small square, so that it is quick to send and fits in the database. After a space comes a very small copy of it,
+   for the lists. */
 async function shrink(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -1144,7 +1183,10 @@ async function shrink(file) {
       g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 3, side, side, 0, 0, size, size);
       for (const quality of [.8, .65, .5]) {
         const out = c.toDataURL('image/jpeg', quality);
-        if (out.length < 28000) return out;
+        if (out.length > 28000) continue;
+        const little = el('canvas', { width: 96, height: 96 });
+        little.getContext('2d').drawImage(c, 0, 0, 96, 96);
+        return out + ' ' + little.toDataURL('image/jpeg', .7);
       }
     }
     throw new Error('too big');
@@ -1184,7 +1226,7 @@ async function shrink(file) {
 .burger { display: none; }
 
 .view { padding: 22px 28px 40px; outline: 0; }
-.list .no { width: 1px; white-space: nowrap; }
+.list .no { width: 1px; padding: 8px 0 8px 20px; }
 .list td:last-child .row { flex-wrap: nowrap; }
 .more { padding: 14px 20px 18px; }
 .tools select { min-width: 0; max-width: 100%; }
@@ -1304,7 +1346,8 @@ async function shrink(file) {
   .list .wide-only { display: none; }
   .list th, .list td { padding-left: 9px; padding-right: 9px; }
 }
-@media (max-width: 800px) { .list .no { display: none; } }
+@media (max-width: 1100px) { .list th, .list td { padding-left: 6px; padding-right: 6px; } .list .no { padding-left: 14px; } }
+@media (min-width: 721px) and (max-width: 800px) { .list .no { padding-left: 10px; } .list .face { width: 32px; height: 32px; font-size: 13.5px; } }
 @media (max-width: 1010px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { position: fixed; left: 0; width: 250px; transform: translateX(-102%); transition: transform .2s; visibility: hidden; }
@@ -1331,7 +1374,8 @@ async function shrink(file) {
   .list thead { display: none; }
   .list tr { position: relative; display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; padding: 12px 52px 12px 14px; border-top: 1px solid var(--line); }
   .list td { padding: 0; border: 0; }
-  .list .no { display: none; }
+  .records .list tr { min-height: 64px; padding-left: 66px; }
+  .list .no { position: absolute; top: 12px; left: 14px; width: auto; padding: 0; }
   .list td:last-child .row { flex-wrap: wrap; }
   .list .first { width: 100%; }
   .list .quiet { font-size: 14px; color: var(--soft); }
@@ -1396,6 +1440,9 @@ async function shrink(file) {
     return answer;
   }
 
+  const faces = album(ids => call('staffFaces', ids));
+  const faceOf = p => (db.photos.has(p.id) ? faces.of(p.id, p.name) : face(p.name));
+
   /* ---------- Who may do what ---------- */
   const [ADMIN, MAIN] = ['Admin', 'Main admin'];
   const roleOf = p => db.admins[p.id] || '';
@@ -1442,6 +1489,7 @@ async function shrink(file) {
   }
   function take(r) {
     if (left) return;
+    faces.clear(); /* people may have changed theirs */
     setPeople(r.people);
     Object.assign(db, { gifts: r.gifts, requests: r.requests, signIns: r.signIns, admins: r.admins, photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
     L.programmes = r.settings.programmes;
@@ -1484,7 +1532,7 @@ async function shrink(file) {
       db.sheet && link(db.sheet, '', icon('sheet'), 'Open the Google Sheet'),
       el('button', { type: 'button', onclick: () => start(true) }, icon('clock'), 'Reload the records'),
       el('button', { type: 'button', onclick: () => goOut(true) }, icon('exit'), 'Sign out'),
-    ]) }, face(name), el('span', {}, name), icon('down'));
+    ]) }, faceOf({ id: db.me.id, name }), el('span', {}, name), icon('down'));
     document.getElementById('head').replaceChildren(
       el('button', { class: 'round burger', type: 'button', 'aria-label': 'Open the menu', onclick: () => menu(true) }, icon('menu')),
       el('div', { class: 'head-text' }, el('h1', {}, el('span', { class: 'on-wide' }, 'Alumni Database and Tracking System'), el('span', { class: 'on-phone' }, BRAND)), el('p', {}, motto())), bell, who);
@@ -1534,6 +1582,7 @@ async function shrink(file) {
     token = '';
     keep();
     hold([]);
+    faces.clear();
     Object.assign(db, { gifts: [], requests: [], signIns: {}, admins: {}, photos: new Set(), me: {}, at: 0 });
     document.querySelectorAll('.drop, #tip, #toast').forEach(e => e.remove()); /* a message at the bottom can hold a name too */
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
@@ -1666,7 +1715,7 @@ async function shrink(file) {
         el('section', { class: 'card' }, el('h2', {}, 'Contributions Received'), el('div', { class: 'figure' }, el('b', {}, cash(money)), el('span', { class: 'soft' }, 'from ' + plural(db.gifts.length, 'contribution'))),
           projects.size > 0 && lyingBars([...projects].sort((a, b) => b[1] - a[1]).slice(0, 4), cash, 4),
           el('div', { class: 'row', style: 'margin-top:18px' }, button('main', 'plus', 'Record contribution', () => giftForm()), button('', '', 'See all', () => go('gifts')))),
-        n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, face(p.name),
+        n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
           el('span', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'soft' }, [p.programme, p.year].filter(Boolean).join(', '))), el('span', { class: 'soft' }, since(p.first)))))))),
     ];
   }
@@ -1705,11 +1754,11 @@ async function shrink(file) {
       const list = found(), last = Math.max(1, Math.ceil(list.length / size));
       page = Math.min(page, last);
       heads.forEach(th => { if (th.key === order[0]) th.setAttribute('aria-sort', order[1] === 1 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
-      body.replaceChildren(...list.slice((page - 1) * size, page * size).map((p, i) => el('tr', { onclick: () => go('person', p.id) },
-        el('td', { class: 'no' }, String((page - 1) * size + i + 1)), el('td', { class: 'first' }, el('strong', {}, p.name), p.check && el('span', { class: 'tag orange', style: 'margin-left:8px' }, 'Check')),
+      body.replaceChildren(...list.slice((page - 1) * size, page * size).map(p => el('tr', { onclick: () => go('person', p.id) },
+        el('td', { class: 'no' }, faceOf(p)), el('td', { class: 'first' }, el('strong', {}, p.name), p.check && el('span', { class: 'tag orange', style: 'margin-left:8px' }, 'Check')),
         el('td', { class: 'quiet' }, p.programme), el('td', { class: 'quiet' }, p.year), el('td', {}, tag(p.marital)), el('td', {}, tag(p.status)), el('td', { class: 'quiet wide-only' }, position(p)),
         el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, small('eye', 'View ' + p.name, () => go('person', p.id)), mayChange(p) && small('edit', 'Edit ' + p.name, () => go('edit', p.id)), mayRemove(p) && small('bin', 'Remove ' + p.name, () => remove(p)))))));
-      if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default' }, el('td', { colspan: 8, class: 'empty', style: 'width:100%' }, db.people.length ? 'Nobody matches. Try part of a name, or clear the filters.' : 'Nobody is in the register yet.')));
+      if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default;padding-left:14px' }, el('td', { colspan: 8, class: 'empty', style: 'width:100%' }, db.people.length ? 'Nobody matches. Try part of a name, or clear the filters.' : 'Nobody is in the register yet.')));
       const to = (n, label, text, off) => el('button', { type: 'button', 'aria-label': label, disabled: off, 'aria-current': text === String(page) ? 'page' : null, onclick: () => { page = n; fill(); } }, text || icon(n < page ? 'left' : 'right'));
       const shown = [...new Set([1, 2, 3, page - 1, page, page + 1, last].filter(n => n >= 1 && n <= last && (page > 3 ? n === 1 || n >= page - 1 : true)))].sort((a, b) => a - b);
       foot.replaceChildren(el('span', { 'aria-live': 'polite' }, list.length ? 'Showing ' + num((page - 1) * size + 1) + '\u2013' + num(Math.min(page * size, list.length)) + ' of ' + num(list.length) + ' alumni' : ''),
@@ -1719,7 +1768,7 @@ async function shrink(file) {
       el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Alumni Records'), button('main', 'plus', 'Add Alumni', () => go('add')), button('', 'save', 'Export', () => exportPeople(found())), db.gone.length > 0 && button('', 'bin', 'Removed (' + num(db.gone.length) + ')', () => go('removed')), filters),
       el('div', { class: 'tools quick no-print' }, el('div', { class: 'box searchbox' }, icon('search'), typed),
         chooser('All Programmes', used('programme'), filter.programme, set('programme')), chooser('All Employment', L.statuses, filter.status, set('status')), chooser('All Marital Status', L.marital, filter.marital, set('marital'))),
-      extra, el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, el('th', { class: 'no' }, '#'), heads, el('th', { class: 'right' }, 'Actions'))), body), foot);
+      extra, el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, el('th', { class: 'no' }, el('span', { class: 'sr' }, 'Photo')), heads, el('th', { class: 'right' }, 'Actions'))), body), foot);
     fill();
     return node;
   }
@@ -1786,7 +1835,7 @@ async function shrink(file) {
     go('removed');
   });
   function removed() {
-    const list = db.gone.map(p => el('li', {}, face(p.name), el('div', { class: 'grow' }, el('strong', {}, p.name), about(p)),
+    const list = db.gone.map(p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), about(p)),
       el('div', { class: 'row' }, button('', 'eye', 'View', () => go('person', p.id)), mayChange(p) && [button('danger', 'bin', 'Delete for good', () => erase(p)), button('main', 'check', 'Bring back', e => bringBack(e, p))])));
     return el('section', { class: 'card' }, el('div', { class: 'title' }, el('button', { class: 'round', type: 'button', 'aria-label': 'Back to the records', onclick: () => go('records') }, icon('back')), el('h2', {}, 'Removed People')),
       list.length ? [el('p', { class: 'note' }, 'They cannot sign in, and other alumni do not see them.'), el('ul', { class: 'asks' }, list)] : el('p', { class: 'empty' }, 'Nobody has been removed.'));
@@ -1862,8 +1911,14 @@ async function shrink(file) {
 
   function add() {
     form = wizard({ lists: L, mode: 'staff', isNew: true, title: 'Add Alumni', text: 'Enter what the school has on record. Only the name is required.',
-      save: (changes, photo) => call('staffSave', { changes, photo }), done: saved('Added ') });
+      save: (changes, photo) => store({ changes, photo }), done: saved('Added ') });
     return form;
+  }
+  /* The lists on this page show a new photo at once, too */
+  async function store(sent) {
+    const row = await call('staffSave', sent), id = toPerson(row).id;
+    if (sent.photo !== undefined) { faces.put(id, sent.photo); db.photos[sent.photo ? 'add' : 'delete'](id); }
+    return row;
   }
   const saved = word => row => { form = null; const p = setPerson(row); toast(word + p.name); go('person', p.id); };
 
@@ -1875,7 +1930,7 @@ async function shrink(file) {
     const show = photo => {
       if (now.view !== 'edit' || now.id !== id) return;
       form = wizard({ lists: L, mode: 'staff', person: p, photo, title: 'Edit Alumni Record', text: p.name + ', ' + p.id, cancel: () => go('person', id),
-        save: (changes, picked) => call('staffSave', { id, changes, photo: picked }), done: r => { db.photos.add(id); saved('Saved ')(r); } });
+        save: (changes, picked) => store({ id, changes, photo: picked }), done: saved('Saved ') });
       place.replaceWith(form);
     };
     if (db.photos.has(id)) call('staffPerson', id).then(r => show(r.photo), () => show('')); else setTimeout(() => show(''));
@@ -1890,7 +1945,7 @@ async function shrink(file) {
 
   /* ---------- Approvals ---------- */
   function approvals() {
-    const row = (p, lines, acts) => el('li', {}, face(p.name), el('div', { class: 'grow' }, el('strong', {}, p.name), lines), el('div', { class: 'row' }, acts));
+    const row = (p, lines, acts) => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), lines), el('div', { class: 'row' }, acts));
     const part = (name, title, list, note, extra) => list.length > 0 && el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon(name), title), extra), note && el('p', { class: 'note' }, note), el('ul', { class: 'asks' }, list));
     const done = async (e, r) => {
       const here = now;
@@ -1960,7 +2015,7 @@ async function shrink(file) {
       o.changed();
       const t = i.value.trim(), hits = t ? o.people().filter(p => matches(p.name + ' ' + p.year + ' ' + p.id, t)).slice(0, 8) : [];
       at = -1;
-      list.replaceChildren(...hits.map(p => { const li = el('li', { role: 'option', onpointerdown: e => { e.preventDefault(); take(p); } }, face(p.name), el('span', {}, el('strong', {}, p.name), el('br'), el('span', { class: 'soft' }, [p.year, p.programme, p.id].filter(Boolean).join(', ')))); li.person = p; return li; }));
+      list.replaceChildren(...hits.map(p => { const li = el('li', { role: 'option', onpointerdown: e => { e.preventDefault(); take(p); } }, faceOf(p), el('span', {}, el('strong', {}, p.name), el('br'), el('span', { class: 'soft' }, [p.year, p.programme, p.id].filter(Boolean).join(', ')))); li.person = p; return li; }));
       list.hidden = !hits.length;
       i.setAttribute('aria-expanded', String(!list.hidden));
     };
@@ -2150,7 +2205,7 @@ async function shrink(file) {
 
   function admins() {
     const list = Object.keys(db.admins).map(id => db.byId.get(id)).filter(Boolean).sort((a, b) => (roleOf(a) !== roleOf(b) ? (roleOf(a) === MAIN ? -1 : 1) : a.name < b.name ? -1 : 1));
-    const row = p => el('li', {}, face(p.name), el('div', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'tag ' + (roleOf(p) === MAIN ? 'violet' : 'blue') }, roleOf(p)), p.id === db.me.id && el('span', { class: 'tag' }, 'You'),
+    const row = p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'tag ' + (roleOf(p) === MAIN ? 'violet' : 'blue') }, roleOf(p)), p.id === db.me.id && el('span', { class: 'tag' }, 'You'),
       el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
     p.id !== db.me.id && el('div', { class: 'row' }, button('', 'chat', 'Message', () => tellAdmin(p)), button('', 'edit', 'Change rights', () => adminForm(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
     return [
