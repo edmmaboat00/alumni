@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7qCxoh4zOIF6HlgBiMNwW85p6cxbKyqmxVlxHvWDF7E=' 'sha256-OEa2vdJLsrmYMoBGaNriDCP0mpqM3JXFAkPQW/ImNPc=' 'sha256-Dy/xGGHyn3n+DQabwKQ+MJVA3gOo6psqTP7c1GYMnpU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7qCxoh4zOIF6HlgBiMNwW85p6cxbKyqmxVlxHvWDF7E=' 'sha256-LCGiKtWYxFT4gWkZh3qQ6wcwKp30zGBF6IjFWCiAxUI=' 'sha256-BnZdr5HS1W6plrWmVV54OitTayWaPVqo9g9SK9enGts='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -632,9 +632,12 @@ function dropDown(from, items, after) {
 
 /* ---------- Staying signed in ---------- */
 
-/* What the browser keeps, under these names. Both pages know them: it is one account, so signing out on one page signs out of both. */
-const KEPT = { member: 'alumni-signed-in', admin: 'alumni-admin', who: 'alumni-who' };
-const signedOut = () => ['sessionStorage', 'localStorage'].forEach(store => Object.values(KEPT).forEach(name => { try { window[store].removeItem(name); } catch (err) { /* storage is off */ } }));
+/* The browser keeps the proof of signing in until it is closed, or for 30 days. The alumni page and the admin page use the same one, so
+   signing in or out on one of them counts for both. */
+const SIGNED_IN = 'alumni-signed-in', STORES = ['sessionStorage', 'localStorage'];
+const proofs = () => STORES.map(name => { try { return window[name].getItem(SIGNED_IN) || ''; } catch (err) { return ''; } });
+const proof = () => proofs().find(Boolean) || '';
+const keepProof = (token, long) => STORES.forEach((name, i) => { try { if (token && (i === 1) === Boolean(long)) window[name].setItem(SIGNED_IN, token); else window[name].removeItem(SIGNED_IN); } catch (err) { /* storage is off: signing in then lasts until the page is closed */ } });
 
 /* ---------- Passwords ---------- */
 
@@ -708,10 +711,9 @@ const whoInput = () => el('input', { class: 'in', id: 'who', type: 'text', autoc
 const whoField = who => gateField('who', 'Phone number or email', el('div', { class: 'box' }, icon('user'), who));
 const noWho = who => (/@/.test(who.value) || who.value.replace(/\D/g, '').length > 6 ? null : [who, 'Please enter your full phone number or your email.']);
 
-/* "enter" gets what was typed. The password is scrambled by then. "known" is the name to start with, when it is known already. */
-function signInForm(said, salt, known, enter, ...more) {
+/* "enter" gets what was typed. The password is scrambled by then. */
+function signInForm(said, salt, enter, ...more) {
   const who = whoInput(), pass = passwordBox('pass', 'current-password');
-  who.value = known || '';
   const send = async () => enter({ who: who.value, secret: await scramble(pass.input.value, salt) });
   send.gap = () => noWho(who) || (pass.input.value ? null : [pass.input, 'Please enter your password.']);
   send.again = () => pass.input.select();
@@ -1530,17 +1532,11 @@ const forGallery = file => opened(file, (img, w, h) => {
   let me = null, token = '', long = false; /* what a signed-in person sees, the proof of signing in, and whether to keep it */
 
   /* ---------- Staying signed in ---------- */
-  const KEEP = KEPT.member;
-  const STORES = ['sessionStorage', 'localStorage']; /* until the browser is closed, or for 30 days */
-  const kept = () => STORES.map(name => { try { return window[name].getItem(KEEP); } catch (err) { return ''; } });
-  function keep() {
-    STORES.forEach((name, i) => { try { if (token && (i === 1) === long) window[name].setItem(KEEP, token); else window[name].removeItem(KEEP); } catch (err) { /* storage is off: signing in then lasts until the page is closed */ } });
-  }
   function enter(r, stay) {
     token = r.token;
     long = Boolean(stay);
     me = r;
-    keep();
+    keepProof(token, long);
     visit('home');
   }
   function leave(said) {
@@ -1548,13 +1544,13 @@ const forGallery = file => opened(file, (img, w, h) => {
     me = null;
     faces.clear();
     little.clear();
-    signedOut();
+    keepProof('');
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     if (history) history.replace({ where: 'home' }, {}, '');
     window.scrollTo(0, 0);
     signIn(said);
   }
-  if (window.ALUMNI_COPY) afterBack(() => (kept().find(Boolean) || '') === token);
+  if (window.ALUMNI_COPY) afterBack(() => proof() === token);
   /* A question that only signed-in people may ask */
   const mine = (name, ...args) => call(name, ...args).catch(err => { if (err.signIn) leave(err.message); throw err; });
   const faces = album(ids => mine('publicFaces', token, ids)), little = album(ids => mine('publicSmall', token, ids), smallPicture, 12);
@@ -1562,18 +1558,15 @@ const forGallery = file => opened(file, (img, w, h) => {
   /* ---------- The sign-in screen ---------- */
   const button = (cls, text, onclick, name) => el('button', { class: 'btn ' + cls, type: 'button', onclick }, name && icon(name), text);
   const gate = (title, text, ...kids) => page.replaceChildren(gateScreen(title, text, kids));
-  /* The admin page lies beside this one, on the website only. The button locks it first, so it always asks for the password. */
-  const toAdmin = () => {
-    try { sessionStorage.removeItem(KEPT.admin); sessionStorage.setItem(KEPT.who, me.mine.phone || me.mine.email); } catch (err) { /* storage is off: the page then asks for the name too */ }
-  };
-  const adminLink = cls => me.admin && window.ALUMNI_COPY && el('a', { class: cls, href: 'admin/', onclick: toAdmin }, icon('shield'), 'Admin');
+  /* The admin page lies beside this one, on the website only. It opens at once: whoever is signed in here is signed in there. */
+  const adminLink = cls => me.admin && window.ALUMNI_COPY && el('a', { class: cls, href: 'admin/' }, icon('shield'), 'Admin');
 
   const backToSignIn = () => el('p', { style: 'margin-top:18px;text-align:center' }, el('button', { class: 'as-link', type: 'button', onclick: () => visit('home') }, 'Back to sign in'));
 
   function signIn(said) {
     const stay = el('input', { type: 'checkbox' });
     gate('Sign in', 'For members and admins. Use the phone number or email you registered with.',
-      signInForm(said, DATA.salt, '', async typed => enter(await call('publicSignIn', Object.assign(typed, { keep: stay.checked })), stay.checked),
+      signInForm(said, DATA.salt, async typed => enter(await call('publicSignIn', Object.assign(typed, { keep: stay.checked })), stay.checked),
         el('label', { class: 'agree' }, stay, 'Keep me signed in'), el('button', { class: 'as-link', type: 'button', onclick: () => visit('forgot') }, 'Forgot your password?')),
       DATA.open ? [el('p', { class: 'or' }, 'New here?'), button('', 'Create your account', () => visit('join'), 'adduser')] : el('p', { class: 'or' }, 'Registration is closed at the moment'));
   }
@@ -1782,7 +1775,7 @@ const forGallery = file => opened(file, (img, w, h) => {
 
   const changePassword = () => passwordChange([me.name, me.mine.email], DATA.salt, async secrets => {
     token = await mine('publicPassword', Object.assign(secrets, { token }));
-    keep();
+    keepProof(token, long);
   });
 
   /* ---------- Moving around ---------- */
@@ -1803,7 +1796,7 @@ const forGallery = file => opened(file, (img, w, h) => {
   if (history) history.setChangeHandler(e => { const p = e.location.parameter; show((e.state && e.state.where) || (['join', 'forgot'].includes(p.page) ? p.page : 'home'), p.u); });
 
   async function start() {
-    const [now, later] = kept();
+    const [now, later] = proofs();
     token = now || later || '';
     long = !now && Boolean(later);
     if (START.key || START.page === 'forgot' || !token) { show(START.page, START.key); return; }

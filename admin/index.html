@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dY29W09CfmJdYdh/hwJ4iP1YQnu4+dvd8gvo8UtCLc=' 'sha256-OEa2vdJLsrmYMoBGaNriDCP0mpqM3JXFAkPQW/ImNPc=' 'sha256-OEnb/ogt8hKuWzvM9ReeORmGjgHW77XDFuqSOdVn8VI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dY29W09CfmJdYdh/hwJ4iP1YQnu4+dvd8gvo8UtCLc=' 'sha256-LCGiKtWYxFT4gWkZh3qQ6wcwKp30zGBF6IjFWCiAxUI=' 'sha256-NjAqDfFCcLltVQr7wFElZtH97/BJq7O3GctG1ExiqfM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -626,9 +626,12 @@ function dropDown(from, items, after) {
 
 /* ---------- Staying signed in ---------- */
 
-/* What the browser keeps, under these names. Both pages know them: it is one account, so signing out on one page signs out of both. */
-const KEPT = { member: 'alumni-signed-in', admin: 'alumni-admin', who: 'alumni-who' };
-const signedOut = () => ['sessionStorage', 'localStorage'].forEach(store => Object.values(KEPT).forEach(name => { try { window[store].removeItem(name); } catch (err) { /* storage is off */ } }));
+/* The browser keeps the proof of signing in until it is closed, or for 30 days. The alumni page and the admin page use the same one, so
+   signing in or out on one of them counts for both. */
+const SIGNED_IN = 'alumni-signed-in', STORES = ['sessionStorage', 'localStorage'];
+const proofs = () => STORES.map(name => { try { return window[name].getItem(SIGNED_IN) || ''; } catch (err) { return ''; } });
+const proof = () => proofs().find(Boolean) || '';
+const keepProof = (token, long) => STORES.forEach((name, i) => { try { if (token && (i === 1) === Boolean(long)) window[name].setItem(SIGNED_IN, token); else window[name].removeItem(SIGNED_IN); } catch (err) { /* storage is off: signing in then lasts until the page is closed */ } });
 
 /* ---------- Passwords ---------- */
 
@@ -702,10 +705,9 @@ const whoInput = () => el('input', { class: 'in', id: 'who', type: 'text', autoc
 const whoField = who => gateField('who', 'Phone number or email', el('div', { class: 'box' }, icon('user'), who));
 const noWho = who => (/@/.test(who.value) || who.value.replace(/\D/g, '').length > 6 ? null : [who, 'Please enter your full phone number or your email.']);
 
-/* "enter" gets what was typed. The password is scrambled by then. "known" is the name to start with, when it is known already. */
-function signInForm(said, salt, known, enter, ...more) {
+/* "enter" gets what was typed. The password is scrambled by then. */
+function signInForm(said, salt, enter, ...more) {
   const who = whoInput(), pass = passwordBox('pass', 'current-password');
-  who.value = known || '';
   const send = async () => enter({ who: who.value, secret: await scramble(pass.input.value, salt) });
   send.gap = () => noWho(who) || (pass.input.value ? null : [pass.input, 'Please enter your password.']);
   send.again = () => pass.input.select();
@@ -1758,24 +1760,19 @@ const forGallery = file => opened(file, (img, w, h) => {
   }
 
   /* ---------- The lock ---------- */
-  /* People sign in on the alumni page. The button there leads here, and this page asks for the password once more before it opens. */
-  const kept = name => { try { return sessionStorage.getItem(name) || ''; } catch (err) { return ''; } };
-  const keep = () => { try { if (token) sessionStorage.setItem(KEPT.admin, token); else sessionStorage.removeItem(KEPT.admin); } catch (err) { /* storage is off: the page then stays open until it is loaded again */ } };
-  afterBack(() => Boolean(token) && kept(KEPT.admin) === token);
+  /* People sign in on the alumni page, and the button there opens this page at once. The form is for whoever comes here without being signed in. */
+  afterBack(() => Boolean(token) && proof() === token);
   function signIn(said) {
-    const who = kept(KEPT.who);
     app.hidden = true;
     gate.hidden = false;
-    gate.replaceChildren(gateScreen('Admin', who ? 'This part is locked. Type your password again to open it.' : 'This part is locked. It opens for admins only, with their own account.',
-      signInForm(said, DATA.salt, who, async typed => enter(await window.call('publicAdminSignIn', { ...typed, columns: COLUMNS })), el('a', { class: 'as-link', href: '../?page=forgot' }, 'Forgot your password?')),
+    gate.replaceChildren(gateScreen('Admin', 'This part is locked. It opens for admins only, with their own account.',
+      signInForm(said, DATA.salt, async typed => enter(await window.call('publicAdminSignIn', { ...typed, columns: COLUMNS })), el('a', { class: 'as-link', href: '../?page=forgot' }, 'Forgot your password?')),
       el('a', { href: '../' }, 'Back to the alumni page')));
     window.scrollTo(0, 0);
-    if (who) document.getElementById('pass').focus();
   }
   function enter(r) {
     token = r.token;
-    keep();
-    alsoMember(r.member);
+    keepProof(token); /* it is one account: they are signed in on the alumni page too */
     left = false;
     gate.hidden = true;
     gate.replaceChildren();
@@ -1783,22 +1780,12 @@ const forGallery = file => opened(file, (img, w, h) => {
     take(r);
     open();
   }
-  /* It is one account, so whoever opens this page directly is signed in on the alumni page too */
-  function alsoMember(proof) {
-    const id = t => String(t || '').split('.')[0];
-    try {
-      if (id(localStorage.getItem(KEPT.member)) === id(proof)) return; /* that one lasts longer */
-      localStorage.removeItem(KEPT.member);
-      sessionStorage.setItem(KEPT.member, proof);
-    } catch (err) { /* storage is off */ }
-  }
   /* Nothing about anybody stays on the page. "said" tells why, when the page itself ends the visit: then the address stays too, to go on from after the password. */
   function lock(said) {
     turn++;
     left = true;
     form = null;
     token = '';
-    keep();
     hold([]);
     faces.clear();
     little.clear();
@@ -1812,12 +1799,12 @@ const forGallery = file => opened(file, (img, w, h) => {
     app.hidden = true;
     if (said) signIn(said);
   }
-  /* Back to the alumni page, in the same tab. This page is locked behind you. "out" signs out of both. */
+  /* Back to the alumni page, in the same tab. "out" signs out of both. */
   async function goOut(out) {
     menu(false);
     if (form && form.isChanged() && !await ask('Leave without saving?', 'The changes on this form have not been saved.', 'Leave')) return;
     lock();
-    if (out) signedOut();
+    if (out) keepProof('');
     location.replace('../');
   }
 
@@ -2538,7 +2525,7 @@ const forGallery = file => opened(file, (img, w, h) => {
 
   /* ---------- Admins ---------- */
   const MAY = { [ADMIN]: 'Sees all the records with every detail, adds, changes and removes people, approves new ones, records contributions and looks after the gallery.', [MAIN]: 'All of that, and also makes other people admins and changes the settings.' };
-  const adminMessage = p => hello(p) + 'You are now an admin of the alumni records. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin, and type the password once more.');
+  const adminMessage = p => hello(p) + 'You are now an admin of the alumni records. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin.');
   const refresh = () => { if (!form || !form.isChanged()) draw(); }; /* a note that is still being written stays */
 
   function admins() {
@@ -2548,7 +2535,7 @@ const forGallery = file => opened(file, (img, w, h) => {
     p.id !== db.me.id && el('div', { class: 'row' }, button('', 'chat', 'Message', () => tellAdmin(p)), button('', 'edit', 'Change rights', () => adminForm(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
     return [
       el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins')),
-        el('p', { class: 'note' }, 'Admins sign in on the alumni page like everybody else. They see one more button there, Admin, which asks for their password again.'),
+        el('p', { class: 'note' }, 'Admins sign in on the alumni page like everybody else. They see one more button there, Admin, which opens this page.'),
         list.length ? el('ul', { class: 'asks' }, list.map(row)) : el('p', { class: 'empty' }, 'Nobody has been made an admin yet.')),
       members(),
       el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', [ADMIN, MAIN].map(role => [role, MAY[role]]))),
@@ -2611,7 +2598,7 @@ const forGallery = file => opened(file, (img, w, h) => {
   const open = () => google.script.url.getLocation(l => go(...fromHash(l.hash), true)); /* the page that the address names */
   async function start(again) {
     if (!again) {
-      token = kept(KEPT.admin);
+      token = proof();
       if (!token) { signIn(); return; }
       left = false;
     }
