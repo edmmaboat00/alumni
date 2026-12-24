@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zzr9k1Fkv20AhEA1twSD0BFKV4GgKClG1n0KfwofrpQ=' 'sha256-cH8iN5QnfnNbKa/7PoJ+4C/79keA7u1u2luGXZVdQxk=' 'sha256-cpKRXjVd9l7fKFQPdtZn3+hml61nqIGu4h1SCWs8C4c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7qCxoh4zOIF6HlgBiMNwW85p6cxbKyqmxVlxHvWDF7E=' 'sha256-t4CufZ5wxAjFfh8LWEAVcQpuy4kjkE7PUZ2vkVcE83w=' 'sha256-Dy/xGGHyn3n+DQabwKQ+MJVA3gOo6psqTP7c1GYMnpU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -20,7 +20,7 @@
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
   const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined }).then(r => r.json());
   /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
-  const again = (name, args) => /^public(Start|Home|Person|Faces|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Seen)$/.test(args[1]));
+  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Seen)$/.test(args[1]));
   const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !again(name, args)) throw err; return send(name, args); });
   const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
   const address = (params, hash) => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : '') + (hash ? '#' + hash : ''); };
@@ -38,7 +38,7 @@
   window.ALUMNI_START = { page: ['join', 'forgot'].includes(q.get('page')) ? q.get('page') : 'home', key: /^[\w-]{40}$/.test(key) ? key : '' };
   window.ALUMNI_DATA = known;
   window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify(latest)); } catch (err) { /* storage is off */ } };
-})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"programmes":["General Science","General Arts","Business","Home Economics","Visual Arts","Agricultural Science","Technical"],"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes, all my details","No, leave me out"],"showName":["Yes, show my name","No, show me as Anonymous"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","showName","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Programme","Marital status","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Name beside contributions","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","programme","marital","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, false);</script>
+})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, false);</script>
 <style>
 /* The look shared by the public page and the staff page. Change the colours here. */
 :root {
@@ -159,6 +159,7 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 .sum dt { color: var(--soft); }
 .sum dd { margin: 0; overflow-wrap: anywhere; }
 .trap { position: absolute; left: -9999px; }
+.kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px 12px; margin-bottom: 10px; }
 .problem { margin: 16px 26px 0; padding: 12px 16px; border: 1px solid #e3a5a8; border-radius: 10px; background: #fdf0f0; color: #8f1a20; font-weight: 600; }
 
 .face { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: #dcd6fb; color: #43209c; font-weight: 700; object-fit: cover; overflow: hidden; }
@@ -268,6 +269,23 @@ button.stat:hover { filter: brightness(1.06); }
 .gate-admin { font-size: 14px; }
 .gate-admin a { color: var(--main); font-weight: 600; }
 
+/* The gallery */
+.gallery { padding: 0 22px 24px; }
+.gift-form { padding: 16px 24px 0; }
+.gallery h3 { margin: 22px 0 10px; font-size: 17px; }
+.gallery h3:first-child { margin-top: 0; }
+.gallery ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 12px; }
+.gallery li button { display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; overflow: hidden; }
+.gallery li button:hover { filter: brightness(1.06); }
+.small-picture { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e9e9f6; color: #a9acc9; }
+.small-picture svg { width: 34px; height: 34px; }
+.picture-box { width: min(1000px, calc(100vw - 28px)); }
+.large { display: grid; place-items: center; min-height: 220px; margin: 12px 24px 0; }
+.large > * { grid-area: 1 / 1; }
+.large img { max-width: 100%; max-height: calc(100vh - 230px); border-radius: 8px; }
+.large .first-look { width: 100%; max-width: 640px; opacity: .45; }
+.large .spin { width: 34px; height: 34px; border-width: 4px; color: var(--main); }
+
 /* Messages */
 #toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); }
 #toast div { padding: 12px 20px; background: #15133f; color: #fff; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 24px rgba(21, 19, 63, .3); }
@@ -309,6 +327,8 @@ dialog .foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1
   dialog h2 { padding: 18px 16px 0; }
   dialog .say { padding: 10px 16px 0; }
   dialog .foot { padding: 18px 16px; }
+  .gallery, .gift-form { padding-left: 16px; padding-right: 16px; }
+  .large { margin: 12px 10px 0; }
   .in, .box .in { font-size: 16px; } /* smaller text makes iPhones zoom in */
   .form-head { padding: 16px; gap: 13px; flex-wrap: wrap; }
   .form-head > svg { width: 42px; height: 42px; }
@@ -377,6 +397,7 @@ const ICONS = {
   menu: '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.300 2"/>',
   alert: '<path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4.500M12 17.300h.01"/>',
   camera: '<path d="M4 7.500h3L8.500 5h7L17 7.500h3A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.600"/>',
+  image: '<rect x="3" y="4.500" width="18" height="15" rx="2"/><circle cx="8.500" cy="9.700" r="1.700"/><path d="m3.500 17.500 5.500-5 3.500 3 3.500-3.500 4.500 4.500"/>',
   bin: '<path d="M4.500 6.500h15M9 6.500V4h6v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
   open: '<path d="M13 4.500h6.500V11M19.500 4.500 11 13M17 14v5.500H4.500V7H10"/>',
   hands: '<path d="M12 20.500s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7.300 4.500 4.500 0 0 1 20 10c0 5.800-8 10.500-8 10.500z"/>',
@@ -450,26 +471,27 @@ const face = (name, photo, cls) => (photo ? el('img', { class: 'face ' + (cls ||
 const matches = (text, typed) => { const t = text.toLowerCase(); return typed.toLowerCase().split(/\s+/).every(w => t.includes(w)); };
 
 /* Faces in a list: the initials at first, and then the photo. The page asks for the photos of the people on the screen only, all in
-   one question, and holds them until it is closed. ask(ids) gives { id: photo }. */
-function album(ask) {
+   one question, and holds them until it is closed. ask(ids) gives { id: photo }. The gallery does the same with its small copies, which
+   are heavier: "most" is how many go into one question, and "draw" makes one of them. */
+function album(ask, draw = face, most = 60) {
   const held = new Map(), waits = new Map(); /* id: the photo, and id: the faces on the screen that wait for it */
   let wanted = [], timer;
   const send = () => {
-    const ids = wanted.splice(0, 60);
+    const ids = wanted.splice(0, most);
     if (wanted.length) timer = setTimeout(send, 50);
     const end = got => ids.forEach(id => {
       const spots = waits.get(id) || [];
       waits.delete(id);
       if (!got || !spots.length) return; /* it failed, or the list has been cleared since: the initials stay */
       held.set(id, got[id] || '');
-      if (got[id]) spots.forEach(s => s.replaceWith(face('', got[id])));
+      if (got[id]) spots.forEach(s => s.replaceWith(draw('', got[id])));
     });
     ask(ids).then(end, () => end());
   };
   const eye = new IntersectionObserver(all => all.filter(e => e.isIntersecting).forEach(({ target }) => {
     eye.unobserve(target);
     const id = target.of;
-    if (held.has(id)) { if (held.get(id)) target.replaceWith(face('', held.get(id))); return; }
+    if (held.has(id)) { if (held.get(id)) target.replaceWith(draw('', held.get(id))); return; }
     if (waits.has(id)) { waits.get(id).push(target); return; }
     waits.set(id, [target]);
     wanted.push(id);
@@ -478,10 +500,11 @@ function album(ask) {
   }), { rootMargin: '200px' });
   return {
     of(id, name) {
-      const node = face(name, held.get(id));
+      const node = draw(name, held.get(id));
       if (!held.has(id)) { node.of = id; eye.observe(node); }
       return node;
     },
+    held: id => held.get(id) || '',
     put: (id, photo) => held.set(id, photo),
     clear() { clearTimeout(timer); wanted = []; held.clear(); waits.clear(); },
   };
@@ -503,6 +526,9 @@ function toast(text, bad) {
   clearTimeout(box.timer);
   box.timer = setTimeout(() => box.replaceChildren(), bad ? 7000 : 3500);
 }
+
+/* A box to fill in, with its name above it. */
+const boxed = (id, label, control, o = {}) => el('div', { class: 'field ' + (o.size || '') }, el('label', { for: id }, label, o.free && el('span', { class: 'opt' }, ' (optional)')), control, o.hint && el('p', { class: 'hint' }, o.hint));
 
 /* A button that shows it is busy, and says so if the work fails. */
 async function busy(button, work, said) {
@@ -727,25 +753,81 @@ function lyingBars(rows, show, most) {
   return box;
 }
 
-/* ---------- Contributions ----------
-   Each one that an admin started, with what was given to it. Money whose heading nobody started here, such as older payments, is
-   listed with the finished ones. gifts = [[heading, amount, day], ...] */
+/* ---------- Contributions ---------- */
 const KIND_ICONS = { Funeral: 'candle', Wedding: 'ring', 'Naming ceremony': 'baby', Sickness: 'health', Welfare: 'hands', 'School project': 'office' };
 const fundFace = f => el('span', { class: 'face' }, icon(KIND_ICONS[f.kind] || 'money'));
-function sorted(funds, gifts) {
-  const all = new Map([...funds].reverse().map(f => [f.name, Object.assign({}, f, { sum: 0, times: 0, last: '' })]));
-  gifts.forEach(([name, amount, day]) => {
-    if (!all.has(name)) all.set(name, { name, kind: '', about: '', open: false, sum: 0, times: 0, last: '' });
-    const f = all.get(name);
-    f.sum += amount;
-    f.times++;
-    if (day > f.last) f.last = day;
-  });
-  const list = [...all.values()], when = f => f.finished || f.last;
-  return { open: list.filter(f => f.open), past: list.filter(f => !f.open).sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0)) };
+/* What is asked from each person, and until when */
+const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends < today() ? 'the last day was ' : 'last day ') + dayText(f.ends)].filter(Boolean).join(', ');
+
+/* ---------- The gallery ----------
+   Both pages show it. pictures = [[id, heading, day, who added it], ...], the newest first; only admins get the last one. Those with
+   the same heading stand together, in the order in which they were added. "little" is an album with the small copies, load(id) brings the large one, and more(picture, close)
+   may give a button to go under it. */
+const smallPicture = (name, photo) => (photo ? el('img', { class: 'small-picture', src: photo, alt: '' }) : el('span', { class: 'small-picture' }, icon('image')));
+function gallery(pictures, little, load, more) {
+  const groups = new Map(), had = new Map(), title = p => p[1] || 'Pictures';
+  pictures.forEach(p => { if (!groups.has(title(p))) groups.set(title(p), []); groups.get(title(p)).unshift(p); });
+  const all = [...groups.values()].flat();
+  function open(at) {
+    const p = all[at], first = little.held(p[0]), place = el('div', { class: 'large' });
+    const turn = by => { box.close(); open(at + by); };
+    const arrow = (by, name, label) => all[at + by] && el('button', { class: 'btn', type: 'button', 'aria-label': label, onclick: () => turn(by) }, icon(name));
+    const show = src => { had.set(p[0], src); place.replaceChildren(el('img', { src, alt: title(p) })); };
+    const box = popup(title(p), [el('p', { class: 'say soft' }, 'Picture ' + (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[3] ? ' by ' + p[3] : '')), place],
+      [more && more(p, () => box.close()), arrow(-1, 'left', 'The picture before'), arrow(1, 'right', 'The next picture'), el('button', { class: 'btn main', type: 'button', onclick: () => box.close() }, 'Close')]);
+    box.classList.add('picture-box');
+    box.addEventListener('keydown', e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && all[at + by]) turn(by); });
+    if (had.has(p[0])) { show(had.get(p[0])); return; }
+    place.append(...[first && el('img', { class: 'first-look', src: first, alt: '' }), el('span', { class: 'spin' })].filter(Boolean));
+    load(p[0]).then(show, err => place.replaceChildren(el('p', { class: 'soft' }, err.message)));
+  }
+  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [el('h3', {}, name), el('ul', {}, group.map((p, i) =>
+    el('li', {}, el('button', { type: 'button', 'aria-label': name + ', picture ' + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], '')))))]));
 }
-const fundLine = f => [f.times ? plural(f.times, 'payment') : 'no payment yet', f.open && f.each > 0 && cash(f.each) + ' each',
-  f.open ? f.ends && (f.ends < today() ? 'the last day was ' : 'last day ') + dayText(f.ends) : f.finished ? 'finished on ' + dayText(f.finished) : f.last && 'last on ' + dayText(f.last)].filter(Boolean).join(', ');
+
+/* Adding pictures, on both pages: several at once. They are made smaller here, and sent one after the other. send({ small, large, title })
+   gives { id, pictures }: which one it is now, and all that there are, for show(pictures). */
+function pictureForm(list, little, send, show) {
+  const file = el('input', { class: 'in', id: 'p-files', type: 'file', accept: 'image/*', multiple: true });
+  const known = [...new Set(list.map(p => p[1]).filter(Boolean))], title = choiceBox('p-title', 'Heading', known, 'A new heading');
+  title.node.lastChild.maxLength = 80;
+  if (!known.length) title.free(true);
+  const wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
+  let now = list;
+  const add = async () => {
+    const chosen = [...file.files], failed = [];
+    wrong.hidden = true;
+    if (!chosen.length) { wrong.textContent = 'Please choose one or more pictures.'; wrong.hidden = false; file.focus(); return; }
+    stop.disabled = true;
+    for (const [i, one] of chosen.entries()) {
+      try {
+        await busy(save, async () => {
+          const copies = await forGallery(one), r = await send(Object.assign({ title: title.get() }, copies));
+          little.put(r.id, copies.small);
+          now = r.pictures;
+        }, 'Adding ' + (i + 1) + ' of ' + chosen.length);
+      } catch (err) {
+        failed.push([one, err.message]);
+        if (err.signIn) break;
+      }
+    }
+    stop.disabled = false;
+    if (!box.isConnected) return; /* the sign-in has run out, and the page shows the sign-in screen */
+    show(now);
+    const added = chosen.length - failed.length;
+    if (!failed.length) { box.close(); toast(plural(added, 'picture') + ' added'); return; }
+    const rest = new DataTransfer(); /* those that failed stay chosen, to try again */
+    failed.forEach(f => rest.items.add(f[0]));
+    file.files = rest.files;
+    wrong.textContent = (added ? plural(added, 'picture') + ' added. ' : '') + 'Not added: ' + failed.map(f => f[0].name).join(', ') + '. ' + failed[0][1];
+    wrong.hidden = false;
+  };
+  const save = el('button', { class: 'btn main', type: 'button', onclick: add }, icon('check'), 'Add'), stop = el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel');
+  const box = popup('Add Pictures', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('p-files', 'Pictures', file, { size: 'whole', hint: 'You can choose several at once.' }),
+    boxed('p-title', 'Heading', title.node, { size: 'whole', free: true, hint: 'What they are of, for example Homecoming 2026. Pictures with the same heading stand together.' })), wrong), [stop, save]);
+  box.addEventListener('cancel', e => { if (stop.disabled) e.preventDefault(); });
+  file.focus();
+}
 
 /* ---------- Phone numbers ---------- */
 const DIAL = [['Ghana', '233'], ['Nigeria', '234'], ['Togo', '228'], ['Cote d\'Ivoire', '225'], ['Burkina Faso', '226'], ['Benin', '229'],
@@ -906,7 +988,8 @@ function dateBox(id, label, last, first, ahead) {
   };
 }
 
-const STEPS = [['Personal', 'Information', 'user'], ['Education', '& Work', 'book'], ['Password', '& Submit', 'lock']]; /* the last one is only for new people */
+const STEPS = [['Personal', 'Information', 'user'], ['Family', '& Work', 'users'], ['Password', '& Submit', 'lock']]; /* the last one is only for new people */
+const NEEDED = ['name', 'phone', 'year', 'password', 'again']; /* the only answers that nobody can leave out. An admin needs only the name. */
 
 function wizard(set) {
   const L = set.lists, staff = set.mode === 'staff', fresh = set.mode === 'new', from = Date.now();
@@ -916,10 +999,10 @@ function wizard(set) {
   const uid = 'w' + Math.random().toString(36).slice(2, 7) + '-';
 
   const wrap = (key, label, control, o) => {
-    const need = o.need !== false && !staff || key === 'name';
+    const need = key === 'name' || !staff && NEEDED.includes(key);
     const id = uid + key;
     const wrong = el('p', { class: 'wrong', id: id + '-wrong', hidden: true });
-    const mark = need ? el('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : !staff && el('span', { class: 'opt' }, ' (optional)');
+    const mark = need && el('span', { class: 'req', 'aria-hidden': 'true' }, ' *');
     const node = el('div', { class: 'field ' + (o.size || '') }, el('label', { for: id }, label, mark), control, o.hint && el('p', { class: 'hint' }, o.hint), wrong);
     inputs[key] = Object.assign({ says: () => '' }, o.io, { need, node, label }); /* node is the whole question, with its label */
     inputs[key].tell = text => {
@@ -940,27 +1023,32 @@ function wizard(set) {
   const pick = (key, label, list, o = {}) => { const box = choiceBox(uid + key, label, list, o.other && 'Other'); return wrap(key, label, box.node, Object.assign({ io: box }, o)); };
 
   /* Step 1 */
-  const dob = Object.assign(dateBox(uid + 'dob', 'Date of birth', thisYear - 10, 1920), { gap: () => 'Please choose the day, the month and the year.' });
-  const code = el('select', { 'aria-label': 'Country code' }, DIAL.map(d => el('option', { value: d[1] }, d[0] + ' (+' + d[1] + ')')), el('option', { value: '' }, 'Other country'));
-  const flag = el('span', { class: 'flag' }), plus = el('span', { class: 'code' });
-  const tel = input('phone', { type: 'tel', maxlength: 30, autocomplete: 'tel-national' });
-  const drawFlag = () => {
-    const caret = icon('down');
-    caret.setAttribute('class', 'caret');
-    flag.replaceChildren(picture(code.value === '233' ? 'ghana' : 'globe'), caret, code);
-    plus.textContent = code.value && '+' + code.value;
-    tel.placeholder = code.value === '233' ? '24 123 4567' : code.value ? '' : '+ and the full number';
+  const dob = dateBox(uid + 'dob', 'Date of birth', thisYear - 10, 1920);
+
+  /* A phone number: the country code to choose, and the number itself */
+  const phoneBox = (key, label, o = {}) => {
+    const code = el('select', { 'aria-label': label + ': country code' }, DIAL.map(d => el('option', { value: d[1] }, d[0] + ' (+' + d[1] + ')')), el('option', { value: '' }, 'Other country'));
+    const flag = el('span', { class: 'flag' }), plus = el('span', { class: 'code' });
+    const tel = input(key, { type: 'tel', maxlength: 30, autocomplete: key === 'phone' ? 'tel-national' : 'off' });
+    const drawFlag = () => {
+      const caret = icon('down');
+      caret.setAttribute('class', 'caret');
+      flag.replaceChildren(picture(code.value === '233' ? 'ghana' : 'globe'), caret, code);
+      plus.textContent = code.value && '+' + code.value;
+      tel.placeholder = code.value === '233' ? '24 123 4567' : code.value ? '' : '+ and the full number';
+    };
+    code.addEventListener('change', () => { const at = document.activeElement === code; drawFlag(); if (at) code.focus(); });
+    const io = {
+      get: () => { const t = tel.value.trim(); return !t ? '' : code.value ? '+' + code.value + ' ' + spaced(code.value, t) : t; },
+      set: v => { const p = splitPhone(v); code.value = p[0]; tel.value = p[1]; drawFlag(); },
+      at: () => tel,
+      says: v => { const n = v.replace(/\D/g, '').length - code.value.length; return (code.value === '233' ? n === 9 : n >= 6 && n <= 15) ? '' : 'Please enter the full phone number' + (code.value === '233' ? ', for example 24 123 4567.' : '.'); },
+    };
+    tel.addEventListener('change', () => { /* someone who types +44... or 0244... in full is understood */
+      if (/^\s*(\+|00|233[\d ]{9,})/.test(tel.value)) io.set(tel.value); else if (code.value) tel.value = spaced(code.value, tel.value);
+    });
+    return wrap(key, label, el('div', { class: 'box phone' }, flag, plus, tel), Object.assign({ io }, o));
   };
-  code.addEventListener('change', () => { const at = document.activeElement === code; drawFlag(); if (at) code.focus(); });
-  const phone = {
-    get: () => { const t = tel.value.trim(); return !t ? '' : code.value ? '+' + code.value + ' ' + spaced(code.value, t) : t; },
-    set: v => { const p = splitPhone(v); code.value = p[0]; tel.value = p[1]; drawFlag(); },
-    at: () => tel,
-    says: v => { const n = v.replace(/\D/g, '').length - code.value.length; return (code.value === '233' ? n === 9 : n >= 6 && n <= 15) ? '' : 'Please enter the full phone number' + (code.value === '233' ? ', for example 24 123 4567.' : '.'); },
-  };
-  tel.addEventListener('change', () => { /* someone who types +44... or 0244... in full is understood */
-    if (/^\s*(\+|00|233[\d ]{9,})/.test(tel.value)) phone.set(tel.value); else if (code.value) tel.value = spaced(code.value, tel.value);
-  });
 
   /* A town: from the list of its region, from all the lists, or typed when it is in another country. A town that is chosen first brings its region with it. */
   const townBox = (key, label, bring, first) => {
@@ -984,7 +1072,7 @@ function wizard(set) {
   const region = {
     get: () => (inGhana() ? regionPick.value : regionType.value.trim()),
     set: v => { regionPick.value = L.regions.includes(v) ? v : ''; regionType.value = L.regions.includes(v) ? '' : v; },
-    at: () => regionPick, gap: () => 'Please choose one.',
+    at: () => regionPick,
   };
   const town = townBox('town', 'Town/City', r => { regionPick.value = r; });
   const setTown = town.set;
@@ -992,12 +1080,21 @@ function wizard(set) {
   const showRegion = () => {
     regionPick.hidden = !inGhana();
     regionType.hidden = inGhana();
-    inputs.region.need = inGhana() && !staff;
     town.follow(inGhana() ? region.get() : '', !inGhana());
-    if (staff) return;
-    const mark = inputs.region.node.querySelector('label').lastChild;
-    mark.className = inGhana() ? 'req' : 'opt';
-    mark.textContent = inGhana() ? ' *' : ' (optional)';
+  };
+
+  /* The children: a box for each name, and as many boxes as somebody needs. They are kept together, as "Ama, Kofi". */
+  const kids = el('div', { class: 'kids' });
+  const addKid = name => {
+    const n = kids.children.length + 1, box = input('children' + (n > 1 ? n : ''), { maxlength: 80, autocapitalize: 'words', placeholder: 'Name', 'aria-label': 'Name of child ' + n, value: name });
+    kids.append(box);
+    moreKids.hidden = n >= 20;
+    return box;
+  };
+  const moreKids = el('button', { class: 'btn', type: 'button', onclick: () => addKid('').focus() }, icon('plus'), 'Add another child');
+  const children = {
+    get: () => [...kids.children].flatMap(box => box.value.split(/[,;]/)).map(name => name.replace(/\s+/g, ' ').trim()).filter(Boolean).join(', '),
+    set: v => { kids.replaceChildren(); v.split(/\s*,\s*/).forEach(addKid); },
   };
 
   /* The place of work, kept as "Tarkwa, Western" or "London, United Kingdom" */
@@ -1012,8 +1109,7 @@ function wizard(set) {
       followArea();
       setWorkTown(known ? v.slice(0, Math.max(0, cut)) : v);
     },
-    says: () => (area.value || staff ? '' : 'Please choose the region or country.'),
-    at: () => area, gap: () => 'Please choose the region or country.',
+    at: () => area,
   };
 
   const facePlace = el('span', {});
@@ -1028,32 +1124,37 @@ function wizard(set) {
   const removePhoto = el('button', { class: 'btn plain', type: 'button', onclick: () => { photo = ''; drawFace(); } }, 'Remove');
   file.onchange = async () => {
     if (!file.files[0]) return;
-    try { photo = await shrink(file.files[0]); drawFace(); } catch (err) { toast('That photo could not be opened. Please choose a JPG or PNG picture.', true); }
+    try { photo = await shrink(file.files[0]); drawFace(); } catch (err) { toast(err.message, true); }
     file.value = '';
   };
 
+  const names = { autocapitalize: 'words' };
   const pages = [
-    [text('name', 'Full Name', { hint: fresh ? 'As in the school\'s records. Add your present name in brackets if it has changed.' : '', more: { autocomplete: 'name', autocapitalize: 'words' } }),
-      pick('gender', 'Gender', L.genders, { size: 'quarter' }), pick('marital', 'Marital Status', L.marital, { size: 'quarter' }),
+    [!staff && el('p', { class: 'field whole soft' }, 'Only the boxes marked ', el('span', { class: 'req' }, '*'), ' must be filled in. Other alumni see your name, current position, phone number and photo. The rest is for the admins only.'),
+      text('name', 'Full Name', { hint: fresh ? 'As in the school\'s records. Add your present name in brackets if it has changed.' : '', more: { autocomplete: 'name', autocapitalize: 'words' } }),
+      pick('year', 'Year of Completion', yearsDown(thisYear, 1930), { size: 'quarter' }), pick('gender', 'Gender', L.genders, { size: 'quarter' }),
+      phoneBox('phone', 'Phone Number', { hint: fresh ? 'You will sign in with this number.' : staff ? '' : 'You sign in with this number or your email.' }),
       wrap('dob', 'Date of Birth', dob.node, { io: dob }),
-      wrap('phone', 'Phone Number', el('div', { class: 'box phone' }, flag, plus, tel), { io: phone, hint: fresh ? 'You will sign in with this number.' : staff ? '' : 'You sign in with this number or your email.' }),
-      text('email', 'Email Address', { icon: 'mail', need: false, more: { type: 'email', autocomplete: 'email' }, says: v => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Please enter a full email address, or leave this blank.') }),
+      text('email', 'Email Address', { icon: 'mail', more: { type: 'email', autocomplete: 'email' }, says: v => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Please enter a full email address, or leave this blank.') }),
       text('address', 'Residential Address', { icon: 'pin', more: { placeholder: 'House number or landmark', autocomplete: 'street-address' } }),
       pick('country', 'Country', L.countries, { size: 'third' }),
       wrap('region', 'Region', el('div', {}, regionPick, regionType), { size: 'third', io: region }),
       wrap('town', 'Town/City', town.node, { size: 'third', io: town }),
       el('div', { class: 'field whole photo' }, facePlace, el('label', { class: 'btn', for: uid + 'photo' }, chooseText), file, removePhoto,
-        el('span', { class: 'hint', style: 'margin:0' }, (staff ? '' : 'Optional. ') + 'Other alumni can see it.'))],
-    [pick('year', 'Year of Completion', yearsDown(thisYear, 1930), { size: 'third' }),
-      pick('programme', 'Programme', L.programmes, { size: 'third', other: true }),
-      pick('further', staff ? 'Studied further?' : 'Have you studied further?', ['Yes', 'No'], { size: 'third' }),
-      pick('level', 'Highest Qualification', L.levels, { size: 'third' }), pick('institution', 'School or Institution', COLLEGES, { size: 'third', other: true }),
-      pick('course', 'Course Studied', COURSES, { size: 'third', other: true }), pick('finished', 'Year Finished', [L.studying].concat(yearsDown(thisYear, 1930)), { size: 'third' }),
+        el('span', { class: 'hint', style: 'margin:0' }, 'Other alumni can see it.'))],
+    [pick('marital', 'Marital Status', L.marital, { size: 'third' }), text('spouse', 'Name of Spouse', { size: 'third', more: names }), phoneBox('spousePhone', 'Phone Number of Spouse', { size: 'third' }),
+      wrap('children', 'Children', el('div', {}, kids, moreKids), { size: 'whole', io: children }),
+      text('father', 'Name of Father', { more: names }), text('mother', 'Name of Mother', { more: names }),
+      text('kin', 'Next of Kin', { more: names, hint: staff ? '' : 'The person we should call if something happens to you.' }), phoneBox('kinPhone', 'Phone Number of Next of Kin'),
+      el('h3', { class: 'sub-title' }, 'Work and further education'),
       pick('status', staff ? 'Employment Status' : 'Are you currently working?', L.statuses, { size: 'third start' }),
       text('company', 'Company / Organisation', { size: 'third' }), pick('job', 'Position / Job Title', JOBS, { size: 'third', other: true }),
       pick('industry', 'Industry', L.industries, { size: 'third', other: true }), wrap('workplace', 'Work Location', el('div', { class: 'place' }, area, workTown.node), { size: 'long', io: workplace }),
-      text('business', 'Business Name', { size: 'third', hint: fresh ? 'If it has no name, write your own name.' : '' }), pick('trade', 'Type of Business', TRADES, { size: 'third', other: true })],
-  ];
+      text('business', 'Business Name', { size: 'third', hint: fresh ? 'If it has no name, write your own name.' : '' }), pick('trade', 'Type of Business', TRADES, { size: 'third', other: true }),
+      pick('further', staff ? 'Studied further?' : 'Have you studied further?', ['Yes', 'No'], { size: 'third start' }),
+      pick('level', 'Highest Qualification', L.levels, { size: 'third' }), pick('institution', 'School or Institution', COLLEGES, { size: 'third', other: true }),
+      pick('course', 'Course Studied', COURSES, { size: 'third', other: true }), pick('finished', 'Year Finished', [L.studying].concat(yearsDown(thisYear, 1930)), { size: 'third' })],
+  ].map(fields => fields.filter(Boolean));
   if (fresh) pages.push([]);
 
   /* The last step */
@@ -1071,17 +1172,16 @@ function wizard(set) {
   };
   if (!staff) {
     pages[LAST].push(el('details', { class: 'field whole sum', ontoggle: drawReview }, el('summary', {}, 'Check your answers'), review));
-    if (fresh) pages[LAST].push(el('div', { class: 'field whole' }, el('label', { class: 'agree' }, agree, el('span', {}, 'I agree that the school may keep these details in its alumni records, show them to other alumni who sign in, and contact me about alumni matters.', el('span', { class: 'req' }, ' *'))), agreeWrong, website));
+    if (fresh) pages[LAST].push(el('div', { class: 'field whole' }, el('label', { class: 'agree' }, agree, el('span', {}, 'I agree that the school may keep these details in its alumni records, show my name, current position, phone number and photo to other alumni who sign in, and contact me about alumni matters.', el('span', { class: 'req' }, ' *'))), agreeWrong, website));
   }
 
   /* Only the questions that fit the answers are shown */
-  const shown = {
-    company: 'Employed', job: 'Employed', industry: 'Employed', workplace: 'Employed', business: 'Self-employed', trade: 'Self-employed',
-  };
   const fit = () => {
-    const status = inputs.status.get(), studied = inputs.further.get() === 'Yes';
-    Object.keys(shown).forEach(k => { inputs[k].node.hidden = status !== shown[k]; });
-    ['level', 'institution', 'course', 'finished'].forEach(k => { inputs[k].node.hidden = !studied; });
+    const only = (key, answer, keys) => keys.forEach(k => { inputs[k].node.hidden = inputs[key].get() !== answer; });
+    only('marital', 'Married', ['spouse', 'spousePhone']);
+    only('status', 'Employed', ['company', 'job', 'industry', 'workplace']);
+    only('status', 'Self-employed', ['business', 'trade']);
+    only('further', 'Yes', ['level', 'institution', 'course', 'finished']);
     showRegion();
     followArea();
   };
@@ -1187,7 +1287,7 @@ function wizard(set) {
   node.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'file') { e.preventDefault(); (step < LAST && !next.hidden ? next : send).click(); } });
 
   const start = Object.assign({ country: fresh ? 'Ghana' : '' }, set.person, fresh && draft());
-  ['country', 'region', 'programme'].concat(L.formKeys).forEach(k => inputs[k].set(start[k] || '')); /* some lists depend on these three */
+  ['country', 'region'].concat(L.formKeys).forEach(k => inputs[k].set(start[k] || '')); /* some lists depend on these two */
   drawFace();
   go(0);
   const base = values();
@@ -1196,34 +1296,56 @@ function wizard(set) {
   return node;
 }
 
-/* Makes a photo a small square, so that it is quick to send and fits in the database. After a space comes a very small copy of it,
-   for the lists. */
-async function shrink(file) {
+/* Opens a picture that somebody has chosen. work(img, width, height) then makes it smaller. */
+async function opened(file, work) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    for (const size of [264, 220, 176]) {
-      const c = el('canvas', { width: size, height: size }), g = c.getContext('2d');
-      g.imageSmoothingQuality = 'high';
-      g.fillStyle = '#fff';
-      g.fillRect(0, 0, size, size);
-      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 3, side, side, 0, 0, size, size);
-      for (const quality of [.8, .65, .5]) {
-        const out = c.toDataURL('image/jpeg', quality);
-        if (out.length > 28000) continue;
-        const little = el('canvas', { width: 96, height: 96 });
-        little.getContext('2d').drawImage(c, 0, 0, 96, 96);
-        return out + ' ' + little.toDataURL('image/jpeg', .7);
-      }
-    }
-    throw new Error('too big');
+    return work(img, img.naturalWidth, img.naturalHeight);
+  } catch (err) {
+    throw new Error('That picture could not be opened. Please choose a JPG or PNG picture.');
   } finally {
     URL.revokeObjectURL(url);
   }
 }
+/* A part of a picture, from x and y, drawn w wide and h high */
+function redrawn(img, x, y, wide, high, w, h) {
+  const c = el('canvas', { width: w, height: h }), g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, w, h);
+  g.drawImage(img, x, y, wide, high, 0, 0, w, h);
+  return c;
+}
+
+/* Makes a photo a small square, so that it is quick to send and fits in the database. After a space comes a very small copy of it,
+   for the lists. */
+const shrink = file => opened(file, (img, w, h) => {
+  const side = Math.min(w, h);
+  for (const size of [264, 220, 176]) {
+    const c = redrawn(img, (w - side) / 2, (h - side) / 3, side, side, size, size);
+    for (const quality of [.8, .65, .5]) {
+      const out = c.toDataURL('image/jpeg', quality);
+      if (out.length <= 28000) return out + ' ' + redrawn(c, 0, 0, size, size, 96, 96).toDataURL('image/jpeg', .7);
+    }
+  }
+  throw new Error('too big');
+});
+
+/* The same for the gallery: { large, small }. The large copy keeps its shape, and the small one is cut to 4 by 3 for the list. */
+const forGallery = file => opened(file, (img, w, h) => {
+  const part = Math.min(w / 4, h / 3);
+  for (const most of [1200, 1000, 820, 640]) {
+    const by = Math.min(1, most / Math.max(w, h)), c = redrawn(img, 0, 0, w, h, Math.max(1, Math.round(w * by)), Math.max(1, Math.round(h * by)));
+    for (const quality of [.78, .68, .58]) {
+      const large = c.toDataURL('image/jpeg', quality);
+      if (large.length <= 144000) return { large, small: redrawn(img, (w - 4 * part) / 2, (h - 3 * part) / 3, 4 * part, 3 * part, 320, 240).toDataURL('image/jpeg', .6) };
+    }
+  }
+  throw new Error('too big');
+});
 </script>
 
 <style>
@@ -1253,20 +1375,11 @@ async function shrink(file) {
 .panel-head h2 { font-size: 20px; }
 .inside { padding: 0 22px 24px; }
 .inside .halves { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px; margin-bottom: 18px; }
-.pair .card { padding: 20px 22px 24px; }
-.pair h2 { margin-bottom: 16px; font-size: 18px; }
 .tab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .my-face { display: grid; justify-items: center; gap: 11px; }
 .more { padding: 14px 22px 20px; }
 .said { padding: 0 22px 12px; color: var(--soft); font-size: 14px; }
-.year { display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 8px 22px; padding: 18px 22px; border-top: 1px solid var(--line); }
-.year-head { display: flex; align-items: center; gap: 12px; align-self: start; padding-top: 6px; }
-.year-head > span { display: grid; place-items: center; width: 50px; height: 50px; flex: none; border-radius: 14px; background: linear-gradient(180deg, #5426bf, var(--main-dark)); color: #fff; }
-.year-head svg { width: 31px; height: 31px; }
-.year h3 { font-size: 24px; line-height: 1.15; }
-.year h3 span { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
-.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px 14px; }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px 14px; padding: 0 14px 14px; }
 .names li > * { display: flex; gap: 11px; align-items: flex-start; width: 100%; min-width: 0; padding: 8px; background: none; border: 0; border-radius: 10px; text-align: left; }
 .names .face { width: 48px; height: 48px; }
 .names button:hover { background: var(--tint); }
@@ -1277,18 +1390,16 @@ async function shrink(file) {
 .group { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 16.5px; }
 .group svg { width: 21px; height: 21px; color: var(--main); }
 .seen { padding: 16px 24px 0; }
-.seen .id-card .face { width: 92px; height: 92px; font-size: 32px; }
-.seen .id-card { padding-bottom: 16px; }
-.seen section + section { margin-top: 18px; }
-.card > .table th:first-child, .card > .table:not(.gifts) td:first-child { padding-left: 22px; }
-.card > .table th:last-child, .card > .table:not(.gifts) td:last-child { padding-right: 22px; }
-@media (min-width: 721px) { .gifts td:first-child { padding-left: 22px; } .gifts td:last-child { padding-right: 22px; } }
+.seen .id-card { padding-bottom: 6px; }
+.seen .id-card .row { flex: 1 1 100%; margin: 0; }
+.card > .table tr > :first-child { padding-left: 22px; }
+.card > .table tr > :last-child { padding-right: 22px; }
+.card > .table .right { white-space: nowrap; }
+.day-under { display: none; }
 
 /* Contributions: a notice for each open one, and one card for each */
-.now { margin-bottom: 18px; border-left: 5px solid var(--main); }
-.now h2, .past h2 { padding: 18px 22px 8px; font-size: 18px; }
-.pair .past { padding: 0; }
-.pair .past h2 { margin: 0; }
+.card.now { margin-bottom: 18px; border-left: 5px solid var(--main); }
+.card.now h2 { padding: 18px 22px 8px; font-size: 18px; }
 .funds { padding-bottom: 8px; }
 .funds button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 11px 22px; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .funds li:first-child button { border-top: 0; }
@@ -1296,26 +1407,17 @@ async function shrink(file) {
 .funds .grow, .fund-top .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .funds .grow strong { display: block; color: var(--ink); font-size: 16px; }
 .funds .soft { display: block; font-size: 14px; }
-.funds .worth { color: var(--ink); white-space: nowrap; }
 .funds .face svg, .fund-top .face svg { width: 24px; height: 24px; }
 .funds button > svg { width: 17px; height: 17px; flex: none; color: #8d8fb5; }
-.fund { padding: 20px 22px; margin-bottom: 18px; }
+.fund { padding: 20px 22px; }
 .fund-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .fund-top .face { width: 52px; height: 52px; }
 .fund-top .grow { flex: 1 1 200px; }
 .fund-top h2 { font-size: 20px; }
 .fund-top .soft { font-size: 14px; }
-.fund-sum { text-align: right; }
-.fund-sum b { display: block; color: var(--ink); font-size: 24px; line-height: 1.2; white-space: nowrap; }
-.fund .about, .say.about { white-space: pre-line; overflow-wrap: anywhere; }
-.fund .about { margin-top: 14px; }
+.fund .about { margin-top: 14px; white-space: pre-line; overflow-wrap: anywhere; }
 .fund .facts { margin-top: 12px; }
-.fund-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.givers { margin-top: 14px; border-top: 1px solid var(--line); }
-.givers td { padding-left: 24px; }
-.givers .soft { display: block; font-size: 14px; }
-.givers .right { padding: 0 24px 0 0; white-space: nowrap; }
-.givers + .more { padding: 14px 24px 0; }
+.fund-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .foot-note { padding: 6px 0 30px; color: var(--soft); font-size: 14px; }
 .join { max-width: 1000px; margin: 0 auto; padding: 24px 20px 48px; }
 .thanks { padding: 40px 28px; text-align: center; }
@@ -1334,28 +1436,17 @@ async function shrink(file) {
   .brand b { font-size: 17.5px; }
   .tab-row > * { flex: 1 1 100%; }
   .my-face + div { flex: 1 1 170px; }
-  .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .pills button { padding: 10px 4px; font-size: 14.5px; }
-  .panel-head, .year { padding-left: 16px; padding-right: 16px; }
-  .card > .table:not(.gifts) :first-child { padding-left: 16px; }
-  .card > .table:not(.gifts) :last-child { padding-right: 16px; }
-  .said, .more, .inside, .fund, .now h2, .past h2, .funds button, .givers + .more { padding-left: 16px; padding-right: 16px; }
+  .panel-head { padding-left: 16px; padding-right: 16px; }
+  .card > .table tr > :first-child { padding-left: 16px; }
+  .card > .table tr > :last-child { padding-right: 16px; }
+  .day-under { display: block; font-size: 14px; } /* a phone has no room for a column of its own */
+  .day { display: none; }
+  .said, .more, .inside, .fund, .card.now h2, .funds button { padding-left: 16px; padding-right: 16px; }
+  .names { padding: 0 8px 12px; }
   .funds button { gap: 11px; }
-  .givers td { padding-left: 16px; }
-  .givers .right { padding-right: 16px; }
-  .fund-sum { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; text-align: left; }
   .panel-head .row, .panel-head .row .btn { width: 100%; }
-  .year { grid-template-columns: minmax(0, 1fr); }
-  .year-head { padding-top: 0; }
-  .year-head > span { width: 38px; height: 38px; border-radius: 11px; }
-  .year-head svg { width: 24px; height: 24px; }
-  .year h3 span { display: inline; margin-left: 8px; }
-  .gifts thead { display: none; }
-  .gifts tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 16px; border-top: 1px solid var(--line); }
-  .gifts td { padding: 0; border: 0; }
-  .gifts td:nth-child(1) { grid-area: 1 / 1; } .gifts td:nth-child(5) { grid-area: 1 / 2; }
-  .gifts td:nth-child(2) { grid-area: 2 / 2; text-align: right; } .gifts td:nth-child(3) { grid-area: 2 / 1; }
-  .gifts td:nth-child(4) { grid-area: 3 / 1; font-size: 14px; color: var(--soft); }
   .join { padding: 14px 10px 32px; }
 }
 </style>
@@ -1389,6 +1480,7 @@ async function shrink(file) {
     token = '';
     me = null;
     faces.clear();
+    little.clear();
     signedOut();
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     if (history) history.replace({ where: 'home' }, {}, '');
@@ -1398,7 +1490,7 @@ async function shrink(file) {
   if (window.ALUMNI_COPY) afterBack(() => (kept().find(Boolean) || '') === token);
   /* A question that only signed-in people may ask */
   const mine = (name, ...args) => call(name, ...args).catch(err => { if (err.signIn) leave(err.message); throw err; });
-  const faces = album(ids => mine('publicFaces', token, ids));
+  const faces = album(ids => mine('publicFaces', token, ids)), little = album(ids => mine('publicSmall', token, ids), smallPicture, 12);
 
   /* ---------- The sign-in screen ---------- */
   const button = (cls, text, onclick, name) => el('button', { class: 'btn ' + cls, type: 'button', onclick }, name && icon(name), text);
@@ -1467,11 +1559,11 @@ async function shrink(file) {
   }
 
   /* ---------- After signing in ---------- */
-  const TABS = { alumni: ['Alumni List', people], gifts: ['Contributions', contributions], me: ['My Account', myAccount] };
+  const TABS = { alumni: ['Alumni List', people], gallery: ['Gallery', pictures], gifts: ['Contributions', contributions], me: ['My Account', myAccount] };
 
   function home(tab) {
-    const school = ofSchool(DATA.school), own = [me.mine.programme, me.mine.year && me.mine.year + ' year group'].filter(Boolean).join(', ');
-    const gifts = me.gifts || [], { open, past } = funds(), alumni = me.alumni || [], names = Object.keys(TABS).filter(k => k === 'me' || me[k]), on = names.includes(tab) ? tab : names[0];
+    const school = ofSchool(DATA.school), own = me.mine.year && me.mine.year + ' year group', open = me.funds || [];
+    const names = Object.keys(TABS).filter(k => k !== 'alumni' || me.alumni), on = names.includes(tab) ? tab : names[0];
     const stat = (colour, name, title, value, part) => el('div', { class: 'stat ' + colour }, icon(name), el('div', {}, el('span', { class: 'name' }, title), el('b', { style: sized(value) }, value), part && el('span', { class: 'part' }, part)));
     const who = el('button', { class: 'who', type: 'button', 'aria-label': 'Menu for ' + me.name, onclick: () => dropDown(who, [
       el('button', { type: 'button', onclick: () => visit('me') }, icon('user'), 'My Account'),
@@ -1484,9 +1576,9 @@ async function shrink(file) {
         el('div', { class: 'hero-text' }, el('h1', {}, 'Welcome, ' + first(me)), el('p', {}, school ? school + ' Alumni' : own || motto())))),
       el('main', { class: 'wide' },
         el('div', { class: 'stats over' }, stat('purple', 'users', 'Registered alumni', num(me.registered)),
-          me.gifts && stat('green', 'money', 'Money contributed', cash(total(gifts, g => g[3])), plural(gifts.length, 'payment')),
-          me.gifts && stat('amber', 'hands', 'Contributions', num(open.length + past.length), open.length > 0 && num(open.length) + ' open now'),
-          me.alumni && stat('blue', 'calendar', 'Year groups listed', num(new Set(alumni.map(a => a[2]).filter(Boolean)).size))),
+          stat('green', 'money', 'You have given', cash(total(me.given, g => g[1]))),
+          me.funds && stat('amber', 'hands', 'Open contributions', num(open.length)),
+          stat('blue', 'image', 'Pictures in the gallery', num(me.pictures))),
         el('div', { class: 'under' }, open.length > 0 && on === 'alumni' && el('section', { class: 'card now' }, el('h2', {}, 'We are contributing now'), fundRows(open, () => visit('gifts'))),
           el('div', { class: 'tab-row' }, el('div', { class: 'pills', role: 'tablist' }, names.map(k => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === on), onclick: () => visit(k) }, TABS[k][0]))), adminLink('btn main')),
           el('div', { id: 'tab' }, TABS[on][1]())),
@@ -1498,30 +1590,53 @@ async function shrink(file) {
     return el('div', { class: 'box searchbox' }, icon('search'), i);
   };
 
-  /* Each line of me.alumni: id, name, year, programme, work, place, and whether there is a photo */
+  /* Each line of me.alumni: id, name, current position, phone number, and whether there is a photo. Nothing else about the others is sent
+     to this page. */
   function people() {
     const alumni = me.alumni;
     if (!alumni.length) return el('div', { class: 'card empty' }, icon('users'), 'Nobody is listed yet.');
-    const list = el('div'), said = el('p', { class: 'said', 'aria-live': 'polite' });
+    const list = el('ul', { class: 'names' }), said = el('p', { class: 'said', 'aria-live': 'polite' });
     const more = button('', 'Show more', () => { most += 300; show(); });
     let typed = '', most = 90;
-    const line = a => el('li', {}, el('button', { type: 'button', onclick: () => openPerson(a) }, a[0] === me.id ? face(a[1], me.photo) : a[6] ? faces.of(a[0], a[1]) : face(a[1]), el('span', { class: 'grow' }, el('strong', {}, a[1]), el('span', { class: 'soft' }, a[3]), a[4] && el('span', { class: 'soft' }, a[4])), icon('right')));
+    const line = a => el('li', {}, el('button', { type: 'button', onclick: () => openPerson(a) }, a[0] === me.id ? face(a[1], me.photo) : a[4] ? faces.of(a[0], a[1]) : face(a[1]), el('span', { class: 'grow' }, el('strong', {}, a[1]), a[2] && el('span', { class: 'soft' }, a[2]), a[3] && el('span', { class: 'soft' }, a[3])), icon('right')));
+    /* A phone number may be typed in any way */
+    const fits = a => { const digits = typed.replace(/\D/g, '').replace(/^0/, ''); return matches(a.slice(1, 4).join(' '), typed) || (digits.length > 5 && a[3].replace(/\D/g, '').includes(digits)); };
     const show = () => {
-      const found = typed ? alumni.filter(a => matches(a.slice(1, 6).join(' '), typed)) : alumni;
-      said.textContent = found.length ? num(found.length) + (typed ? ' found' : ' listed. Press a name to see the details.') : 'Nobody matches. Try part of a name, a year, a programme, a job or a town.';
-      const sizes = new Map(), groups = new Map();
-      found.forEach(a => sizes.set(a[2], (sizes.get(a[2]) || 0) + 1));
-      found.slice(0, most).forEach(a => { if (!groups.has(a[2])) groups.set(a[2], []); groups.get(a[2]).push(a); });
-      list.replaceChildren(...[...groups].map(([year, group]) => el('section', { class: 'year' }, el('div', { class: 'year-head' }, el('span', {}, picture('cap')), el('h3', {}, (year || 'No year') + ' ', el('span', {}, num(sizes.get(year)) + ' listed'))), el('ul', { class: 'names' }, group.map(line)))));
+      const found = typed ? alumni.filter(fits) : alumni;
+      said.textContent = found.length ? num(found.length) + (typed ? ' found' : ' listed. Press a name to call or to send a message.') : 'Nobody matches. Try part of a name, a position or a phone number.';
+      list.replaceChildren(...found.slice(0, most).map(line));
       more.parentNode.hidden = found.length <= most;
     };
-    const node = el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Alumni by year group'), searchBox('Search by name, year, job or town', t => { typed = t; most = 90; show(); })), said, list, el('div', { class: 'more' }, more));
+    const node = el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Alumni List'), searchBox('Search by name, position or number', t => { typed = t; most = 90; show(); })), said, list, el('div', { class: 'more' }, more));
     show();
     return node;
   }
 
-  const GROUPS = [['Personal', 'user', ['gender', 'dob', 'marital', 'address', 'town', 'region', 'country']], ['School', 'book', ['programme', 'year']],
-    ['Work', 'work', ['status', 'job', 'company', 'industry', 'workplace', 'business', 'trade']], ['Further education', 'office', ['further', 'level', 'institution', 'course', 'finished']]];
+  function openPerson([id, name, position, phone, pictured]) {
+    const n = dialable(phone), place = el('span', {}, face(name, id === me.id ? me.photo : faces.held(id)));
+    const box = popup(name, el('div', { class: 'seen' }, el('div', { class: 'id-card' }, place, el('div', {}, position && el('p', { class: 'way' }, icon('work'), position), ways({ phone })),
+      n && el('div', { class: 'row' }, el('a', { class: 'btn', href: 'tel:+' + n }, icon('phone'), 'Call'), link(whatsApp(n, ''), 'btn', icon('chat'), 'WhatsApp')))), [button('main', 'Close', () => box.close())]);
+    if (pictured && id !== me.id) mine('publicPerson', token, id).then(r => { if (r.photo) place.replaceChildren(face(name, r.photo)); }, () => {}); /* the small one stays */
+  }
+
+  /* ---------- The gallery ----------  Everybody adds to it. Only admins delete, on their own page. */
+  function pictures() {
+    const place = el('div', {}, el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the gallery'));
+    const show = list => {
+      const tally = page.querySelector('.stat.blue b');
+      me.pictures = list.length;
+      if (tally) tally.textContent = num(list.length);
+      place.replaceChildren(el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Gallery'), button('main', 'Add pictures', () => pictureForm(list, little, sent => mine('publicPicture', Object.assign(sent, { token })), show), 'plus')),
+        el('p', { class: 'said' }, list.length ? plural(list.length, 'picture') + '. Everybody who signs in sees them and can add more.' : 'No pictures yet. Add the first one, and everybody who signs in will see it.'),
+        list.length > 0 && gallery(list, little, id => mine('publicLarge', token, id))));
+    };
+    mine('publicGallery', token).then(show, err => place.replaceChildren(el('div', { class: 'card empty' }, icon('alert'), err.message)));
+    return place;
+  }
+
+  /* My own details, on My Account */
+  const GROUPS = [['Personal', 'user', ['year', 'gender', 'dob', 'address', 'town', 'region', 'country']], ['Family', 'users', ['marital', 'spouse', 'spousePhone', 'children', 'father', 'mother', 'kin', 'kinPhone']],
+    ['Work', 'work', ['status', 'job', 'company', 'industry', 'workplace', 'business', 'trade']], ['Further education', 'book', ['further', 'level', 'institution', 'course', 'finished']]];
   const heading = k => DATA.lists.headings[DATA.lists.keys.indexOf(k)];
   const groups = p => GROUPS.map(([title, name, keys]) => {
     const rows = keys.filter(k => p[k]).map(k => [heading(k), k === 'dob' ? dayText(p[k]) : p[k]]);
@@ -1530,80 +1645,37 @@ async function shrink(file) {
   const ways = p => { const n = dialable(p.phone); return [
     p.phone && el('p', { class: 'way' }, icon('phone'), n ? el('a', { href: 'tel:+' + n }, p.phone) : p.phone), p.email && el('p', { class: 'way' }, icon('mail'), el('a', { href: 'mailto:' + p.email }, p.email))]; };
 
-  function openPerson(a) {
-    const place = el('div', { class: 'seen' }, el('div', { class: 'wait', style: 'padding:44px 0' }, el('span', { class: 'spin' })));
-    const box = popup(a[1], place, [button('', 'Close', () => box.close())]);
-    mine('publicPerson', token, a[0]).then(r => {
-      const p = r.answers, n = dialable(p.phone);
-      place.replaceChildren(el('div', { class: 'id-card' }, face(p.name, r.photo), el('div', {}, el('p', { class: 'soft' }, [p.year, p.programme].filter(Boolean).join(', ')), ways(p)),
-        n && el('div', { class: 'row' }, link(whatsApp(n, ''), 'btn', icon('chat'), 'WhatsApp'))), ...groups(p).filter(Boolean));
-    }, err => place.replaceChildren(el('p', { class: 'soft' }, err.message)));
-  }
-
-  /* Each contribution has its own heading and total. Each line of me.gifts: name, year, heading, amount, day */
-  const funds = () => sorted(me.funds || [], (me.gifts || []).map(g => [g[2], g[3], g[4]]));
-  const fundRows = (list, press) => el('ul', { class: 'funds' }, list.map(f => el('li', {}, el('button', { type: 'button', onclick: () => press(f) }, fundFace(f), el('span', { class: 'grow' }, el('strong', {}, f.name), el('span', { class: 'soft' }, fundLine(f))), el('strong', { class: 'worth' }, cash(f.sum)), icon('right')))));
+  /* ---------- Contributions ----------
+     me.funds: the ones that are open now. me.given: what I have paid myself, as [heading, amount, day]. What others have paid, and any
+     total, is for admins only and is never sent to this page. */
+  const fundRows = (list, press) => el('ul', { class: 'funds' }, list.map(f => el('li', {}, el('button', { type: 'button', onclick: press }, fundFace(f), el('span', { class: 'grow' }, el('strong', {}, f.name), el('span', { class: 'soft' }, askedLine(f))), icon('right')))));
 
   /* An open one, with all that somebody needs to know who wants to give */
   function fundCard(f) {
     const own = total(me.given.filter(g => g[0] === f.name), g => g[1]);
     const rows = [f.each > 0 && ['Amount for each person', cash(f.each)], f.pay && ['How to pay', f.pay], f.ends && ['Last day to pay', dayText(f.ends) + (f.ends < today() ? ' (this day has passed)' : '')]].filter(Boolean);
     return el('section', { class: 'card fund' },
-      el('div', { class: 'fund-top' }, fundFace(f), el('div', { class: 'grow' }, el('h2', {}, f.name), el('p', { class: 'soft' }, [f.kind !== 'Other' && f.kind, f.started && 'started on ' + dayText(f.started)].filter(Boolean).join(', '))),
-        el('div', { class: 'fund-sum' }, el('b', {}, cash(f.sum)), el('span', { class: 'soft' }, f.times ? 'from ' + plural(f.times, 'payment') : 'no payment yet'))),
+      el('div', { class: 'fund-top' }, fundFace(f), el('div', { class: 'grow' }, el('h2', {}, f.name), el('p', { class: 'soft' }, [f.kind !== 'Other' && f.kind, f.started && 'started on ' + dayText(f.started)].filter(Boolean).join(', ')))),
       f.about && el('p', { class: 'about' }, f.about), rows.length > 0 && facts('bare', rows),
-      el('div', { class: 'fund-foot' }, el('span', {}, own ? ['You have given ', el('strong', {}, cash(own)), '.'] : 'Nothing is recorded from you yet.'), f.times > 0 && button('', 'See who has given', () => givers(f), 'users')));
-  }
-
-  function givers(f) {
-    const list = me.gifts.filter(g => g[2] === f.name), body = el('tbody'), more = button('', 'Show more', () => { most += 100; show(); });
-    let most = 50;
-    const show = () => {
-      body.replaceChildren(...list.slice(0, most).map(g => el('tr', {}, el('td', {}, el('strong', {}, g[0]), el('span', { class: 'soft' }, [g[1], dayText(g[4])].filter(Boolean).join(', '))), el('td', { class: 'right' }, el('strong', {}, cash(g[3]))))));
-      more.parentNode.hidden = list.length <= most;
-    };
-    const box = popup(f.name, [!f.open && f.about && el('p', { class: 'say about' }, f.about), el('p', { class: 'say' }, el('strong', {}, cash(f.sum)), ' in all, ' + (f.open ? 'from ' + plural(f.times, 'payment') + ' so far.' : fundLine(f) + '.')),
-      el('table', { class: 'table givers' }, body), el('div', { class: 'more' }, more)], button('main', 'Close', () => box.close()));
-    show();
+      el('p', { class: 'fund-foot' }, own ? ['You have given ', el('strong', {}, cash(own)), '.'] : 'Nothing is recorded from you yet.'));
   }
 
   function contributions() {
-    const gifts = me.gifts, { open, past } = funds();
-    if (!gifts.length && !open.length && !past.length) return el('div', { class: 'card empty' }, icon('hands'), 'No contribution is open now. When an admin starts one, you see it here.');
-    if (!gifts.length) return el('div', {}, open.map(fundCard), past.length > 0 && el('section', { class: 'card past' }, el('h2', {}, 'Earlier contributions'), fundRows(past, givers)));
-    const sums = new Map();
-    gifts.forEach(g => { if (g[1]) sums.set(g[1], (sums.get(g[1]) || 0) + g[3]); });
-    const body = el('tbody'), said = el('p', { class: 'said', 'aria-live': 'polite', hidden: true });
-    const more = button('', 'Show more', () => { most += 100; show(); });
-    let typed = '', most = 25;
-    const show = () => {
-      const found = typed ? gifts.filter(g => matches(g[0] + ' ' + g[1] + ' ' + g[2], typed)) : gifts;
-      said.hidden = !typed;
-      said.textContent = found.length ? plural(found.length, 'payment') + ', ' + cash(total(found, g => g[3])) : 'Nothing matches. Try part of a name, a year or a heading.';
-      body.replaceChildren(...found.slice(0, most).map(g => el('tr', {}, el('td', {}, el('strong', {}, g[0])), el('td', {}, g[1]), el('td', {}, g[2]), el('td', {}, dayText(g[4])), el('td', { class: 'right' }, el('strong', {}, cash(g[3]))))));
-      more.parentNode.hidden = found.length <= most;
-    };
-    const years = [...sums].sort((a, b) => b[1] - a[1]), older = el('div', {}, fundRows(past.slice(0, 6), givers));
-    const all = button('plain', 'Show all ' + num(past.length), () => older.replaceChildren(fundRows(past, givers)));
-    if (past.length > 6) older.append(el('div', { class: 'more' }, all));
-    const node = el('div', {}, open.map(fundCard),
-      el('div', { class: 'pair' },
-        past.length > 0 && el('section', { class: 'card past' }, el('h2', {}, 'Earlier contributions'), older),
-        years.length > 0 && el('section', { class: 'card' }, el('h2', {}, 'Given by each year group'), lyingBars(years, cash, 6))),
+    const { funds, given } = me;
+    return el('div', { class: 'stack' },
+      !funds ? '' : funds.length ? funds.map(fundCard) : el('div', { class: 'card empty' }, icon('hands'), 'No contribution is open now. When an admin starts one, you see it here.'),
       el('section', { class: 'card' },
-        el('div', { class: 'panel-head' }, el('h2', {}, 'Every payment'), searchBox('Search by name, year or heading', t => { typed = t; most = 25; show(); })), said,
-        el('table', { class: 'table gifts' }, el('thead', {}, el('tr', {}, ['Name', 'Year group', 'Contribution', 'Date'].map(h => el('th', {}, h)), el('th', { class: 'right' }, 'Amount'))), body),
-        el('div', { class: 'more' }, more),
-        gifts.some(g => g[0] === 'Anonymous') && el('p', { class: 'said' }, 'Givers who are not named appear as Anonymous.')));
-    show();
-    return node;
+        el('div', { class: 'panel-head' }, el('h2', {}, 'What I Have Given'), given.length > 0 && el('strong', {}, cash(total(given, g => g[1])))),
+        el('p', { class: 'said' }, given.length ? 'Only you and the admins see this.' : 'Nothing is recorded yet. An admin records each payment when it comes in. Only you and the admins see it.'),
+        given.length > 0 && el('table', { class: 'table' }, el('thead', {}, el('tr', {}, el('th', {}, 'Contribution'), el('th', { class: 'day' }, 'Date'), el('th', { class: 'right' }, 'Amount'))),
+          el('tbody', {}, given.map(g => el('tr', {}, el('td', {}, g[0], el('span', { class: 'soft day-under' }, dayText(g[2]))), el('td', { class: 'day' }, dayText(g[2])), el('td', { class: 'right' }, el('strong', {}, cash(g[1])))))))));
   }
 
   /* ---------- My Account: people look after it themselves ---------- */
   const redraw = () => { if (me) home('me'); };
 
   function myAccount() {
-    const p = me.mine, given = me.given;
+    const p = me.mine;
     const file = el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a photo', hidden: true });
     const change = button('', me.photo ? 'Change photo' : 'Add a photo', () => file.click(), 'camera');
     file.onchange = async () => {
@@ -1613,7 +1685,7 @@ async function shrink(file) {
       file.value = '';
       try {
         await busy(change, async () => {
-          try { photo = await shrink(chosen); } catch (err) { throw new Error('That photo could not be opened. Please choose a JPG or PNG picture.'); }
+          photo = await shrink(chosen);
           await mine('publicSave', { token, photo });
         });
         me.photo = photo;
@@ -1621,18 +1693,13 @@ async function shrink(file) {
         toast('Your photo is saved');
       } catch (err) { toast(err.message, true); }
     };
-    return el('div', { class: 'stack' },
-      el('section', { class: 'card' },
+    return el('section', { class: 'card' },
         el('div', { class: 'panel-head' }, el('h2', {}, 'My Account'), el('div', { class: 'row' }, button('', 'Change password', changePassword, 'lock'), button('main', 'Edit my details', editMine, 'edit'))),
         el('div', { class: 'inside' },
           el('div', { class: 'id-card' }, el('div', { class: 'my-face' }, face(me.name, me.photo), change, file),
             el('div', {}, el('h2', {}, me.name), el('p', { class: 'id' }, 'ID ' + me.id + (me.updated ? ', last updated on ' + dateText(new Date(me.updated)) : '')), ways(p))),
-          el('div', { class: 'halves' }, groups(p)))),
-      el('section', { class: 'card' },
-        el('div', { class: 'panel-head' }, el('h2', {}, 'My Contributions'), given.length > 0 && el('strong', {}, cash(total(given, g => g[1])))),
-        given.length ? el('table', { class: 'table' }, el('thead', {}, el('tr', {}, el('th', {}, 'Contribution'), el('th', {}, 'Date'), el('th', { class: 'right' }, 'Amount'))),
-          el('tbody', {}, given.map(g => el('tr', {}, el('td', {}, g[0]), el('td', {}, dayText(g[2])), el('td', { class: 'right' }, el('strong', {}, cash(g[1])))))))
-          : el('p', { class: 'said' }, 'None recorded yet. An admin records each payment when it comes in.')));
+          el('p', { class: 'soft', style: 'padding-bottom:16px' }, 'Other alumni see your name, current position, phone number and photo. The rest is for you and the admins only.'),
+          el('div', { class: 'halves' }, groups(p))));
   }
 
   function editMine() {
