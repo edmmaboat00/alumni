@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XpbvR1OobajLtEfVx1XkP/mVG+ltS2zhi3OzZ1zKC8M=' 'sha256-lcYLTbK26vZqdL+I8q2UwfyYlNyTtpz63UC/w2z7Vjc=' 'sha256-1Q39A5MCaKOZndyMpxss5Fjd/Go7C9ceWI9MNHhjXiA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XpbvR1OobajLtEfVx1XkP/mVG+ltS2zhi3OzZ1zKC8M=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-1Q39A5MCaKOZndyMpxss5Fjd/Go7C9ceWI9MNHhjXiA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -147,8 +147,7 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 .step > h2, .step > h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 11px 16px; background: var(--tint); border-radius: 10px; font-size: 18px; outline: 0; }
 .step > h2 svg, .step > h3 svg { width: 24px; height: 24px; color: var(--main); }
 .sub-title { grid-column: 1 / -1; margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 16px; }
-.form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 26px 24px; }
-.form-foot .gap { flex: 1; }
+.form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 20px 26px 24px; }
 .photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .photo .face { width: 64px; height: 64px; }
 .photo label.btn { cursor: pointer; }
@@ -605,12 +604,12 @@ function popup(title, body, foot) {
 }
 
 /* Asks first. When it is given the work as well, the box stays open until the work is finished, and says so if it fails. "calm" is for
-   what can be undone: the button is not red then. */
-function ask(title, text, yes, work, calm) {
+   what can be undone: the button is not red then. "stay" is another word on the button that changes nothing. */
+function ask(title, text, yes, work, calm, stay) {
   return new Promise(done => {
     let answer = false;
     const wrong = el('p', { class: 'problem', style: 'margin:14px 24px 0', role: 'alert', hidden: true });
-    const no = el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel');
+    const no = el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, stay || 'Cancel');
     const sure = el('button', { class: 'btn main' + (calm ? '' : ' danger'), type: 'button', onclick: async () => {
       wrong.hidden = no.disabled = true;
       try {
@@ -1291,52 +1290,11 @@ const whatsApp = (number, text) => 'https:' + '//wa.me/' + number + '?text=' + e
    mode: 'new' is somebody who registers, 'update' is a signed-in person who changes their own details, 'staff' is the admin */
 /* Ready answers for the form, so that everybody uses the same words. Each list also has Other, for what is not on it. */
 const split = text => text.split('|');
-const TOWNS = Object.fromEntries([
-  ['Ahafo', split('Acherensua|Bechem|Duayaw Nkwanta|Goaso|Hwidiem|Kenyasi|Kukuom|Mim|Techimantia|Yamfo')],
-  ['Ashanti', split('Abofour|Adansi Asokwa|Adugyama|Agogo|Agona|Akomadan|Akrofuom|Asiwa|Barekese|Bekwai|Boamang|Drobonso|Effiduase|Ejisu|Ejura|Fomena|Jacobu|Juaben|Juaso|' +
-    'Kodie|Konongo|Kumasi|Kumawu|Kuntanase|Mampong|Mamponteng|Mankranso|Manso Adubia|Manso Nkwanta|New Edubiase|Nkawie|Nkenkaasu|Nsuta|Nyinahin|Obuasi|' +
-    'Offinso|Tepa|Twedie')],
-  ['Bono', split('Badu|Banda Ahenkro|Berekum|Chiraa|Dormaa Ahenkro|Drobo|Fiapre|Jinijini|Nkrankwanta|Nsawkaw|Nsoatre|Odumase|Sampa|Seikwa|Sunyani|Wamfie|Wenchi')],
-  ['Bono East', split('Amantin|Atebubu|Busunya|Jema|Kajaji|Kintampo|Kwame Danso|Nkoranza|Offuman|Prang|Techiman|Tuobodom|Yeji')],
-  ['Central', split('Abura Dunkwa|Afransi|Agona Nsaba|Agona Swedru|Ajumako|Anomabo|Apam|Assin Bereku|Assin Fosu|Awutu Breku|Breman Asikuma|Cape Coast|Diaso|Dunkwa-on-Offin|' +
-    'Elmina|Essarkyir|Hemang|Kasoa|Mankessim|Moree|Nsuaem Kyekyewere|Potsin|Saltpond|Senya Beraku|Twifo Praso|Winneba')],
-  ['Eastern', split('Abetifi|Aburi|Achiase|Adeiso|Adukrom|Afosu|Akim Manso|Akim Oda|Akim Swedru|Akim Tafo|Akoase|Akosombo|Akropong|Akwatia|Anyinam|Asamankese|Asesewa|Asuom|' +
-    'Atimpoku|Begoro|Coaltar|Donkorkrom|Kade|Kibi|Koforidua|Krobo Odumase|Kukurantumi|Kwabeng|Larteh|Mamfe|Mampong Akuapem|Mpraeso|New Abirem|Nkawkaw|' +
-    'Nsawam|Ntronang|Ofoase|Osino|Somanya|Suhum|Tease|Yayaaso')],
-  ['Greater Accra', split('Abokobi|Accra|Achimota|Ada Foah|Adenta|Amasaman|Ashaiman|Dansoman|Dodowa|Dome|Kpone|La|Madina|Nungua|Pokuase|Prampram|Sege|Tema|Teshie|Weija')],
-  ['North East', split('Bunkpurugu|Chereponi|Gambaga|Nalerigu|Walewale|Yagaba|Yunyoo')],
-  ['Northern', split('Bimbilla|Gushegu|Karaga|Kpandai|Kumbungu|Nanton|Saboba|Sagnarigu|Sang|Savelugu|Tamale|Tatale|Tolon|Wulensi|Yendi|Zabzugu')],
-  ['Oti', split('Chinderi|Dambai|Jasikan|Kadjebi|Kete Krachi|Kpassa|Likpe Mate|Nkonya Ahenkro|Nkwanta|Worawora')],
-  ['Savannah', split('Bole|Buipe|Daboya|Damongo|Kpalbe|Salaga|Sawla')],
-  ['Upper East', split('Bawku|Binduri|Bolgatanga|Bongo|Fumbisi|Garu|Nangodi|Navrongo|Paga|Pusiga|Sandema|Tempane|Tongo|Zebilla|Zuarungu')],
-  ['Upper West', split('Funsi|Gwollu|Hamile|Issa|Jirapa|Lambussie|Lawra|Nadowli|Nandom|Tumu|Wa|Wechiau')],
-  ['Volta', split('Adaklu Waya|Adidome|Aflao|Akatsi|Anfoega|Anloga|Ave Dakpa|Battor|Denu|Dzodze|Dzolokpuita|Ho|Hohoe|Juapong|Keta|Kpando|Kpetoe|Kpeve|Peki|Sogakope|' +
-    'Ve Golokwati')],
-  ['Western', split('Agona Nkwanta|Asankrangwa|Axim|Bogoso|Daboase|Elubo|Esiama|Half Assini|Manso Amenfi|Mpohor|Nkroful|Prestea|Sekondi|Shama|Takoradi|Tarkwa|' +
-    'Wassa Akropong')],
-  ['Western North', split('Awaso|Bibiani|Dadieso|Enchi|Essam|Juaboso|Sefwi Adabokrom|Sefwi Akontombra|Sefwi Bekwai|Sefwi Bodi|Sefwi Wiawso')]]);
-const JOBS = split('Accountant|Administrator|Agricultural Officer|Architect|Auditor|Banker|Business Manager|Carpenter|Chef or Cook|Civil Servant|Cleaner|Clergy|Clerk|' +
-  'Customer Service Officer|Doctor|Driver|Economist|Electrician|Engineer|Environmental Officer|Finance Officer|Fire Officer|Geologist|' +
-  'Human Resource Officer|Immigration Officer|IT Officer|Journalist|Laboratory Technician|Lawyer|Lecturer|Librarian|Machine Operator|Marketing Officer|' +
-  'Mason|Mechanic|Midwife|Nurse|Pharmacist|Physician Assistant|Plumber|Police Officer|Prison Officer|Procurement Officer|Project Officer|' +
-  'Quantity Surveyor|Receptionist|Safety Officer|Sales Officer|Secretary|Security Officer|Social Worker|Software Developer|Soldier|Storekeeper|Supervisor|' +
-  'Surveyor|Teacher|Technician|Welder');
 const TRADES = split('Agro-processing|Barbering|Building and construction|Carpentry and furniture|Catering and restaurant|Cleaning services|Clothing and shoes|Cold store|' +
   'Consultancy|Cosmetics|Electrical works|Electronics and phone repairs|Events and decoration|Farming|Fashion design and tailoring|Fuel and gas|' +
   'Hairdressing and beauty|Hotel or guest house|Import and export|Internet and computer services|Livestock and poultry|Mining services|Mobile money|' +
   'Pharmacy or chemical shop|Photography and video|Plumbing|Printing and design|Private school or tuition|Property and rent|' +
   'Provisions shop or supermarket|Transport|Vehicle repairs and spare parts|Water production|Welding and fabrication|Wholesale');
-const COLLEGES = [['Universities', split('Accra Technical University|Ashesi University|Bolgatanga Technical University|Cape Coast Technical University|Catholic University of Ghana|' +
-    'Central University|Christian Service University|Dr. Hilla Limann Technical University, Wa|Ghana Communication Technology University|GIMPA|' +
-    'Ho Technical University|KNUST|Koforidua Technical University|Kumasi Technical University|Methodist University Ghana|Pentecost University|' +
-    'Presbyterian University, Ghana|Sunyani Technical University|Takoradi Technical University|Tamale Technical University|' +
-    'University for Development Studies|University of Business and Integrated Development Studies|University of Cape Coast|University of Education, Winneba|' +
-    'University of Energy and Natural Resources|University of Environment and Sustainable Development|University of Ghana|' +
-    'University of Health and Allied Sciences|University of Media, Arts and Communication|University of Mines and Technology|' +
-    'University of Professional Studies, Accra|University of Skills Training and Entrepreneurial Development|' +
-    'University of Technology and Applied Sciences, Navrongo|University outside Ghana|Valley View University')],
-  ['Colleges and institutes', split('Agricultural college|College of education|Nursing or midwifery training college|Professional institute|Security services training school|' +
-    'Technical or vocational institute')]];
 const COURSES = split('Accounting|Agriculture|Architecture|Banking and Finance|Biology|Building Technology|Business Administration|Catering and Hospitality|Chemistry|' +
   'Civil Engineering|Communication and Journalism|Community Health|Computer Science|Economics|Education|Electrical Engineering|English|' +
   'Environmental Science|Fashion and Textiles|Fine Art and Design|French|Geography|Geology|History|Home Economics|Human Resource Management|' +
@@ -1352,14 +1310,13 @@ const option = (value, text) => el('option', { value }, text === undefined ? val
 const options = list => list.map(v => (Array.isArray(v) ? el('optgroup', { label: v[0] }, options(v[1])) : option(v)));
 
 /* A dropdown. "other" names a last choice that opens a box, for an answer that is not on the list. */
-function choiceBox(id, label, list, other, first) {
+function choiceBox(id, label, list, other) {
   const s = el('select', { class: 'in', id }), t = el('input', { class: 'in other', type: 'text', maxlength: 160, autocomplete: 'off', 'aria-label': label + ': type it', hidden: true });
   let known = [], free = false; /* free: there is no list, only the box to type in */
   const box = {
-    node: other ? el('div', {}, s, t) : s, pick: s,
-    has: v => known.includes(v),
-    list(words) { known = words.flatMap(v => (Array.isArray(v) ? v[1] : [v])); s.replaceChildren(option('', first || 'Select'), ...options(words), ...(other ? [option('*', other)] : [])); },
-    free(on) { free = on; s.hidden = on; t.hidden = !on; t.value = ''; t.placeholder = on ? first || '' : 'Type it here'; },
+    node: other ? el('div', {}, s, t) : s,
+    list(words) { known = words.flatMap(v => (Array.isArray(v) ? v[1] : [v])); s.replaceChildren(option('', 'Select'), ...options(words), ...(other ? [option('*', other)] : [])); },
+    free(on) { free = on; s.hidden = on; t.hidden = !on; t.value = ''; t.placeholder = on ? '' : 'Type it here'; },
     get: () => (t.hidden ? s.value : t.value.trim()),
     set(v) { const on = !free && (!v || known.includes(v)); s.value = on ? v : other ? '*' : ''; t.value = on ? '' : v; t.hidden = on || !other; },
     gap: () => (t.hidden ? 'Please choose one.' : 'Please fill this in.'),
@@ -1463,23 +1420,6 @@ function wizard(set) {
     return wrap(key, label, el('div', { class: 'box phone' }, flag, plus, tel), Object.assign({ io }, o));
   };
 
-  /* A town: from the list of its region, from all the lists, or typed when it is in another country. A town that is chosen first brings its region with it. */
-  const townBox = (key, label, bring, first) => {
-    const box = choiceBox(uid + key, label, [], 'Other', first);
-    let now = null;
-    box.follow = (area, abroad) => {
-      const next = abroad ? '*' : area;
-      if (next === now) return;
-      const was = now === null ? '' : box.get(), typed = was && !box.has(was) && now !== '*' && !abroad; /* typed by hand: it stays */
-      now = next;
-      box.free(abroad);
-      box.list(abroad ? [] : area ? TOWNS[area] || [] : Object.entries(TOWNS));
-      box.set(typed || box.has(was) ? was : '');
-    };
-    box.pick.addEventListener('change', () => { if (now === '' && box.has(box.pick.value)) bring(Object.keys(TOWNS).find(r => TOWNS[r].includes(box.pick.value))); });
-    return box;
-  };
-
   const regionPick = el('select', { class: 'in', id: uid + 'region' }, option('', 'Select'), options(L.regions)), regionType = el('input', { class: 'in', type: 'text', maxlength: 80, 'aria-label': 'State or region' });
   const inGhana = () => ['', 'Ghana'].includes(inputs.country.get());
   const region = {
@@ -1487,13 +1427,9 @@ function wizard(set) {
     set: v => { regionPick.value = L.regions.includes(v) ? v : ''; regionType.value = L.regions.includes(v) ? '' : v; },
     at: () => regionPick,
   };
-  const town = townBox('town', 'Town/City', r => { regionPick.value = r; });
-  const setTown = town.set;
-  town.set = v => { town.follow(region.get(), !inGhana()); setTown(v); };
   const showRegion = () => {
     regionPick.hidden = !inGhana();
     regionType.hidden = inGhana();
-    town.follow(inGhana() ? region.get() : '', !inGhana());
   };
 
   /* The children: a box for each name, and as many boxes as somebody needs. They are kept together, as "Ama, Kofi". */
@@ -1512,15 +1448,13 @@ function wizard(set) {
 
   /* The place of work, kept as "Tarkwa, Western" or "London, United Kingdom" */
   const area = el('select', { class: 'in', id: uid + 'workplace' }, option('', 'Region or country'), options([['In Ghana', L.regions], ['Outside Ghana', L.countries.filter(c => c !== 'Ghana')]]));
-  const workTown = townBox('worktown', 'Town of work', r => { area.value = r; }, 'Town or city'), setWorkTown = workTown.set;
-  const followArea = () => workTown.follow(area.value, Boolean(area.value) && !L.regions.includes(area.value));
+  const workTown = input('worktown', { placeholder: 'Town or city', 'aria-label': 'Town of work', autocapitalize: 'words' });
   const workplace = {
-    get: () => [workTown.get(), area.value].filter(Boolean).join(', '),
+    get: () => [workTown.value.trim(), area.value].filter(Boolean).join(', '),
     set: v => {
       const cut = v.lastIndexOf(', '), end = v.slice(cut < 0 ? 0 : cut + 2), known = end && [...area.options].some(o => o.value === end);
       area.value = known ? end : '';
-      followArea();
-      setWorkTown(known ? v.slice(0, Math.max(0, cut)) : v);
+      workTown.value = known ? v.slice(0, Math.max(0, cut)) : v;
     },
     at: () => area,
   };
@@ -1552,7 +1486,7 @@ function wizard(set) {
       text('address', 'Residential Address', { icon: 'pin', more: { placeholder: 'House number or landmark', autocomplete: 'street-address' } }),
       pick('country', 'Country', L.countries, { size: 'third' }),
       wrap('region', 'Region', el('div', {}, regionPick, regionType), { size: 'third', io: region }),
-      wrap('town', 'Town/City', town.node, { size: 'third', io: town }),
+      text('town', 'Town/City', { size: 'third', more: { placeholder: staff ? 'Type where they live' : 'Type where you live', autocomplete: 'address-level2', autocapitalize: 'words' } }),
       el('div', { class: 'field whole photo' }, facePlace, el('label', { class: 'btn', for: uid + 'photo' }, chooseText), file, removePhoto,
         el('span', { class: 'hint', style: 'margin:0' }, 'Other alumni can see it.'))],
     [pick('marital', 'Marital Status', L.marital, { size: 'third' }), text('spouse', 'Name of Spouse', { size: 'third', more: names }), phoneBox('spousePhone', 'Phone Number of Spouse', { size: 'third' }),
@@ -1561,11 +1495,11 @@ function wizard(set) {
       text('kin', 'Next of Kin', { more: names, hint: staff ? '' : 'The person we should call if something happens to you.' }), phoneBox('kinPhone', 'Phone Number of Next of Kin'),
       el('h3', { class: 'sub-title' }, 'Work and further education'),
       pick('status', staff ? 'Employment Status' : 'Are you currently working?', L.statuses, { size: 'third start' }),
-      text('company', 'Company / Organisation', { size: 'third' }), pick('job', 'Position / Job Title', JOBS, { size: 'third', other: true }),
-      pick('industry', 'Industry', L.industries, { size: 'third', other: true }), wrap('workplace', 'Work Location', el('div', { class: 'place' }, area, workTown.node), { size: 'long', io: workplace }),
+      text('company', 'Company / Organisation', { size: 'third' }), text('job', 'Position / Job Title', { size: 'third', more: names }),
+      pick('industry', 'Industry', L.industries, { size: 'third', other: true }), wrap('workplace', 'Work Location', el('div', { class: 'place' }, area, workTown), { size: 'long', io: workplace }),
       text('business', 'Business Name', { size: 'third', hint: fresh ? 'If it has no name, write your own name.' : '' }), pick('trade', 'Type of Business', TRADES, { size: 'third', other: true }),
       pick('further', staff ? 'Studied further?' : 'Have you studied further?', ['Yes', 'No'], { size: 'third start' }),
-      pick('level', 'Highest Qualification', L.levels, { size: 'third' }), pick('institution', 'School or Institution', COLLEGES, { size: 'third', other: true }),
+      pick('level', 'Highest Qualification', L.levels, { size: 'third' }), text('institution', 'School or Institution', { size: 'third', more: names }),
       pick('course', 'Course Studied', COURSES, { size: 'third', other: true }), pick('finished', 'Year Finished', [L.studying].concat(yearsDown(thisYear, 1930)), { size: 'third' })],
   ].map(fields => fields.filter(Boolean));
   if (fresh) pages.push([]);
@@ -1596,7 +1530,6 @@ function wizard(set) {
     only('status', 'Self-employed', ['business', 'trade']);
     only('further', 'Yes', ['level', 'institution', 'course', 'finished']);
     showRegion();
-    followArea();
   };
   const values = () => {
     const a = {};
@@ -1687,7 +1620,7 @@ function wizard(set) {
     el('header', { class: 'form-head' }, picture('cap'), el('div', {}, el(Title, {}, set.title), el('p', {}, set.text)), set.badge && el('div', { class: 'badge' }, set.badge)),
     el('ol', { class: 'steps' }, dots), stepNow,
     el('div', { class: 'form-body' }, sections), problem,
-    el('div', { class: 'form-foot' }, cancel, el('span', { class: 'gap' }), back, next, send));
+    el('div', { class: 'form-foot' }, cancel, back, next, send));
   /* A message goes as soon as the answer is right. If it waited until the box is left, the button being pressed would move away. */
   const clear = e => Object.values(inputs).filter(f => f.node.classList.contains('bad') && f.node.contains(e.target)).forEach(f => { const v = f.get(); if (v && !f.says(v)) f.tell(''); });
   node.addEventListener('input', e => { fit(); clear(e); if (fresh) keep(); });
