@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-lcYLTbK26vZqdL+I8q2UwfyYlNyTtpz63UC/w2z7Vjc=' 'sha256-6PUh1qOKxvFUAgxhNAl9ciom9PsmomNN4qkjQDr+FL0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-lcYLTbK26vZqdL+I8q2UwfyYlNyTtpz63UC/w2z7Vjc=' 'sha256-pU3gII+HUVvcoc8LkpQ7R2y1V6U0RkPy+0w7KOQSJXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -1905,7 +1905,7 @@ function twoCopies(img, w, h) {
 .print-only { display: none; white-space: pre-line; }
 .shade { display: none; }
 
-.head h1 .on-phone { display: none; }
+.head h1 span { display: inline-block; } /* on a narrow phone the line breaks between the two, and not inside one */
 @media (max-width: 1300px) { .records .acts > :first-child:not(:only-child) { display: none; } } /* a press on the row does the same */
 @media (max-width: 1290px) { .records .wide-only { display: none; } } /* a phone number takes more room than the other answers */
 @media (max-width: 1250px) {
@@ -1921,9 +1921,8 @@ function twoCopies(img, w, h) {
   .menu-open .shade { display: block; position: fixed; inset: 0; z-index: 15; background: rgba(21, 19, 63, .5); }
   .burger { display: grid; }
   .head { position: sticky; top: 0; z-index: 10; padding: 9px 12px; gap: 6px; }
-  .head h1 { font-size: 18px; }
-  .head p, .who span:not(.face), .who > svg, .head h1 .on-wide { display: none; }
-  .head h1 .on-phone { display: inline; }
+  .head h1 { font-size: 17px; line-height: 1.2; }
+  .head p, .who span:not(.face), .who > svg { display: none; }
   .who .face { width: 36px; height: 36px; }
   .view { padding: 14px 12px 32px; }
 }
@@ -2100,7 +2099,7 @@ function twoCopies(img, w, h) {
     ]) }, faceOf({ id: db.me.id, name }), el('span', {}, name), icon('down'));
     document.getElementById('head').replaceChildren(
       el('button', { class: 'round burger', type: 'button', 'aria-label': 'Open the menu', onclick: () => menu(true) }, icon('menu')),
-      el('div', { class: 'head-text' }, el('h1', {}, el('span', { class: 'on-wide' }, 'Alumni Database and Tracking System'), el('span', { class: 'on-phone' }, BRAND)), el('p', {}, motto())), bell, who);
+      el('div', { class: 'head-text' }, el('h1', {}, el('span', {}, 'BOSTECH'), ' ', el('span', {}, '2003 Year Group')), el('p', {}, motto())), bell, who);
     drawSide();
   }
 
