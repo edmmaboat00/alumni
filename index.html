@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7qCxoh4zOIF6HlgBiMNwW85p6cxbKyqmxVlxHvWDF7E=' 'sha256-LCGiKtWYxFT4gWkZh3qQ6wcwKp30zGBF6IjFWCiAxUI=' 'sha256-BnZdr5HS1W6plrWmVV54OitTayWaPVqo9g9SK9enGts='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XpbvR1OobajLtEfVx1XkP/mVG+ltS2zhi3OzZ1zKC8M=' 'sha256-lcYLTbK26vZqdL+I8q2UwfyYlNyTtpz63UC/w2z7Vjc=' 'sha256-1Q39A5MCaKOZndyMpxss5Fjd/Go7C9ceWI9MNHhjXiA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -18,9 +18,10 @@
 <title>BOSTECH ALUMNI</title>
 <script>(function helper(SCRIPT, SAVED, ADMIN) {
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
-  const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined }).then(r => r.json());
+  const film = (name, args) => (name === 'publicAdminAsk' ? args[1] : name).endsWith('Video'); /* a part of a video is heavy, and gets more time */
+  const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(film(name, args) ? 240000 : 60000) : undefined }).then(r => r.json());
   /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
-  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Seen)$/.test(args[1]));
+  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Video|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Video|Seen)$/.test(args[1]));
   const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !again(name, args)) throw err; return send(name, args); });
   const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
   const address = (params, hash) => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : '') + (hash ? '#' + hash : ''); };
@@ -70,6 +71,8 @@ button { cursor: pointer; }
 .btn.plain { border-color: transparent; background: none; color: var(--main); padding: 8px 10px; }
 .btn[disabled] { opacity: .6; cursor: default; }
 .btn svg { width: 18px; height: 18px; }
+
+.doing { margin-top: 14px; font-weight: 600; }
 
 /* Form fields */
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px 24px; }
@@ -275,10 +278,12 @@ button.stat:hover { filter: brightness(1.06); }
 .gallery h3 { margin: 22px 0 10px; font-size: 17px; }
 .gallery h3:first-child { margin-top: 0; }
 .gallery ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 12px; }
-.gallery li button { display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; overflow: hidden; }
+.gallery li button { position: relative; display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; overflow: hidden; }
 .gallery li button:hover { filter: brightness(1.06); }
 .small-picture { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e9e9f6; color: #a9acc9; }
 .small-picture svg { width: 34px; height: 34px; }
+.is-film { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(20, 20, 50, .66); color: #fff; }
+.is-film svg { width: 26px; height: 26px; }
 
 /* Messages */
 #toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); }
@@ -315,7 +320,16 @@ dialog.full { inset: 0; width: 100%; height: 100%; height: 100dvh; max-height: n
 .large .first-look { opacity: .5; }
 .large .spin { place-self: center; width: 38px; height: 38px; border-width: 4px; color: #fff; }
 .large p { place-self: center; padding: 20px; text-align: center; }
-@media (max-width: 720px) and (orientation: portrait) { .turn, .nearer { position: absolute; top: auto; bottom: max(24px, env(safe-area-inset-bottom)); } .nearer { left: calc(50% - 27px); width: 54px; height: 54px; background: rgba(20, 20, 50, .6); } }
+.large p { max-width: 340px; border-radius: 14px; background: rgba(20, 20, 50, .8); }
+.large p .btn { margin-top: 14px; }
+.film .large { container-type: size; }
+.large video { place-self: center; width: min(100cqw, 100cqh * var(--shape, 1.77)); max-width: 100%; max-height: 100%; background: #000; }
+.to-play { place-self: center; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 26px 10px 20px; border: 0; border-radius: 40px; background: rgba(20, 20, 50, .8); color: #fff; font-size: 17px; font-weight: 600; }
+button.to-play:hover { background: #35148a; }
+.to-play svg { width: 34px; height: 34px; }
+.to-play .spin { width: 26px; height: 26px; }
+.film .nearer { display: none; }
+@media (max-width: 720px) and (orientation: portrait) { .turn, .nearer { position: absolute; top: auto; bottom: max(24px, env(safe-area-inset-bottom)); } .nearer { left: calc(50% - 27px); width: 54px; height: 54px; background: rgba(20, 20, 50, .6); } .film .large { padding-bottom: 96px; } }
 @media (max-height: 500px) { .full[open] { grid-template-rows: minmax(0, 1fr); } .full header { position: absolute; inset: 0 0 auto; background: linear-gradient(rgba(7, 7, 26, .8), rgba(7, 7, 26, 0)); } }
 .spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn .8s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
@@ -422,6 +436,7 @@ const ICONS = {
   alert: '<path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4.500M12 17.300h.01"/>',
   camera: '<path d="M4 7.500h3L8.500 5h7L17 7.500h3A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.600"/>',
   image: '<rect x="3" y="4.500" width="18" height="15" rx="2"/><circle cx="8.500" cy="9.700" r="1.700"/><path d="m3.500 17.500 5.500-5 3.500 3 3.500-3.500 4.500 4.500"/>',
+  play: '<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>',
   bin: '<path d="M4.500 6.500h15M9 6.500V4h6v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
   open: '<path d="M13 4.500h6.500V11M19.500 4.500 11 13M17 14v5.500H4.500V7H10"/>',
   hands: '<path d="M12 20.500s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7.300 4.500 4.500 0 0 1 20 10c0 5.800-8 10.500-8 10.500z"/>',
@@ -786,12 +801,13 @@ const fundFace = f => el('span', { class: 'face' }, icon(KIND_ICONS[f.kind] || '
 const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends < today() ? 'the last day was ' : 'last day ') + dayText(f.ends)].filter(Boolean).join(', ');
 
 /* ---------- The gallery ----------
-   Both pages show it. pictures = [[id, heading, day, who added it], ...], the newest first; only admins get the last one. Those with
-   the same heading stand together, in the order in which they were added. "little" is an album with the small copies, load(id) brings the
-   large one, and more(picture, close) may give a button to go above it. A picture opens over the whole page. The arrows, the arrow keys
-   and a finger across it turn to the next one; a finger down closes it. A tap makes it fill the page, with nothing dark beside it. */
+   Both pages show it. pictures = [[id, heading, day, bytes of the video or 0, who added it], ...], the newest first; only admins get the
+   last one. Those with the same heading stand together, in the order in which they were added. "little" is an album with the small
+   copies, load(id) brings the large one, part(id, n) a part of a video, and more(picture, close) may give a button to go above it. A
+   picture opens over the whole page. The arrows, the arrow keys and a finger across it turn to the next one; a finger down closes it. A
+   tap makes it fill the page, with nothing dark beside it. A video shows its first picture, and comes only when somebody presses play. */
 const smallPicture = (name, photo) => (photo ? el('img', { class: 'small-picture', src: photo, alt: '' }) : el('span', { class: 'small-picture' }, icon('image')));
-function gallery(pictures, little, load, more) {
+function gallery(pictures, little, load, part, more) {
   const groups = new Map(), had = new Map(), title = p => p[1] || 'Pictures';
   pictures.forEach(p => { if (!groups.has(title(p))) groups.set(title(p), []); groups.get(title(p)).unshift(p); });
   const all = [...groups.values()].flat();
@@ -806,7 +822,8 @@ function gallery(pictures, little, load, more) {
     function draw() {
       const p = all[at], first = little.held(p[0]), here = () => all[at] === p;
       name.textContent = title(p);
-      about.textContent = (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[3] ? ' by ' + p[3] : '');
+      about.textContent = (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[4] ? ' by ' + p[4] : '');
+      box.classList.toggle('film', p[3] > 0);
       acts.replaceChildren(...(more ? [more(p, () => box.close())] : []));
       before.hidden = !all[at - 1];
       after.hidden = !all[at + 1];
@@ -814,10 +831,18 @@ function gallery(pictures, little, load, more) {
       stage.replaceChildren(...[first && el('img', { class: 'first-look', src: first, alt: '' }), el('span', { class: 'spin' })].filter(Boolean));
       large(p).then(src => {
         if (!here()) return;
-        stage.replaceChildren(el('img', { class: 'whole', src, alt: title(p), onclick: fill }));
+        const waits = () => here() && box.open, play = () => {
+          start.replaceWith(said);
+          videoOf(p[0], p[3], part, n => { if (!waits()) throw new Error('nobody waits for it'); said.lastChild.textContent = 'Loading: ' + percent(n); }).then(film => {
+            if (waits()) stage.replaceChildren(el('video', { src: film, controls: true, autoplay: true, playsInline: true, onloadedmetadata: e => e.target.style.setProperty('--shape', e.target.videoWidth / e.target.videoHeight), onerror: () => stage.replaceChildren(el('p', {}, 'This phone or computer cannot play this video.')) }));
+          }, err => { if (waits()) said.replaceWith(sorry(err)); });
+        };
+        const said = el('div', { class: 'to-play', role: 'status' }, el('span', { class: 'spin' }), 'Loading'), start = el('button', { class: 'to-play', type: 'button', onclick: play }, icon('play'), 'Play, ' + weight(p[3]));
+        stage.replaceChildren(...[el('img', { class: 'whole', src, alt: title(p), onclick: p[3] ? null : fill }), p[3] > 0 && start].filter(Boolean));
         if (all[at + 1]) large(all[at + 1]).catch(() => {}); /* the next one is ready then */
-      }, err => { if (here()) stage.replaceChildren(el('p', {}, err.message)); });
+      }, err => { if (here()) stage.replaceChildren(sorry(err)); });
     }
+    const sorry = err => el('p', {}, err.message, el('button', { class: 'btn', type: 'button', onclick: draw }, 'Try again'));
     function fill(e) {
       const img = stage.querySelector('.whole'), r = stage.getBoundingClientRect();
       if (!img || !img.naturalWidth) return;
@@ -834,7 +859,7 @@ function gallery(pictures, little, load, more) {
       draw();
     }
     let from; /* where one finger came down. Two fingers make the picture larger, and then one finger moves it about */
-    const single = e => e.touches.length === 1 && !stage.classList.contains('near') && !(window.visualViewport && visualViewport.scale > 1.05);
+    const single = e => e.touches.length === 1 && e.target.tagName !== 'VIDEO' && !stage.classList.contains('near') && !(window.visualViewport && visualViewport.scale > 1.05);
     stage.addEventListener('touchstart', e => { from = single(e) ? e.touches[0] : undefined; }, { passive: true });
     stage.addEventListener('touchend', e => {
       if (!from) return;
@@ -843,7 +868,7 @@ function gallery(pictures, little, load, more) {
       if (Math.abs(x) > 45 && Math.abs(x) > 1.4 * Math.abs(y)) turn(x < 0 ? 1 : -1); else if (y > 90 && y > 1.4 * Math.abs(x)) box.close();
     }, { passive: true });
     /* The page listens, not the box: the arrow that was pressed is gone at the last picture, and nothing in the box is chosen then */
-    const keys = e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && [...document.querySelectorAll('dialog[open]')].pop() === box) turn(by); };
+    const keys = e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && e.target.tagName !== 'VIDEO' && [...document.querySelectorAll('dialog[open]')].pop() === box) turn(by); };
     document.addEventListener('keydown', keys);
     box.addEventListener('close', () => { document.removeEventListener('keydown', keys); box.remove(); });
     document.body.append(box);
@@ -851,50 +876,369 @@ function gallery(pictures, little, load, more) {
     draw();
   }
   return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [el('h3', {}, name), el('ul', {}, group.map((p, i) =>
-    el('li', {}, el('button', { type: 'button', 'aria-label': name + ', picture ' + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], '')))))]));
+    el('li', {}, el('button', { type: 'button', 'aria-label': name + (p[3] ? ', video ' : ', picture ') + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], ''), p[3] > 0 && el('span', { class: 'is-film' }, icon('play'))))))]));
 }
 
-/* Adding pictures, on both pages: several at once. They are made smaller here, and sent one after the other. send({ small, large, title })
-   gives { id, pictures }: which one it is now, and all that there are, for show(pictures). */
-function pictureForm(list, little, send, show) {
-  const file = el('input', { class: 'in', id: 'p-files', type: 'file', accept: 'image/*', multiple: true });
+/* ---------- Videos ----------
+   A video from a phone's camera is far too heavy to send around: about 100 MB for a minute. So the phone makes it smaller first, as
+   WhatsApp does: it opens each picture, draws it smaller and packs it again. The sound stays as it is. An MP4 or MOV file is a row of
+   boxes inside boxes, and the one called "moov" says where each picture and each piece of sound lies. That box is read here, and a new
+   one is written. */
+const FILM = { long: 848, short: 480, bits: 1100000, minutes: 10, most: 100000000 };
+const four = (d, at) => String.fromCharCode(d.getUint8(at), d.getUint8(at + 1), d.getUint8(at + 2), d.getUint8(at + 3));
+function boxesIn(d, from, to) {
+  const out = [];
+  while (from + 8 <= to) {
+    let size = d.getUint32(from), head = 8;
+    if (size === 1) { size = Number(d.getBigUint64(from + 8)); head = 16; }
+    if (size === 0) size = to - from;
+    if (size < head || from + size > to) break;
+    out.push({ kind: four(d, from + 4), at: from, from: from + head, to: from + size });
+    from += size;
+  }
+  return out;
+}
+const boxIn = (d, box, path) => path.split('/').reduce((b, kind) => b && boxesIn(d, b.from, b.to).find(x => x.kind === kind), box);
+
+async function moovOf(file) {
+  for (let at = 0; at + 16 <= file.size;) {
+    const d = new DataView(await file.slice(at, at + 16).arrayBuffer());
+    let size = d.getUint32(0), head = 8;
+    if (size === 1) { size = Number(d.getBigUint64(8)); head = 16; }
+    if (size === 0) size = file.size - at;
+    if (size < head) return undefined;
+    if (four(d, 4) === 'moov') return new DataView(await file.slice(at + head, at + size).arrayBuffer());
+    at += size;
+  }
+  return undefined;
+}
+
+/* One track: its kind, how many ticks a second has, and each sample with its place in the file, its size and its time. An edit list may
+   say that the track starts later, or that its first moments are left out. */
+function trackOf(d, trak, ticks) {
+  const at = path => boxIn(d, trak, path), stbl = at('mdia/minf/stbl'), mdhd = at('mdia/mdhd'), hdlr = at('mdia/hdlr'), tkhd = at('tkhd'), stsd = stbl && boxIn(d, stbl, 'stsd');
+  if (!stsd || !mdhd || !hdlr || !tkhd) return undefined;
+  const u = place => d.getUint32(place), scale = u(mdhd.from + (d.getUint8(mdhd.from) ? 20 : 12)), kind = four(d, hdlr.from + 8);
+  const table = (name, cells) => {
+    const b = boxIn(d, stbl, name), out = [];
+    if (b) for (let i = 0, n = u(b.from + 4); i < n; i++) out.push(Array.from({ length: cells }, (_, j) => d.getInt32(b.from + 8 + (i * cells + j) * 4)));
+    return out;
+  };
+  const flat = rows => rows.flatMap(([n, value]) => Array(n).fill(value)), sizes = boxIn(d, stbl, 'stsz'), far = boxIn(d, stbl, 'co64');
+  if (!sizes) return undefined;
+  const one = u(sizes.from + 4), many = u(sizes.from + 8), steps = flat(table('stts', 2)), later = flat(table('ctts', 2)), keys = boxIn(d, stbl, 'stss') && new Set(table('stss', 1).map(r => r[0]));
+  const chunks = far ? Array.from({ length: u(far.from + 4) }, (_, i) => Number(d.getBigUint64(far.from + 8 + i * 8))) : table('stco', 1).map(r => r[0] >>> 0), runs = table('stsc', 3), samples = [];
+  let time = 0, run = 0;
+  chunks.forEach((place, i) => {
+    while (runs[run + 1] && runs[run + 1][0] <= i + 1) run++;
+    for (let k = 0; k < runs[run][1] && samples.length < many; k++) {
+      const n = samples.length, size = one || u(sizes.from + 12 + n * 4), long = steps[n] || 0;
+      samples.push({ at: place, size, time, shown: time + (later[n] || 0), long, key: !keys || keys.has(n + 1) });
+      place += size;
+      time += long;
+    }
+  });
+  const out = { kind, scale, samples, late: 0, skip: 0, until: Infinity, tkhd, entry: boxesIn(d, stsd.from + 8, stsd.to)[0] }, elst = at('edts/elst');
+  let parts = 0;
+  if (elst) {
+    const wide = d.getUint8(elst.from) === 1;
+    for (let i = 0; i < u(elst.from + 4); i++) {
+      const p = elst.from + 8 + i * (wide ? 20 : 12), long = (wide ? Number(d.getBigUint64(p)) : u(p)) / ticks, start = wide ? Number(d.getBigInt64(p + 8)) : d.getInt32(p + 4);
+      if (start < 0) { if (!parts) out.late += long; continue; }
+      parts++;
+      out.skip = start;
+      if (long) out.until = out.late + long;
+    }
+  }
+  return parts > 1 || !samples.length ? undefined : out; /* put together from several parts: not for here */
+}
+
+/* How the codec of a track is called. It is written at the start of its avcC or hvcC box. */
+const hex = n => n.toString(16).padStart(2, '0');
+function hevcName(b) {
+  let flags = ((b[2] << 24) | (b[3] << 16) | (b[4] << 8) | b[5]) >>> 0, turned = 0;
+  for (let i = 0; i < 32; i++) { turned = ((turned << 1) | (flags & 1)) >>> 0; flags >>>= 1; }
+  const more = [...b.slice(6, 12)];
+  while (more.length && !more[more.length - 1]) more.pop();
+  return 'hvc1.' + ['', 'A', 'B', 'C'][b[1] >> 6] + (b[1] & 31) + '.' + turned.toString(16) + '.' + (b[1] & 32 ? 'H' : 'L') + b[12] + more.map(x => '.' + x.toString(16)).join('');
+}
+
+/* Writing boxes. A box is a list of numbers and byte arrays; [n, bytes] stands for a number of that many bytes. */
+const joined = parts => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; parts.forEach(p => { out.set(p, at); at += p.length; }); return out; };
+const inBytes = (n, size = 4) => Uint8Array.from({ length: size }, (_, i) => Math.floor(n / 2 ** (8 * (size - 1 - i))) & 255);
+const letters = text => Uint8Array.from(text, c => c.charCodeAt(0));
+const boxed4 = (kind, ...parts) => { const body = joined(parts.flat(3).map(p => (typeof p === 'number' ? inBytes(p < 0 ? p + 2 ** 32 : p) : p))); return joined([inBytes(body.length + 8), letters(kind), body]); };
+const runsOf = list => { const out = []; list.forEach(v => { const l = out[out.length - 1]; if (l && l[1] === v) l[0]++; else out.push([1, v]); }); return out; };
+
+function moovFor(tracks, base) {
+  const TICKS = 90000, long = t => Math.round((t.late + t.lasts) * TICKS);
+  const trak = (t, n) => {
+    let place = base;
+    const film = t.kind === 'vide', mine = [], groups = [];
+    tracks.order.forEach(c => { if (c.track === t) { mine.push(place); groups.push(c.count); } place += c.bytes; });
+    const [a, b, c, d] = t.turn || [65536, 0, 0, 65536], w = t.width || 0, h = t.height || 0, corner = (p, q) => -Math.min(0, p * w, q * h, p * w + q * h); /* a turned picture is moved back into view */
+    const rows = runsOf(groups), firsts = []; let chunk = 1; rows.forEach(([times, count]) => { firsts.push([chunk, count, 1]); chunk += times; });
+    const edits = [...(t.late > .001 ? [[Math.round(t.late * TICKS), -1, 65536]] : []), [Math.round(t.lasts * TICKS), t.skip || 0, 65536]], shifts = t.samples.map(s => s.shift || 0);
+    return boxed4('trak',
+      boxed4('tkhd', 3, 0, 0, n, 0, long(t), 0, 0, 0, film ? 0 : 0x01000000, a, b, 0, c, d, 0, corner(a, c), corner(b, d), 0x40000000, w * 65536, h * 65536),
+      boxed4('edts', boxed4('elst', 0, edits.length, edits)),
+      boxed4('mdia', boxed4('mdhd', 0, 0, 0, t.scale, t.samples.reduce((x, s) => x + s.long, 0), 0x55c40000), boxed4('hdlr', 0, 0, letters(t.kind), 0, 0, 0, inBytes(0, 1)),
+        boxed4('minf', film ? boxed4('vmhd', 1, 0, 0) : boxed4('smhd', 0, 0), boxed4('dinf', boxed4('dref', 0, 1, boxed4('url ', 1))),
+          boxed4('stbl', boxed4('stsd', 0, 1, t.stsd), boxed4('stts', 0, ...(r => [r.length, r])(runsOf(t.samples.map(s => s.long)))),
+            shifts.some(Boolean) ? boxed4('ctts', 0x01000000, ...(r => [r.length, r])(runsOf(shifts))) : [],
+            film ? boxed4('stss', 0, ...(k => [k.length, k])(t.samples.flatMap((s, i) => (s.key ? [i + 1] : [])))) : [],
+            boxed4('stsc', 0, firsts.length, firsts), boxed4('stsz', 0, 0, t.samples.length, t.samples.map(s => s.size)), boxed4('stco', 0, mine.length, mine)))));
+  };
+  return boxed4('moov', boxed4('mvhd', 0, 0, 0, TICKS, Math.max(...tracks.map(long)), 65536, 0x01000000, 0, 0, 65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000, 0, 0, 0, 0, 0, 0, tracks.length + 1), tracks.map((t, i) => trak(t, i + 1)));
+}
+
+/* Gives a smaller copy of this video, the same file if it is light already, or nothing if this phone or this kind of file cannot do it.
+   tell(part) hears how far it is, from 0 to 1, and may stop it by throwing. */
+async function smaller(file, tell) {
+  if (!window.VideoDecoder || !window.VideoEncoder) return undefined;
+  const d = await moovOf(file), top = d ? boxesIn(d, 0, d.byteLength) : [], mvhd = top.find(b => b.kind === 'mvhd');
+  if (!mvhd) return undefined;
+  const all = top.filter(b => b.kind === 'trak').map(b => trackOf(d, b, d.getUint32(mvhd.from + (d.getUint8(mvhd.from) ? 20 : 12)))).filter(Boolean);
+  const bytes = b => new Uint8Array(d.buffer.slice(b.from, b.to)), whole = b => new Uint8Array(d.buffer.slice(b.at, b.to));
+  const film = all.find(t => t.kind === 'vide'), sounds = all.filter(t => t.kind === 'soun'), entry = film && film.entry, looks = entry && boxesIn(d, entry.from + 78, entry.to), avc = looks && looks.find(b => b.kind === 'avcC'), hevc = looks && looks.find(b => b.kind === 'hvcC');
+  if (!avc && !hevc) return undefined;
+  /* The sound of nearly every phone is AAC. Its "esds" box is all that a player needs, wherever it lies. */
+  const esds = t => { for (let i = t.entry.from; i + 4 <= t.entry.to; i++) if (four(d, i) === 'esds') return { at: i - 4, to: i - 4 + d.getUint32(i - 4) }; return undefined; };
+  const sound = sounds.find(t => t.entry.kind === 'mp4a' && esds(t));
+  if (sounds.length && !sound) return undefined;
+  const setup = bytes(avc || hevc), wide = d.getUint16(entry.from + 24), high = d.getUint16(entry.from + 26), from = { codec: avc ? 'avc1.' + hex(setup[1]) + hex(setup[2]) + hex(setup[3]) : hevcName(setup), description: setup, codedWidth: wide, codedHeight: high };
+  const lastOne = film.samples[film.samples.length - 1], seconds = Math.min(film.until, (lastOne.time + lastOne.long - film.skip) / film.scale + film.late);
+  if (avc && file.size * 8 / seconds < FILM.bits * 1.7) return file;
+  const by = Math.min(1, FILM.long / Math.max(wide, high), FILM.short / Math.min(wide, high)), whole16 = n => Math.max(16, Math.round(n * by / 16) * 16), width = whole16(wide), height = whole16(high);
+  let to;
+  for (const codec of ['avc1.4d401f', 'avc1.42e01f', 'avc1.64001f']) {
+    const set = { codec, width, height, bitrate: FILM.bits, framerate: 30, avc: { format: 'avc' } };
+    if ((await VideoEncoder.isConfigSupported(set).catch(() => ({}))).supported) { to = set; break; }
+  }
+  if (!to || !(await VideoDecoder.isConfigSupported(from).catch(() => ({}))).supported) return undefined;
+
+  const out = [], canvas = el('canvas', { width, height }), pen = canvas.getContext('2d', { alpha: false });
+  let own, broken, last = -1e6, lastKey = -1e9, held = new Uint8Array(0), heldAt = 0;
+  const encoder = new VideoEncoder({ error: err => { broken = err; }, output: (c, more) => {
+    const about = more && more.decoderConfig && more.decoderConfig.description, data = new Uint8Array(c.byteLength);
+    if (about) own = new Uint8Array(about.buffer ? about.buffer.slice(about.byteOffset, about.byteOffset + about.byteLength) : about.slice(0));
+    c.copyTo(data);
+    out.push({ data, size: data.length, t: c.timestamp, key: c.type === 'key' });
+  } });
+  const decoder = new VideoDecoder({ error: err => { broken = err; }, output: frame => {
+    try {
+      const t = frame.timestamp;
+      if (broken || t < 0 || t > seconds * 1e6 || t - last < 28000) return; /* no more than 30 pictures a second */
+      last = t;
+      pen.drawImage(frame, 0, 0, width, height);
+      const key = t - lastKey >= 2e6, small = new VideoFrame(canvas, { timestamp: t });
+      if (key) lastKey = t;
+      encoder.encode(small, { keyFrame: key });
+      small.close();
+    } catch (err) { broken = err; } finally { frame.close(); }
+  } });
+  const wait = ms => new Promise(done => { setTimeout(done, ms); });
+  /* A phone whose chip hangs must not keep somebody waiting for ever */
+  const within = (ms, work) => { let clock; return Promise.race([work, new Promise((_, bad) => { clock = setTimeout(bad, ms, new Error('stuck')); })]).finally(() => clearTimeout(clock)); };
+  try {
+    decoder.configure(from);
+    encoder.configure(to);
+    for (const [i, s] of film.samples.entries()) {
+      if (s.at < heldAt || s.at + s.size > heldAt + held.length) { heldAt = s.at; held = new Uint8Array(await file.slice(s.at, s.at + Math.max(s.size, 4e6)).arrayBuffer()); }
+      const since = Date.now();
+      while (!broken && (decoder.decodeQueueSize > 6 || encoder.encodeQueueSize > 6)) { if (Date.now() - since > 20000) throw new Error('stuck'); await wait(4); }
+      if (broken) throw broken;
+      decoder.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: Math.round(((s.shown - film.skip) / film.scale + film.late) * 1e6), data: held.subarray(s.at - heldAt, s.at - heldAt + s.size) }));
+      if (i % 15 === 0) tell(i / film.samples.length);
+    }
+    await within(30000, decoder.flush());
+    await within(30000, encoder.flush());
+    if (broken) throw broken;
+  } finally {
+    [decoder, encoder].forEach(c => { if (c.state !== 'closed') c.close(); });
+  }
+  if (!out.length || !own) return undefined;
+
+  /* The new file: what is in it first, then a second of film and a second of sound in turn */
+  const order = out.map(s => s.t).sort((a, b) => a - b), first = order[0], tick = us => Math.round((us - first) * .09), m = film.tkhd.from + (d.getUint8(film.tkhd.from) ? 52 : 40);
+  out.forEach((s, i) => { s.time = tick(order[i]); s.shift = tick(s.t) - s.time; s.long = (i + 1 < out.length ? tick(order[i + 1]) : tick(Math.max(order[i] + 33333, Math.min(seconds * 1e6, order[i] + 1e6)))) - s.time; });
+  const tracks = [{ kind: 'vide', scale: 90000, samples: out, late: first / 1e6, lasts: out.reduce((n, s) => n + s.long, 0) / 90000, width, height, turn: [0, 4, 12, 16].map(o => d.getInt32(m + o)),
+    stsd: boxed4('avc1', 0, 1, 0, 0, 0, 0, inBytes(width, 2), inBytes(height, 2), 0x480000, 0x480000, 0, inBytes(1, 2), new Uint8Array(32), inBytes(24, 2), inBytes(65535, 2), boxed4('avcC', own)) }];
+  if (sound) {
+    const e = sound.entry, end = sound.samples[sound.samples.length - 1], lasts = Math.min(sound.until - sound.late, (end.time + end.long - sound.skip) / sound.scale);
+    tracks.push({ kind: 'soun', scale: sound.scale, samples: sound.samples, late: sound.late, skip: sound.skip, lasts,
+      stsd: boxed4('mp4a', 0, 1, 0, 0, inBytes(d.getUint16(e.from + 16) || 2, 2), inBytes(16, 2), 0, d.getUint32(e.from + 24), whole(esds(sound))) });
+  }
+  const parts = [];
+  tracks.order = [];
+  for (let second = 0, at = tracks.map(() => 0); tracks.some((t, i) => at[i] < t.samples.length); second++) {
+    tracks.forEach((t, i) => {
+      const start = at[i];
+      while (at[i] < t.samples.length && t.samples[at[i]].time < (second + 1) * t.scale) at[i]++;
+      const mine = t.samples.slice(start, at[i]);
+      if (!mine.length) return;
+      tracks.order.push({ track: t, count: mine.length, bytes: mine.reduce((n, s) => n + s.size, 0) });
+      if (t.kind === 'vide') { mine.forEach(s => parts.push(s.data)); return; }
+      let run; /* sound that lies together in the old file is taken in one go */
+      mine.forEach(s => { if (run && run[1] === s.at) run[1] += s.size; else { if (run) parts.push(file.slice(...run)); run = [s.at, s.at + s.size]; } });
+      parts.push(file.slice(...run));
+    });
+  }
+  const ftyp = boxed4('ftyp', letters('isom'), 512, letters('isomiso2avc1mp41')), total = tracks.order.reduce((n, c) => n + c.bytes, 0), head = moovFor(tracks, 0).length;
+  return new Blob([ftyp, moovFor(tracks, ftyp.length + head + 8), inBytes(total + 8), letters('mdat'), ...parts], { type: 'video/mp4' });
+}
+
+/* Opens a video that somebody has chosen: how long it is, and a picture out of its start, in two copies like any other picture. An
+   iPhone shows nothing of a video before it has played for a moment. */
+async function filmed(file) {
+  const url = URL.createObjectURL(file), v = el('video', { playsInline: true, preload: 'auto' });
+  v.muted = true;
+  const comes = (event, ms) => new Promise((ok, bad) => { v.addEventListener(event, ok, { once: true }); v.addEventListener('error', bad, { once: true }); setTimeout(bad, ms, new Error('nothing came')); });
+  try {
+    const ready = comes('loadeddata', 20000);
+    v.src = url;
+    v.play().then(() => v.pause(), () => {});
+    await ready;
+    if (!v.videoWidth) throw new Error('only sound');
+    const there = comes('seeked', 10000);
+    v.currentTime = Math.min(1, v.duration / 3 || 0);
+    await there;
+    return { seconds: v.duration, copies: twoCopies(v, v.videoWidth, v.videoHeight) };
+  } catch (err) {
+    throw new Error('This phone or computer cannot open that video. Send it to yourself on WhatsApp first, and choose the copy that WhatsApp saves.');
+  } finally {
+    v.removeAttribute('src');
+    v.load();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* Sends a video to its address at Google in pieces, so that a weak signal costs one piece and not everything. halt.now stops it. */
+async function sendVideo(to, film, tell, halt) {
+  const STEP = 4194304; /* Google wants pieces of so many times 256 KB */
+  const put = (from, end) => new Promise((ok, bad) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', to);
+    x.setRequestHeader('Content-Type', 'video/mp4');
+    x.setRequestHeader('Content-Range', 'bytes ' + from + '-' + (end - 1) + '/' + film.size);
+    x.timeout = 300000;
+    x.upload.onprogress = e => tell((from + e.loaded) / film.size);
+    x.onload = () => ok(x);
+    x.onerror = x.onabort = x.ontimeout = () => bad(new Error('The connection was lost while the video was being sent. Please try again.'));
+    halt.stop = () => x.abort();
+    x.send(film.slice(from, end));
+  });
+  for (let at = 0, tries = 0; ;) {
+    const end = Math.min(film.size, at + STEP);
+    let x, wrong;
+    try { x = await put(at, end); } catch (err) { wrong = err; }
+    halt.check();
+    if (x && x.status === 308) { /* go on. Google says how much it has, or this piece has arrived whole */
+      const got = /-(\d+)$/.exec(x.getResponseHeader('Range') || '');
+      at = got ? +got[1] + 1 : end;
+      tries = 0;
+      continue;
+    }
+    if (x && x.status < 300) return JSON.parse(x.responseText).id;
+    if (++tries > 4 || (x && x.status < 500)) throw wrong || new Error('Google did not take the video. Please try again.');
+    await new Promise(done => { setTimeout(done, 1500 * tries); });
+    halt.check();
+  }
+}
+
+/* Videos that somebody has watched. The phone holds the last three, and none after signing out. */
+const watched = new Map();
+const forgetVideos = (keep = 0) => [...watched.keys()].slice(0, Math.max(0, watched.size - keep)).forEach(id => { URL.revokeObjectURL(watched.get(id)); watched.delete(id); });
+/* Brings a video in parts: the first one alone, which says how large a part is, and then two at a time. part(id, n) gives one. */
+async function videoOf(id, size, part, tell) {
+  if (watched.has(id)) return watched.get(id);
+  const parts = [];
+  let done = 0, next = 1;
+  const bring = async n => {
+    const text = atob(await part(id, n)), bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    parts[n] = bytes;
+    done += bytes.length;
+    tell(done / size);
+  };
+  await bring(0);
+  const many = Math.ceil(size / parts[0].length), more = async () => { while (next < many) await bring(next++); };
+  await Promise.all([more(), more()]);
+  if (done !== size) throw new Error('The video did not come through whole. Please try again.');
+  watched.set(id, URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })));
+  forgetVideos(3);
+  return watched.get(id);
+}
+const weight = bytes => (bytes < 1e6 ? Math.max(1, Math.round(bytes / 1000)) + ' KB' : (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0).replace('.0', '') + ' MB');
+const percent = part => Math.round(100 * Math.min(1, part)) + '%';
+const inGallery = list => { const films = list.filter(p => p[3]).length, rest = list.length - films; return [(rest || !films) && plural(rest, 'picture'), films && plural(films, 'video')].filter(Boolean).join(' and '); };
+
+/* Adding pictures and videos, on both pages: several at once. They are made smaller here, and sent one after the other. A video goes
+   straight to Google first: start({ size, from }) gives the address. Then send({ small, large, title, video }) gives { id, pictures }:
+   which one it is now, and all that there are, for show(pictures). */
+function pictureForm(list, little, start, send, show) {
+  const file = el('input', { class: 'in', id: 'p-files', type: 'file', accept: 'image/*,video/*', multiple: true });
   const known = [...new Set(list.map(p => p[1]).filter(Boolean))], title = choiceBox('p-title', 'Heading', known, 'A new heading');
   title.node.lastChild.maxLength = 80;
   if (!known.length) title.free(true);
-  const wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
-  let now = list;
+  const wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true }), doing = el('p', { class: 'doing', role: 'status', hidden: true });
+  const say = text => { doing.textContent = text; doing.hidden = !text; };
+  let now = list, halt;
+  const film = async one => {
+    say('Opening the video');
+    const { seconds, copies } = await filmed(one);
+    if (seconds > FILM.minutes * 60 && isFinite(seconds)) throw new Error('A video can be up to ' + FILM.minutes + ' minutes long, and this one has ' + Math.ceil(seconds / 60) + '.');
+    let light = await smaller(one, part => { halt.check(); say('Making the video smaller: ' + percent(part)); }).catch(() => undefined);
+    halt.check();
+    if (light && light !== one && !await filmed(light).then(f => Math.abs(f.seconds - seconds) < 2, () => false)) light = undefined; /* something went wrong with it */
+    light = light || one;
+    if (light.size > FILM.most) throw new Error('This video is too heavy (' + weight(one.size) + '), and it cannot be made smaller here. Send it to yourself on WhatsApp first, and choose the copy that WhatsApp saves.');
+    say('Sending the video');
+    const { to } = await start({ size: light.size, from: location.origin });
+    halt.check();
+    return Object.assign(copies, { video: await sendVideo(to, light, part => say('Sending the video: ' + percent(part) + ' of ' + weight(light.size)), halt) });
+  };
   const add = async () => {
-    const chosen = [...file.files], failed = [];
+    const chosen = [...file.files], failed = [], isFilm = f => f.type.startsWith('video/') || (!f.type && /\.(mp4|mov|m4v|3gp|mkv|webm)$/i.test(f.name));
     wrong.hidden = true;
-    if (!chosen.length) { wrong.textContent = 'Please choose one or more pictures.'; wrong.hidden = false; file.focus(); return; }
-    stop.disabled = true;
+    if (!chosen.length) { wrong.textContent = 'Please choose one or more pictures or videos.'; wrong.hidden = false; file.focus(); return; }
+    halt = { now: false, check() { if (this.now) throw new Error('You stopped it.'); } };
+    const awake = chosen.some(isFilm) && navigator.wakeLock ? navigator.wakeLock.request('screen').catch(() => null) : null; /* a phone that goes to sleep stops working on it */
     for (const [i, one] of chosen.entries()) {
       try {
+        halt.check();
         await busy(save, async () => {
-          const copies = await forGallery(one), r = await send(Object.assign({ title: title.get() }, copies));
+          const copies = await (isFilm(one) ? film(one) : forGallery(one));
+          say(isFilm(one) ? 'Putting it into the gallery' : '');
+          const r = await send(Object.assign({ title: title.get() }, copies));
           little.put(r.id, copies.small);
           now = r.pictures;
         }, 'Adding ' + (i + 1) + ' of ' + chosen.length);
       } catch (err) {
-        failed.push([one, err.message]);
+        failed.push([one, err.message, err.signIn]);
         if (err.signIn) break;
       }
     }
+    if (awake) awake.then(lock => lock && lock.release());
+    say('');
     stop.disabled = false;
-    if (!box.isConnected) return; /* the sign-in has run out, and the page shows the sign-in screen */
+    if (failed.some(f => f[2])) return; /* the sign-in has run out, and the page shows the sign-in screen */
     show(now);
+    if (!box.isConnected) return; /* the box was closed meanwhile */
     const added = chosen.length - failed.length;
-    if (!failed.length) { box.close(); toast(plural(added, 'picture') + ' added'); return; }
+    if (!failed.length) { box.close(); toast(added === 1 ? 'Added to the gallery' : added + ' added to the gallery'); return; }
     const rest = new DataTransfer(); /* those that failed stay chosen, to try again */
     failed.forEach(f => rest.items.add(f[0]));
     file.files = rest.files;
-    wrong.textContent = (added ? plural(added, 'picture') + ' added. ' : '') + 'Not added: ' + failed.map(f => f[0].name).join(', ') + '. ' + failed[0][1];
+    wrong.textContent = (added ? added + ' added. ' : '') + 'Not added: ' + failed.map(f => f[0].name).join(', ') + '. ' + failed[0][1];
     wrong.hidden = false;
   };
-  const save = el('button', { class: 'btn main', type: 'button', onclick: add }, icon('check'), 'Add'), stop = el('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel');
-  const box = popup('Add Pictures', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('p-files', 'Pictures', file, { size: 'whole', hint: 'You can choose several at once.' }),
-    boxed('p-title', 'Heading', title.node, { size: 'whole', free: true, hint: 'What they are of, for example Homecoming 2026. Pictures with the same heading stand together.' })), wrong), [stop, save]);
-  box.addEventListener('cancel', e => { if (stop.disabled) e.preventDefault(); });
+  const save = el('button', { class: 'btn main', type: 'button', onclick: add }, icon('check'), 'Add'), stop = el('button', { class: 'btn', type: 'button', onclick: () => { if (save.disabled) halting(); else box.close(); } }, 'Cancel');
+  const halting = () => { if (!halt) return; halt.now = stop.disabled = true; if (halt.stop) halt.stop(); };
+  const box = popup('Add Pictures or Videos', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('p-files', 'Pictures or videos', file, { size: 'whole', hint: 'You can choose several at once. A video can be up to ' + FILM.minutes + ' minutes long.' }),
+    boxed('p-title', 'Heading', title.node, { size: 'whole', free: true, hint: 'What they are of, for example Homecoming 2026. Those with the same heading stand together.' })), doing, wrong), [stop, save]);
+  box.addEventListener('cancel', e => { if (save.disabled) e.preventDefault(); });
+  box.addEventListener('close', halting);
   file.focus();
 }
 
@@ -1404,7 +1748,8 @@ const shrink = file => opened(file, (img, w, h) => {
 });
 
 /* The same for the gallery: { large, small }. The large copy keeps its shape, and the small one is cut to 4 by 3 for the list. */
-const forGallery = file => opened(file, (img, w, h) => {
+const forGallery = file => opened(file, twoCopies);
+function twoCopies(img, w, h) {
   const part = Math.min(w / 4, h / 3);
   for (const most of [1200, 1000, 820, 640]) {
     const by = Math.min(1, most / Math.max(w, h)), c = redrawn(img, 0, 0, w, h, Math.max(1, Math.round(w * by)), Math.max(1, Math.round(h * by)));
@@ -1414,7 +1759,7 @@ const forGallery = file => opened(file, (img, w, h) => {
     }
   }
   throw new Error('too big');
-});
+}
 </script>
 
 <style>
@@ -1544,6 +1889,7 @@ const forGallery = file => opened(file, (img, w, h) => {
     me = null;
     faces.clear();
     little.clear();
+    forgetVideos();
     keepProof('');
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     if (history) history.replace({ where: 'home' }, {}, '');
@@ -1638,7 +1984,7 @@ const forGallery = file => opened(file, (img, w, h) => {
         el('div', { class: 'stats over' }, stat('purple', 'users', 'Registered alumni', num(me.registered)),
           stat('green', 'money', 'You have given', cash(total(me.given, g => g[1]))),
           me.funds && stat('amber', 'hands', 'Open contributions', num(open.length)),
-          stat('blue', 'image', 'Pictures in the gallery', num(me.pictures))),
+          stat('blue', 'image', 'Pictures and videos', num(me.pictures))),
         el('div', { class: 'under' }, open.length > 0 && on === 'alumni' && el('section', { class: 'card now' }, el('h2', {}, 'We are contributing now'), fundRows(open, () => visit('gifts'))),
           el('div', { class: 'tab-row' }, el('div', { class: 'pills', role: 'tablist' }, names.map(k => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === on), onclick: () => visit(k) }, TABS[k][0]))), adminLink('btn main')),
           el('div', { id: 'tab' }, TABS[on][1]())),
@@ -1686,9 +2032,9 @@ const forGallery = file => opened(file, (img, w, h) => {
       const tally = page.querySelector('.stat.blue b');
       me.pictures = list.length;
       if (tally) tally.textContent = num(list.length);
-      place.replaceChildren(el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Gallery'), button('main', 'Add pictures', () => pictureForm(list, little, sent => mine('publicPicture', Object.assign(sent, { token })), show), 'plus')),
-        el('p', { class: 'said' }, list.length ? plural(list.length, 'picture') + '. Everybody who signs in sees them and can add more.' : 'No pictures yet. Add the first one, and everybody who signs in will see it.'),
-        list.length > 0 && gallery(list, little, id => mine('publicLarge', token, id))));
+      place.replaceChildren(el('section', { class: 'card' }, el('div', { class: 'panel-head' }, el('h2', {}, 'Gallery'), button('main', 'Add pictures or videos', () => pictureForm(list, little, film => mine('publicVideoStart', Object.assign(film, { token })), sent => mine('publicPicture', Object.assign(sent, { token })), show), 'plus')),
+        el('p', { class: 'said' }, list.length ? inGallery(list) + '. Everybody who signs in sees them and can add more.' : 'Nothing here yet. Add the first picture or video, and everybody who signs in will see it.'),
+        list.length > 0 && gallery(list, little, id => mine('publicLarge', token, id), (id, n) => mine('publicVideo', token, id, n))));
     };
     mine('publicGallery', token).then(show, err => place.replaceChildren(el('div', { class: 'card empty' }, icon('alert'), err.message)));
     return place;
