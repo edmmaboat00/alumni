@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-J8ctcgW3WkHTNaD2KvsybmZo+PQAKy6l3ECQ1HXEDtQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-etuH7S9dOur4aBSRI4EgMSXwGAJZVDEYASWYZjmufzk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -1833,8 +1833,6 @@ function twoCopies(img, w, h) {
 .switch b { display: block; color: var(--ink); font-weight: 600; }
 .addr { display: flex; gap: 8px; }
 .addr .in { font-size: 14px; }
-.combo { position: relative; }
-.combo .drop { left: 0; right: 0; top: calc(100% + 4px); min-width: 0; max-height: 240px; overflow: auto; }
 .print-only { display: none; white-space: pre-line; }
 .shade { display: none; }
 
@@ -2480,14 +2478,14 @@ function twoCopies(img, w, h) {
   /* The heading is what everybody sees. It is filled in from the type and the name, until somebody types one. */
   function fundForm(f = {}) {
     const kind = el('select', { class: 'in', id: 'f-kind' }, el('option', { value: '' }, 'Select'), L.kinds.map(v => el('option', { value: v }, v)));
-    const who = finder('f-who', { id: f.id, text: f.whom, people: () => db.people, changed: () => suggest() });
+    const who = memberBox('f-who', { id: f.id, text: f.whom, changed: () => suggest() });
     const name = el('input', { class: 'in', id: 'f-name', type: 'text', maxlength: 80, autocomplete: 'off', value: f.name || '' }), about = el('textarea', { class: 'in', id: 'f-about', maxlength: 600, rows: 3 });
     const each = amountBox('f-each', f.each);
     const pay = el('input', { class: 'in', id: 'f-pay', type: 'text', maxlength: 200, value: (f.n ? f : [...db.funds].reverse().find(x => x.pay) || f).pay || '' });
     const ends = dateBox('f-ends', 'Last day to pay', thisYear + 2, thisYear, true), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
     let own = Boolean(f.name);
     const suggest = () => {
-      const to = who.input.value.trim(), type = kind.value === 'Other' ? '' : kind.value;
+      const to = who.text(), type = kind.value === 'Other' ? '' : kind.value;
       if (!own) name.value = type || to ? ((type ? type + ' contribution' : 'Contribution') + (to ? ' for ' + to : '')).slice(0, 80) : '';
     };
     kind.value = f.kind || '';
@@ -2500,7 +2498,7 @@ function twoCopies(img, w, h) {
       const day = ends.get(), [problem, at] = !kind.value ? ['Please choose the type.', kind] : !name.value.trim() ? ['Please give it a heading.', name] : !(figure(each) >= 0) ? ['Please enter the amount in figures, for example 50, or leave it empty.', each] : day && ends.says(day) ? [ends.says(day), ends.at()] : [];
       if (problem) { wrong.textContent = problem; wrong.hidden = false; at.focus(); return; }
       try {
-        const r = await busy(save, () => call('staffFund', { n: f.n, was: f.was, fund: { kind: kind.value, id: who.id(), whom: who.input.value.trim(), name: name.value.trim(), about: about.value.trim(), each: figure(each), pay: pay.value.trim(), ends: day, open: f.open !== false } }));
+        const r = await busy(save, () => call('staffFund', { n: f.n, was: f.was, fund: { kind: kind.value, id: who.id(), whom: who.text(), name: name.value.trim(), about: about.value.trim(), each: figure(each), pay: pay.value.trim(), ends: day, open: f.open !== false } }));
         Object.assign(db, r);
         box.close();
         draw();
@@ -2553,7 +2551,7 @@ function twoCopies(img, w, h) {
     const body = el('tbody'), said = el('span', { 'aria-live': 'polite' }), moreButton = button('', '', 'Show more', () => { most += 100; fill(); });
     let most = 50;
     const fit = () => all.filter(g => (!giftFilter.project || g.project === giftFilter.project) && (!giftFilter.year || g.date.slice(0, 4) === giftFilter.year) && (!giftFilter.q || matches([g.who, g.year, g.project, g.ref, g.paid, g.notes].join(' '), giftFilter.q)));
-    const typed = el('input', { class: 'in', type: 'search', placeholder: 'Search by name, contribution or receipt', 'aria-label': 'Search the payments', value: giftFilter.q, oninput: () => { giftFilter.q = typed.value.trim(); fill(); } });
+    const typed = el('input', { class: 'in', type: 'search', placeholder: 'Search by name or contribution', 'aria-label': 'Search the payments', value: giftFilter.q, oninput: () => { giftFilter.q = typed.value.trim(); fill(); } });
     const set = key => v => { giftFilter[key] = v; fill(); };
     const fill = () => {
       const list = fit();
@@ -2590,45 +2588,26 @@ function twoCopies(img, w, h) {
     return node;
   }
 
-  /* A box that finds people as you type. o: id and text to start with, people() to choose from, changed() when the choice changes. */
-  function finder(name, o) {
-    let id = o.id || '', at = -1;
-    const i = el('input', { class: 'in', id: name, type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': name + '-list', autocomplete: 'off', maxlength: 120, placeholder: 'Type a name', value: o.text || '' });
-    const list = el('ul', { class: 'drop', id: name + '-list', role: 'listbox', hidden: true });
-    const shut = () => { list.hidden = true; at = -1; i.setAttribute('aria-expanded', 'false'); };
-    const take = p => { id = p.id; i.value = p.name; shut(); o.changed(); };
-    i.oninput = () => {
-      id = '';
-      o.changed();
-      const t = i.value.trim(), hits = t ? o.people().filter(p => matches(p.name + ' ' + p.year + ' ' + p.id, t)).slice(0, 8) : [];
-      at = -1;
-      list.replaceChildren(...hits.map(p => { const li = el('li', { role: 'option', onpointerdown: e => { e.preventDefault(); take(p); } }, faceOf(p), el('span', {}, el('strong', {}, p.name), el('br'), el('span', { class: 'soft' }, [p.year, p.phone, p.id].filter(Boolean).join(', ')))); li.person = p; return li; }));
-      list.hidden = !hits.length;
-      i.setAttribute('aria-expanded', String(!list.hidden));
-    };
-    i.onkeydown = e => {
-      if (list.hidden) return;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + list.children.length) % list.children.length; [...list.children].forEach((li, n) => li.setAttribute('aria-selected', String(n === at))); list.children[at].scrollIntoView({ block: 'nearest' }); }
-      if (e.key === 'Enter' && at >= 0) { e.preventDefault(); take(list.children[at].person); }
-      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); shut(); }
-    };
-    i.onblur = shut;
-    return { node: el('div', { class: 'combo' }, i, list), input: i, id: () => id, person: () => db.byId.get(id) };
+  /* The people in the group, to choose from. o: the id and the name that are there already, changed() when the choice changes.
+     Somebody who has left since, or a name that was typed by hand before, stays on the list, so that an older entry keeps its name. */
+  function memberBox(name, o) {
+    const had = db.byId.get(o.id), out = had && !db.people.includes(had), typed = had ? '' : o.text || '', OUT = ' (not in the group)';
+    const all = db.people.concat(out ? had : []).sort((a, b) => a.name.localeCompare(b.name)), plain = p => p.name.trim().replace(/\s+/g, ' ').toLowerCase(), times = new Map();
+    all.forEach(p => times.set(plain(p), (times.get(plain(p)) || 0) + 1));
+    /* Two people with the same name can be told apart */
+    const label = p => (times.get(plain(p)) > 1 ? [p.name, p.year, p.phone || p.id].filter(Boolean).join(', ') : p.name) + (p === had && out ? OUT : '');
+    const s = el('select', { class: 'in', id: name, onchange: () => o.changed() }, el('option', { value: '' }, 'Select'), typed && el('option', { value: '*' }, typed + OUT), all.map(p => el('option', { value: p.id }, label(p))));
+    s.value = had ? had.id : typed ? '*' : '';
+    const person = () => db.byId.get(s.value);
+    return { node: s, person, id: () => (person() ? s.value : ''), text: () => (person() ? person().name : s.value ? typed : '') };
   }
 
-  /* Who gave: somebody in the records, or any other name */
+  /* Who paid: one of the group. The year group comes from the person's record. */
   function whoBox(g) {
-    const years = choiceBox('g-year', 'Year group', yearsDown(thisYear, 1930));
-    years.set(g.id ? '' : g.year || '');
-    const hint = el('p', { class: 'hint' }), who = finder('g-who', { id: g.id, text: g.who, people: () => db.people, changed: () => say() });
-    const year = el('div', { class: 'field' }, el('label', { for: 'g-year' }, 'Year group', el('span', { class: 'opt' }, ' (optional)')), years.node);
-    const say = () => {
-      const p = who.person();
-      year.hidden = Boolean(p);
-      hint.textContent = p ? p.id + ', ' + (p.year || 'no year') + '. They will see this payment under Contributions.' : who.input.value.trim() ? 'Not in the register.' : 'Choose a registered person, or type a name such as 2005 Year Group.';
-    };
+    const hint = el('p', { class: 'hint' }), who = memberBox('g-who', { id: g.id, text: g.who, changed: () => say() });
+    const say = () => { const p = who.person(); hint.textContent = p ? p.id + ', ' + (p.year || 'no year') + '. They will see this payment under Contributions.' : 'Somebody missing? Approve or add them first.'; };
     say();
-    return { node: el('div', { class: 'field whole' }, el('label', { for: 'g-who' }, 'Contributor'), who.node, hint), year, get: () => ({ id: who.id(), who: who.input.value.trim(), year: years.get() }) };
+    return { node: el('div', { class: 'field whole' }, el('label', { for: 'g-who' }, 'Contributor'), who.node, hint), at: who.node, get: () => ({ id: who.id(), who: who.text(), year: who.id() ? '' : g.year || '' }) };
   }
 
   function giftForm(g = {}) {
@@ -2642,15 +2621,15 @@ function twoCopies(img, w, h) {
     project.node.lastChild.maxLength = 80;
     const paid = el('select', { class: 'in', id: 'g-paid' }, el('option', { value: '' }, 'Select'), L.paidBy.map(v => el('option', { value: v }, v)));
     paid.value = g.paid || '';
-    const ref = el('input', { class: 'in', id: 'g-ref', type: 'text', maxlength: 80, value: g.ref || '' }), notes = el('input', { class: 'in', id: 'g-notes', type: 'text', maxlength: 500, value: g.notes || '' });
+    const notes = el('input', { class: 'in', id: 'g-notes', type: 'text', maxlength: 500, value: g.notes || '' });
     const wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
     const keep = async (pressed, again) => {
       wrong.hidden = true;
       const value = figure(amount), under = project.get();
-      const [problem, at] = !under ? ['Please choose the contribution.', project.at()] : !(value > 0) ? ['Please enter the amount in figures, for example 200.', amount] : date.says(date.get()) ? [date.says(date.get()), date.at()] : [];
+      const [problem, at] = !under ? ['Please choose the contribution.', project.at()] : !who.at.value ? ['Please choose the contributor.', who.at] : !(value > 0) ? ['Please enter the amount in figures, for example 200.', amount] : date.says(date.get()) ? [date.says(date.get()), date.at()] : [];
       if (problem) { wrong.textContent = problem; wrong.hidden = false; at.focus(); return; }
       try {
-        const sent = { n: g.n, was: g.was, gift: Object.assign(who.get(), { amount: value, date: date.get(), project: under, paid: paid.value, ref: ref.value.trim(), notes: notes.value.trim() }) };
+        const sent = { n: g.n, was: g.was, gift: Object.assign(who.get(), { amount: value, date: date.get(), project: under, paid: paid.value, ref: g.ref || '', notes: notes.value.trim() }) };
         db.gifts = await busy(pressed, () => call('staffGift', sent));
         box.close();
         toast(g.n ? 'Payment changed' : 'Payment recorded');
@@ -2659,10 +2638,10 @@ function twoCopies(img, w, h) {
       } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
     };
     const save = button('main', 'check', 'Save', () => keep(save)), next = !g.n && button('', 'plus', 'Save and add another', () => keep(next, true));
-    const box = popup(g.n ? 'Change Payment' : 'Record Payment', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('g-project', 'Contribution', project.node, { size: 'whole' }), who.node, who.year,
-      boxed('g-amount', 'Amount (GHS)', amount), boxed('g-date', 'Date', date.node, { size: 'whole' }), boxed('g-paid', 'Paid By', paid, { free: true }), boxed('g-ref', 'Receipt or Reference', ref, { free: true }), boxed('g-notes', 'Notes', notes, { size: 'whole', free: true })), wrong),
+    const box = popup(g.n ? 'Change Payment' : 'Record Payment', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('g-project', 'Contribution', project.node, { size: 'whole' }), who.node,
+      boxed('g-amount', 'Amount (GHS)', amount), boxed('g-paid', 'Paid By', paid, { free: true }), boxed('g-date', 'Date', date.node, { size: 'whole' }), boxed('g-notes', 'Notes', notes, { size: 'whole', free: true })), wrong),
     [button('', '', 'Cancel', () => box.close()), next, save]);
-    (project.get() ? document.getElementById('g-who') : project.at()).focus();
+    (project.get() ? who.at : project.at()).focus();
   }
   const removeGift = g => ask('Delete this payment?', cash(g.amount) + ' from ' + (g.who || 'no name') + ' to ' + g.project + '. It disappears from the total, and from the page of the person who paid.', 'Delete', async () => {
     const here = now;
