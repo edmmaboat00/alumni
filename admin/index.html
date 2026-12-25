@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-uiCwdonZ4hs9qOKgp9QsBn6wyWjNVV+cg1GsNiW59U8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-80xHfGNmhPey2wpYvpiv6cmHh6YIk1fR1F9JVSYMzQY=' 'sha256-eXLnDuk+8ndYOoyZllu0iaOdrtVKhe8gZG5jXRmNjvI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -270,6 +270,10 @@ button.stat:hover { filter: brightness(1.06); }
 .gift-form { padding: 16px 24px 0; }
 .gallery h3 { margin: 22px 0 10px; font-size: 17px; }
 .gallery h3:first-child { margin-top: 0; }
+.headed { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; }
+.headed:first-child { margin-top: 0; }
+.headed h3 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.headed .btn { flex: none; }
 .gallery ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 12px; }
 .gallery li button { position: relative; display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; overflow: hidden; }
 .gallery li button:hover { filter: brightness(1.06); }
@@ -294,6 +298,9 @@ dialog.full { inset: 0; width: 100%; height: 100%; height: 100dvh; max-height: n
 .full[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .full header { z-index: 1; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 20px; }
 .full header > div { flex: 1; min-width: 0; }
+.full header > span { display: flex; gap: 8px; }
+.full header > span:empty { display: none; }
+@media (max-width: 600px) { .full header { flex-wrap: wrap; } .full header > span { order: 1; flex-basis: 100%; } } /* the buttons of an admin stand below the name */
 .full h2 { padding: 0; font-size: 18px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .full header p { color: #cfcfe6; font-size: 14px; }
 .full .btn, .full .btn:hover { background: rgba(255, 255, 255, .14); border-color: transparent; color: #fff; }
@@ -796,11 +803,11 @@ const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends 
 /* ---------- The gallery ----------
    Both pages show it. pictures = [[id, heading, day, bytes of the video or 0, who added it], ...], the newest first; only admins get the
    last one. Those with the same heading stand together, in the order in which they were added. "little" is an album with the small
-   copies, load(id) brings the large one, part(id, n) a part of a video, and more(picture, close) may give a button to go above it. A
-   picture opens over the whole page. The arrows, the arrow keys and a finger across it turn to the next one; a finger down closes it. A
+   copies, load(id) brings the large one, part(id, n) a part of a video, more(picture, close) may give buttons to go above it, and
+   beside(pictures) one to go beside their heading. A picture opens over the whole page. The arrows, the arrow keys and a finger across it turn to the next one; a finger down closes it. A
    tap makes it fill the page, with nothing dark beside it. A video shows its first picture, and comes only when somebody presses play. */
 const smallPicture = (name, photo) => (photo ? el('img', { class: 'small-picture', src: photo, alt: '' }) : el('span', { class: 'small-picture' }, icon('image')));
-function gallery(pictures, little, load, part, more) {
+function gallery(pictures, little, load, part, more, beside) {
   const groups = new Map(), had = new Map(), title = p => p[1] || 'Pictures';
   pictures.forEach(p => { if (!groups.has(title(p))) groups.set(title(p), []); groups.get(title(p)).unshift(p); });
   const all = [...groups.values()].flat();
@@ -817,7 +824,7 @@ function gallery(pictures, little, load, part, more) {
       name.textContent = title(p);
       about.textContent = (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[4] ? ' by ' + p[4] : '');
       box.classList.toggle('film', p[3] > 0);
-      acts.replaceChildren(...(more ? [more(p, () => box.close())] : []));
+      acts.replaceChildren(...(more ? more(p, () => box.close()) : []));
       before.hidden = !all[at - 1];
       after.hidden = !all[at + 1];
       stage.classList.remove('near');
@@ -868,7 +875,7 @@ function gallery(pictures, little, load, part, more) {
     box.showModal();
     draw();
   }
-  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [el('h3', {}, name), el('ul', {}, group.map((p, i) =>
+  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [beside ? el('div', { class: 'headed' }, el('h3', {}, name), beside(group)) : el('h3', {}, name), el('ul', {}, group.map((p, i) =>
     el('li', {}, el('button', { type: 'button', 'aria-label': name + (p[3] ? ', video ' : ', picture ') + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], ''), p[3] > 0 && el('span', { class: 'is-film' }, icon('play'))))))]));
 }
 
@@ -1773,8 +1780,9 @@ function twoCopies(img, w, h) {
 .list th[aria-sort] button svg { opacity: 1; }
 .list th[aria-sort=ascending] button svg { transform: rotate(180deg); }
 .acts { display: flex; gap: 2px; justify-content: flex-end; }
-.acts button, .acts a { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--ink); }
-.acts button:hover, .acts a:hover { background: var(--tint); color: var(--main); }
+.acts button:not(.btn) { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--ink); }
+.acts button:not(.btn):hover { background: var(--tint); color: var(--main); }
+.acts .btn { min-height: 36px; padding: 5px 12px; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 18px; }
 .pager div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pager button { min-width: 38px; height: 38px; padding: 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; color: var(--ink); display: grid; place-items: center; }
@@ -1795,6 +1803,8 @@ function twoCopies(img, w, h) {
 .facts h3 svg { width: 25px; height: 25px; }
 .past li { padding: 9px 0; border-top: 1px solid var(--line); }
 .past li:first-child { border: 0; }
+.gifts li { display: flex; align-items: center; gap: 12px; }
+.gifts li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 /* Approvals */
 .asks li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 15px 20px; border-top: 1px solid var(--line); }
@@ -1840,7 +1850,7 @@ function twoCopies(img, w, h) {
   .sides .received, .sides .work-bars { order: 1; }
 }
 .going, .going .asks > li { scroll-margin-top: 76px; }
-.going .grow { flex-basis: 200px; }
+.going .grow { flex-basis: 180px; }
 .going .track { flex: 1 1 100%; margin: 0; }
 .payers { flex: 1 1 100%; display: grid; gap: 16px; }
 .payers ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); column-gap: 32px; }
@@ -1853,6 +1863,7 @@ button.person:hover { background: var(--tint); }
 .person strong { display: block; color: var(--ink); }
 .person > :last-child { min-width: 0; }
 .payers li .btn { flex: none; min-height: 38px; padding: 6px 13px; }
+.both { flex: none; display: flex; gap: 8px; }
 .gave { flex: none; text-align: right; }
 .gave > * { display: block; color: var(--ink); white-space: nowrap; }
 .gave .soft { font-size: 14px; color: var(--soft); }
@@ -1874,13 +1885,13 @@ button.person:hover { background: var(--tint); }
 .print-only { display: none; white-space: pre-line; }
 .shade { display: none; }
 
-@media (max-width: 1300px) { .records .acts > :first-child:not(:only-child) { display: none; } } /* a press on the row does the same */
-@media (max-width: 1290px) { .records .wide-only { display: none; } } /* a phone number takes more room than the other answers */
+@media (max-width: 1320px) { .records .wide-only { display: none; } } /* a phone number takes more room than the other answers */
 @media (max-width: 1250px) {
   .list .wide-only { display: none; }
   .list th, .list td { padding-left: 9px; padding-right: 9px; }
 }
-@media (max-width: 1100px) { .list th, .list td { padding-left: 5px; padding-right: 5px; } .list .no { padding-left: 14px; } }
+@media (max-width: 1100px) { .list th, .list td { padding-left: 5px; padding-right: 5px; } .list .no { padding-left: 14px; } .acts .btn svg { display: none; } }
+@media (min-width: 721px) and (max-width: 1100px) { .acts .btn { padding: 5px 6px; } }
 @media (min-width: 721px) and (max-width: 800px) { .list th, .list td { padding-left: 4px; padding-right: 4px; } .list .no { padding-left: 10px; } .list .face { width: 32px; height: 32px; font-size: 13.5px; } }
 @media (max-width: 1010px) {
   .app { grid-template-columns: minmax(0, 1fr); }
@@ -1912,14 +1923,15 @@ button.person:hover { background: var(--tint); }
   .list td:last-child .row { flex-wrap: wrap; }
   .list .first { width: 100%; }
   .list .quiet { font-size: 14px; color: var(--soft); }
-  .list .acts-cell { position: absolute; top: 9px; right: 8px; }
-  .list .acts > :first-child:not(:only-child) { display: none; } /* a tap on the row does the same */
-  .records .acts > :nth-child(3) { display: none; } /* on a phone, Remove is on the profile */
+  .list .acts-cell { position: absolute; top: 10px; right: 12px; }
+  .list .acts > :nth-child(2) { display: none; } /* on a phone, Remove is on the profile, and Delete in the box that Edit opens */
+  .records .list tr, .payments .list tr { padding-right: 80px; }
   .profile { padding: 0 14px 18px; }
   .asks li { padding: 14px; }
   .asks .grow { flex-basis: 185px; } /* beside the face */
   .asks .row { width: 100%; margin: 0; }
   .asks .row .btn { flex: 1 1 auto; }
+  .both { flex-direction: column; }
   .note { padding: 0 14px 12px; }
   .standing .space { height: 140px; }
   .standing b { font-size: 13px; } .under-bar { font-size: 12.5px; }
@@ -1988,6 +2000,7 @@ button.person:hover { background: var(--tint); }
     'Married': ['var(--green)', 'green'], 'Single': ['var(--blue)', 'blue'], 'Divorced': ['var(--orange)', 'orange'], 'Separated': ['var(--violet)', 'violet'], 'Widowed': ['var(--grey)', ''] };
   const tag = v => (v ? el('span', { class: 'tag ' + (COLOUR[v] || ['', ''])[1] }, v) : el('span', { class: 'soft' }, '-'));
   const button = (cls, name, text, onclick, more) => el('button', Object.assign({ class: 'btn ' + cls, type: 'button', onclick }, more), name && icon(name), text);
+  const editing = (label, onclick, plain) => button('no-print', plain ? '' : 'edit', 'Edit', e => { e.stopPropagation(); onclick(); }, { 'aria-label': 'Edit ' + label }); /* in a row that opens something itself */
   const small = (name, label, onclick) => el('button', { type: 'button', title: label, 'aria-label': label, onclick: e => { e.stopPropagation(); onclick(); } }, icon(name));
   const position = p => (p.status === 'Employed' ? p.job : p.status === 'Self-employed' ? [p.trade && 'Self-employed: ' + p.trade, p.business].filter(Boolean)[0] : p.status === 'Student' && p.course ? p.course + ' student' : '') || '';
   const where = p => [p.town, p.region && (L.regions.includes(p.region) ? p.region + ' Region' : p.region), p.country].filter(Boolean).join(', ');
@@ -2222,17 +2235,23 @@ button.person:hover { background: var(--tint); }
   /* Everybody in the group is asked, except the person it is for. Somebody who has given less than the amount asked still owes the rest.
      A payer who is not in the group owes nothing. */
   function payers(f) {
-    const each = Number(f.each) || 0, given = new Map(), same = f.id ? [] : db.people.filter(p => plain(p.name) === plain(f.whom)), to = f.id || (same.length === 1 ? same[0].id : '');
+    const each = Number(f.each) || 0, given = new Map(), none = (p, name) => ({ p, name, sum: 0, last: '', gifts: [] }), same = f.id ? [] : db.people.filter(p => plain(p.name) === plain(f.whom)), to = f.id || (same.length === 1 ? same[0].id : '');
     db.gifts.filter(g => g.project === f.name).forEach(g => {
-      const key = g.id || g.who, x = given.get(key) || { p: db.byId.get(g.id), name: g.who || 'No name', sum: 0, last: '' };
+      const key = g.id || g.who, x = given.get(key) || none(db.byId.get(g.id), g.who || 'No name');
+      x.gifts.push(g);
       x.sum = Math.round((x.sum + g.amount) * 100) / 100;
       if (g.date > x.last) x.last = g.date;
       given.set(key, x);
     });
-    const unpaid = db.people.filter(p => p.id !== to).map(p => given.get(p.id) || { p, name: p.name, sum: 0, last: '' }).filter(x => !x.sum || x.sum < each).sort((a, b) => a.name.localeCompare(b.name));
+    const unpaid = db.people.filter(p => p.id !== to).map(p => given.get(p.id) || none(p, p.name)).filter(x => !x.sum || x.sum < each).sort((a, b) => a.name.localeCompare(b.name));
     const owes = new Set(unpaid), paid = [...given.values()].filter(x => !owes.has(x)).sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : a.name.localeCompare(b.name)));
     return { f, each, paid, unpaid, left: total(unpaid, x => Math.max(0, each - x.sum)) };
   }
+  /* Beside what somebody has given. If there are more payments, it asks which one. */
+  const editGiven = x => x.gifts.length > 0 && editing('what ' + x.name + ' has given', () => {
+    if (x.gifts.length === 1) { giftForm(x.gifts[0]); return; }
+    const box = popup('Payments of ' + x.name, el('div', { class: 'gift-form' }, giftList(x.gifts, () => box.close())), button('', '', 'Cancel', () => box.close()));
+  }, true);
   /* One open contribution: how far it is, who has not paid yet, and who has */
   function ongoing({ f, each, paid, unpaid }, spread) {
     const all = paid.length + unpaid.length, fill = el('div', { class: 'fill' });
@@ -2248,10 +2267,10 @@ button.person:hover { background: var(--tint); }
     const side = (colour, title, list, line) => list.length > 0 && el('div', {}, el('h3', {}, el('span', { class: 'tag ' + colour }, title), ' ' + plural(list.length, 'person', 'people')), some(list, line));
     const lists = () => el('div', { class: 'payers' },
       side('orange', 'Not paid yet', unpaid, x => el('li', {}, person(x, x.sum > 0 && 'has given ' + cash(x.sum) + ' of ' + cash(each)),
-        button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name }))),
-      side('green', 'Paid', paid, x => el('li', {}, person(x), el('span', { class: 'gave' }, el('strong', {}, cash(x.sum)), el('span', { class: 'soft' }, dayText(x.last))))));
+        el('div', { class: 'both' }, button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name }), editGiven(x)))),
+      side('green', 'Paid', paid, x => el('li', {}, person(x), el('span', { class: 'gave' }, el('strong', {}, cash(x.sum)), el('span', { class: 'soft' }, dayText(x.last))), editGiven(x))));
     return el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, [!paid.length ? 'Nobody has paid yet' : !unpaid.length ? 'Everybody has paid' : num(paid.length) + ' of ' + num(all) + (paid.length === 1 ? ' has' : ' have') + ' paid', askedLine(f)].filter(Boolean).join(', '))),
-      el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each }))),
+      el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each })), editing(f.name, () => fundForm(f))),
       el('div', { class: 'track' }, fill), spread ? lists() : button('plain', 'users', 'Who has paid', e => e.currentTarget.replaceWith(lists())));
   }
   function dashboard() {
@@ -2323,7 +2342,7 @@ button.person:hover { background: var(--tint); }
       body.replaceChildren(...list.slice((page - 1) * size, page * size).map(p => el('tr', { onclick: () => go('person', p.id) },
         el('td', { class: 'no' }, faceOf(p)), el('td', { class: 'first' }, el('strong', {}, p.name), p.check && el('span', { class: 'tag orange', style: 'margin-left:8px' }, 'Check')),
         el('td', { class: 'quiet' }, p.phone), el('td', { class: 'quiet' }, p.year), el('td', {}, tag(p.marital)), el('td', {}, tag(p.status)), el('td', { class: 'quiet wide-only' }, position(p)),
-        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, small('eye', 'View ' + p.name, () => go('person', p.id)), mayChange(p) && small('edit', 'Edit ' + p.name, () => go('edit', p.id)), mayRemove(p) && small('bin', 'Remove ' + p.name, () => remove(p)))))));
+        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, mayChange(p) ? editing(p.name, () => go('edit', p.id)) : small('eye', 'View ' + p.name, () => go('person', p.id)), mayRemove(p) && small('bin', 'Remove ' + p.name, () => remove(p)))))));
       if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default;padding-left:14px' }, el('td', { colspan: 8, class: 'empty', style: 'width:100%' }, db.people.length ? 'Nobody matches. Try part of a name, or clear the filters.' : 'Nobody is in the register yet.')));
       const to = (n, label, text, off) => el('button', { type: 'button', 'aria-label': label, disabled: off, 'aria-current': text === String(page) ? 'page' : null, onclick: () => { page = n; fill(); } }, text || icon(n < page ? 'left' : 'right'));
       const shown = [...new Set([1, 2, 3, page - 1, page, page + 1, last].filter(n => n >= 1 && n <= last && (page > 3 ? n === 1 || n >= page - 1 : true)))].sort((a, b) => a - b);
@@ -2434,7 +2453,6 @@ button.person:hover { background: var(--tint); }
     }, err => { past.textContent = err.message; });
     const number = dialable(p.phone), own = passwordLink(p), waits = p.access === 'Waiting';
     const employed = p.status === 'Employed', self = p.status === 'Self-employed';
-    const given = db.gifts.filter(g => g.id === id);
     const may = mayChange(p), notes = el('textarea', { class: 'in no-print', 'aria-label': 'Staff notes', maxlength: 1000, value: p.notes, readonly: !may });
     form = { isChanged: () => notes.value.trim() !== p.notes }; /* warns before a note is lost */
     const called = (name, tel) => { const n = dialable(tel); return [name, name && tel && el('br'), n ? el('a', { href: 'tel:+' + n }, tel) : tel].filter(Boolean); };
@@ -2450,7 +2468,7 @@ button.person:hover { background: var(--tint); }
         el('div', {}, facts('bare', [['Other alumni see', shares(p.listed)], ['Last signed in', cameLast(p)], ['Last contacted', dayText(p.contacted) || 'Never']]),
           el('div', { class: 'row no-print', style: 'margin-top:12px' }, may && p.contacted !== today() && button('', 'check', 'Contacted today', e => saveBits(e, p, { contacted: today(), notes: notes.value.trim() }, 'Saved')), may && allowed(p) && (/^No/.test(p.listed) ? button('', 'eye', 'Show to other alumni', e => saveBits(e, p, { listed: '' }, 'Other alumni see ' + first(p) + ' again'))
             : button('', 'close', 'Hide from other alumni', e => saveBits(e, p, { listed: L.listed[1] }, 'Other alumni do not see ' + first(p) + ' any more')))),
-          el('h3', { style: 'margin:20px 0 6px' }, 'Contributions'), given.length ? el('ul', { class: 'past' }, given.map(g => el('li', {}, el('strong', {}, cash(g.amount)), ' to ' + g.project, el('div', { class: 'hint' }, dayText(g.date))))) : el('p', { class: 'soft' }, 'None recorded.')),
+          el('h3', { style: 'margin:20px 0 6px' }, 'Contributions'), giftList(db.gifts.filter(g => g.id === id))),
         el('div', {}, el('h3', { style: 'margin-bottom:8px' }, 'Staff notes'), notes, el('p', { class: 'print-only' }, p.notes || 'None.'), el('div', { class: 'row no-print', style: 'margin:10px 0 20px' }, may && button('', 'check', 'Save notes', e => saveBits(e, p, { notes: notes.value.trim() }, 'Notes saved'))),
           el('h3', { style: 'margin-bottom:6px' }, 'Changes to this record'), past))],
     ];
@@ -2526,7 +2544,7 @@ button.person:hover { background: var(--tint); }
     const of = r => db.byId.get(r.id), asked = db.requests.filter(of);
     const sheets = [
       part('adduser', 'New people (' + num(db.waiting.length) + ')', db.waiting.map(p => row(p, [about(p), el('div', { class: 'soft' }, 'Registered ' + ago(p.first)), p.check && el('div', { class: 'warn' }, icon('alert'), p.check)],
-        [button('', 'eye', 'View', () => go('person', p.id)), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))])),
+        [button('', 'eye', 'View', () => go('person', p.id)), editing(p.name, () => go('edit', p.id)), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))])),
       'Only admins can approve. Let in only people you know to be old students: they can then sign in and see the alumni list.', db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
       part('chat', 'Approved: let them know', [...greet].map(id => db.byId.get(id)).filter(p => p && allowed(p)).map(p => row(p, about(p), tell(p, welcome(p)))), 'Nothing is sent by itself.', button('', 'check', 'Done', () => { greet.clear(); draw(); })),
       part('lock', 'Forgotten passwords (' + num(asked.length) + ')', asked.map(r => row(of(r), [about(of(r)), el('div', { class: 'soft' }, 'Asked ' + ago(r.at))],
@@ -2554,45 +2572,51 @@ button.person:hover { background: var(--tint); }
   }
   const fundLine = f => [f.times ? plural(f.times, 'payment') : 'no payment yet', f.open ? askedLine(f) : f.finished ? 'finished on ' + dayText(f.finished) : f.last && 'last on ' + dayText(f.last)].filter(Boolean).join(', ');
   const tallied = () => sorted(db.funds, db.gifts.map(g => [g.project, g.amount, g.date]));
+  const newest = gifts => [...gifts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.n - a.n));
+  /* Some payments below each other, each with its own Edit. "close" shuts the box that they stand in. */
+  const giftList = (gifts, close) => (gifts.length ? el('ul', { class: 'past gifts' }, newest(gifts).map(g => el('li', {}, el('div', {}, el('strong', {}, cash(g.amount)), ' to ' + g.project, el('div', { class: 'hint' }, dayText(g.date))),
+    editing('this payment', () => { if (close) close(); giftForm(g); })))) : el('p', { class: 'soft' }, 'None recorded.'));
   const amountBox = (id, value) => { const i = el('input', { class: 'in', id, type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 15, value: value ? String(value) : '', onfocus: () => setTimeout(() => i.select()) }); return i; }; /* typing takes the place of what is there */
   const figure = input => Number(input.value.replace(/[,\s]/g, ''));
 
-  /* The heading is what everybody sees. It is filled in from the type and the name, until somebody types one. */
+  /* The heading is what everybody sees. It is filled in from the type and the name, until somebody types one. "from" is the heading of
+     older money for which nobody started a contribution: its payments go along when it is corrected. */
   function fundForm(f = {}) {
+    const had = Boolean(f.n || f.from);
     const kind = el('select', { class: 'in', id: 'f-kind' }, el('option', { value: '' }, 'Select'), L.kinds.map(v => el('option', { value: v }, v)));
     const who = memberBox('f-who', { id: f.id, text: f.whom, changed: () => suggest() });
     const name = el('input', { class: 'in', id: 'f-name', type: 'text', maxlength: 80, autocomplete: 'off', value: f.name || '' }), about = el('textarea', { class: 'in', id: 'f-about', maxlength: 600, rows: 3 });
     const each = amountBox('f-each', f.each);
-    const pay = el('input', { class: 'in', id: 'f-pay', type: 'text', maxlength: 200, value: (f.n ? f : [...db.funds].reverse().find(x => x.pay) || f).pay || '' });
+    const pay = el('input', { class: 'in', id: 'f-pay', type: 'text', maxlength: 200, value: (had ? f : [...db.funds].reverse().find(x => x.pay) || f).pay || '' });
     const ends = dateBox('f-ends', 'Last day to pay', thisYear + 2, thisYear, true), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
     let own = Boolean(f.name);
     const suggest = () => {
       const to = who.text(), type = kind.value === 'Other' ? '' : kind.value;
       if (!own) name.value = type || to ? ((type ? type + ' contribution' : 'Contribution') + (to ? ' for ' + to : '')).slice(0, 80) : '';
     };
-    kind.value = f.kind || '';
+    kind.value = f.kind || L.kinds.find(k => plain(k) === plain(f.from)) || '';
     kind.onchange = suggest;
     name.oninput = () => { own = Boolean(name.value.trim()); };
     about.value = f.about || '';
     ends.set(f.ends || '');
-    const save = button('main', 'check', f.n ? 'Save' : 'Start', async () => {
+    const save = button('main', 'check', had ? 'Save' : 'Start', async () => {
       wrong.hidden = true;
       const day = ends.get(), [problem, at] = !kind.value ? ['Please choose the type.', kind] : !name.value.trim() ? ['Please give it a heading.', name] : !(figure(each) >= 0) ? ['Please enter the amount in figures, for example 50, or leave it empty.', each] : day && ends.says(day) ? [ends.says(day), ends.at()] : [];
       if (problem) { wrong.textContent = problem; wrong.hidden = false; at.focus(); return; }
       try {
-        const r = await busy(save, () => call('staffFund', { n: f.n, was: f.was, fund: { kind: kind.value, id: who.id(), whom: who.text(), name: name.value.trim(), about: about.value.trim(), each: figure(each), pay: pay.value.trim(), ends: day, open: f.open !== false } }));
+        const r = await busy(save, () => call('staffFund', { n: f.n, was: f.was, from: f.from, fund: { kind: kind.value, id: who.id(), whom: who.text(), name: name.value.trim(), about: about.value.trim(), each: figure(each), pay: pay.value.trim(), ends: day, open: f.open !== false } }));
         Object.assign(db, r);
         box.close();
         draw();
-        if (f.n) toast('Contribution changed'); else shareFund(r.funds[r.funds.length - 1], true);
+        if (had) toast('Contribution changed'); else shareFund(r.funds[r.funds.length - 1], true);
       } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
     });
-    const box = popup(f.n ? 'Change Contribution' : 'Start a Contribution', el('div', { class: 'gift-form' }, el('div', { class: 'grid' },
+    const box = popup(had ? 'Change Contribution' : 'Start a Contribution', el('div', { class: 'gift-form' }, el('div', { class: 'grid' },
       boxed('f-kind', 'Type', kind), boxed('f-who', 'For Whom', who.node, { free: true }),
       boxed('f-name', 'Heading', name, { size: 'whole', hint: 'This is what everybody sees. You can change it.' }),
       boxed('f-about', 'Message', about, { size: 'whole', free: true, hint: 'For example what happened, and the day and place of the funeral or wedding.' }),
       boxed('f-each', 'Amount Each (GHS)', each, { free: true, hint: 'What you ask each person to give.' }), boxed('f-pay', 'How to Pay', pay, { free: true, hint: 'The mobile money number and its name.' }),
-      boxed('f-ends', 'Last Day to Pay', ends.node, { size: 'whole', free: true })), wrong),
+      boxed('f-ends', 'Last Day to Pay', ends.node, { size: 'whole', free: true })), had && f.times > 0 && el('p', { class: 'hint' }, 'To delete it, delete its ' + (f.times > 1 ? num(f.times) + ' payments' : 'payment') + ' first.'), wrong),
     [f.n && !f.times && button('danger', 'bin', 'Delete', () => { box.close(); removeFund(f); }), button('', '', 'Cancel', () => box.close()), save]);
     kind.focus();
   }
@@ -2629,8 +2653,7 @@ button.person:hover { background: var(--tint); }
   const NO_GIFTS = { q: '', project: '', year: '' };
   let giftFilter = Object.assign({}, NO_GIFTS);
   function gifts() {
-    const all = [...db.gifts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.n - a.n));
-    const body = el('tbody'), said = el('span', { 'aria-live': 'polite' }), moreButton = button('', '', 'Show more', () => { most += 100; fill(); });
+    const all = newest(db.gifts), body = el('tbody'), said = el('span', { 'aria-live': 'polite' }), moreButton = button('', '', 'Show more', () => { most += 100; fill(); });
     let most = 50;
     const fit = () => all.filter(g => (!giftFilter.project || g.project === giftFilter.project) && (!giftFilter.year || g.date.slice(0, 4) === giftFilter.year) && (!giftFilter.q || matches([g.who, g.year, g.project, g.ref, g.paid, g.notes].join(' '), giftFilter.q)));
     const typed = el('input', { class: 'in', type: 'search', placeholder: 'Search by name or contribution', 'aria-label': 'Search the payments', value: giftFilter.q, oninput: () => { giftFilter.q = typed.value.trim(); fill(); } });
@@ -2639,7 +2662,7 @@ button.person:hover { background: var(--tint); }
       const list = fit();
       body.replaceChildren(...list.slice(0, most).map(g => el('tr', { onclick: () => giftForm(g) }, el('td', { class: 'first' }, el('strong', {}, g.who || 'No name'), g.year && el('span', { class: 'soft' }, ', ' + g.year)), el('td', { class: 'quiet' }, g.project), el('td', { class: 'quiet' }, dayText(g.date)),
         el('td', { class: 'quiet wide-only' }, [g.paid, g.ref].filter(Boolean).join(', ')), el('td', { class: 'right' }, el('strong', {}, cash(g.amount))),
-        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, small('edit', 'Edit', () => giftForm(g)), small('bin', 'Delete', () => removeGift(g)))))));
+        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, editing('the payment of ' + (g.who || 'no name'), () => giftForm(g)), small('bin', 'Delete', () => removeGift(g)))))));
       if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default' }, el('td', { colspan: 6, class: 'empty', style: 'width:100%' }, all.length ? 'Nothing matches.' : 'No payment has been recorded yet.')));
       said.textContent = list.length ? plural(list.length, 'payment') + ', ' + cash(total(list, g => g.amount)) : '';
       moreButton.hidden = list.length <= most;
@@ -2647,9 +2670,9 @@ button.person:hover { background: var(--tint); }
     const { open, past } = tallied(), projects = [...new Set(all.map(g => g.project))].sort(), year = String(thisYear);
     if (!projects.includes(giftFilter.project)) giftFilter.project = ''; /* the heading was changed */
     const row = (f, ...acts) => el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, fundLine(f))), el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, acts));
-    const edit = f => button('', 'edit', 'Edit', () => fundForm(f)), older = el('ul', { class: 'asks' });
+    const edit = f => editing(f.name, () => fundForm(f.n ? f : Object.assign({ from: f.name }, f))), older = el('ul', { class: 'asks' });
     const moreOlder = button('plain', '', 'Show all ' + num(past.length), () => { moreOlder.remove(); showOlder(past); });
-    const showOlder = list => older.replaceChildren(...list.map(f => row(f, button('', '', 'Open again', e => openFund(e, f)), f.n && edit(f))));
+    const showOlder = list => older.replaceChildren(...list.map(f => row(f, button('', '', 'Open again', e => openFund(e, f)), edit(f))));
     showOlder(past.slice(0, 5));
     const stat = (colour, name, title, value) => el('div', { class: 'stat ' + colour }, icon(name), el('span', {}, el('span', { class: 'name' }, title), el('b', { style: sized(value) }, value)));
     const node = [
@@ -2660,7 +2683,7 @@ button.person:hover { background: var(--tint); }
         open.length ? el('ul', { class: 'asks' }, open.map(f => row(f, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each })), button('', 'chat', 'Share', () => shareFund(f)), edit(f), button('', 'check', 'Finish', () => finishFund(f)))))
           : el('p', { class: 'note' }, 'None is open now. Start one for a funeral, a wedding, the welfare or a school project, and everybody sees it when they sign in.'),
         past.length > 0 && [el('h3', { class: 'earlier' }, 'Earlier contributions'), older, past.length > 5 && el('div', { class: 'pager' }, moreOlder)]),
-      el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('money'), 'Payments'), button('main', 'plus', 'Record payment', () => giftForm()),
+      el('section', { class: 'card payments' }, el('div', { class: 'title' }, el('h2', {}, icon('money'), 'Payments'), button('main', 'plus', 'Record payment', () => giftForm()),
         button('', 'save', 'Export', () => { const list = fit(); exportFile(BRAND + ' contributions', [['Date', 'Contributor', 'Alumni ID', 'Year group', 'Contribution', 'Amount (GHS)', 'Paid by', 'Receipt or reference', 'Notes']].concat(list.map(g => [g.date, g.who, g.id, g.year, g.project, g.amount, g.paid, g.ref, g.notes]))); toast('Exported ' + plural(list.length, 'payment')); })),
         el('div', { class: 'tools' }, el('div', { class: 'box searchbox' }, icon('search'), typed), chooser('All Headings', projects, giftFilter.project, set('project')), chooser('All Years', [...new Set(all.map(g => g.date.slice(0, 4)).filter(Boolean))].sort().reverse(), giftFilter.year, set('year'))),
         el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, [['Contributor'], ['Contribution'], ['Date'], ['Paid by', 'wide-only'], ['Amount', 'right'], ['Actions', 'right']].map(h => el('th', { class: h[1] }, h[0])))), body),
@@ -2720,7 +2743,7 @@ button.person:hover { background: var(--tint); }
     const save = button('main', 'check', 'Save', () => keep(save)), next = !g.n && button('', 'plus', 'Save and add another', () => keep(next, true));
     const box = popup(g.n ? 'Change Payment' : 'Record Payment', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('g-project', 'Contribution', project.node, { size: 'whole' }), who.node,
       boxed('g-amount', 'Amount (GHS)', amount), boxed('g-paid', 'Paid By', paid, { free: true }), boxed('g-date', 'Date', date.node, { size: 'whole' }), boxed('g-notes', 'Notes', notes, { size: 'whole', free: true })), wrong),
-    [button('', '', 'Cancel', () => box.close()), next, save]);
+    [g.n && button('danger', 'bin', 'Delete', () => { box.close(); removeGift(g); }), button('', '', 'Cancel', () => box.close()), next, save]);
     (project.get() ? who.at : project.at()).focus();
   }
   const removeGift = g => ask('Delete this payment?', cash(g.amount) + ' from ' + (g.who || 'no name') + ' to ' + g.project + '. It disappears from the total, and from the page of the person who paid.', 'Delete', async () => {
@@ -2730,7 +2753,7 @@ button.person:hover { background: var(--tint); }
     if (now === here) draw();
   });
 
-  /* ---------- The gallery ----------  Everybody adds to it, here and on the alumni page. Only admins delete. */
+  /* ---------- The gallery ----------  Everybody adds to it, here and on the alumni page. Only admins change the headings and delete. */
   function pictures() {
     const place = el('div', {}, el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the gallery'));
     const card = (acts, ...kids) => el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('image'), 'Gallery'), acts), kids);
@@ -2740,11 +2763,32 @@ button.person:hover { background: var(--tint); }
       show(left);
       toast(p[3] ? 'Video deleted' : 'Picture deleted');
     }));
+    /* Corrects the heading of one picture or video, or of all that stand under it: "close" shuts the large picture, so then it is one */
+    const heading = (some, list, close) => {
+      const was = some[0][1], known = [...new Set(list.map(p => p[1]).filter(t => t && (close || t !== was)))], title = choiceBox('p-title', 'Heading', known, 'A new heading');
+      const wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true }), say = text => { wrong.textContent = text; wrong.hidden = false; };
+      title.node.lastChild.maxLength = 80;
+      if (!known.length) title.free(true); /* there is no other one to choose */
+      title.set(was);
+      const save = button('main', 'check', 'Save', async () => {
+        if (!title.get()) { say(title.gap()); title.at().focus(); return; }
+        try {
+          const now = await busy(save, () => call('staffPictureTitle', { ids: some.map(p => p[0]), title: title.get() }));
+          box.close();
+          if (close) close();
+          show(now);
+          toast('Heading changed');
+        } catch (err) { say(err.message); }
+      });
+      const box = popup('Change the Heading', el('div', { class: 'gift-form' }, el('div', { class: 'grid' }, boxed('p-title', 'Heading', title.node, { size: 'whole',
+        hint: close ? 'Only this ' + (some[0][3] ? 'video' : 'picture') + ' goes to that heading.' : some.length > 1 ? 'It changes for all ' + some.length + ' that stand under it.' : '' })), wrong), [button('', '', 'Cancel', () => box.close()), save]);
+      title.at().focus();
+    };
     const show = got => {
       const list = got.map(p => p.slice(0, 4).concat((db.byId.get(p[4]) || {}).name || []));
       place.replaceChildren(card(button('main', 'plus', 'Add pictures or videos', () => pictureForm(list, little, film => call('staffVideoStart', film), sent => call('staffPicture', sent), show)),
-        el('p', { class: 'note' }, (list.length ? inGallery(list) + '. ' : 'Nothing here yet. ') + 'Everybody who signs in sees them and can add more. Only admins delete them.'),
-        list.length > 0 && gallery(list, little, id => call('staffLarge', id), (id, n) => call('staffVideo', id, n), drop)));
+        el('p', { class: 'note' }, (list.length ? inGallery(list) + '. ' : 'Nothing here yet. ') + 'Everybody who signs in sees them and can add more. Only admins change the headings and delete.'),
+        list.length > 0 && gallery(list, little, id => call('staffLarge', id), (id, n) => call('staffVideo', id, n), (p, close) => [editing('the heading', () => heading([p], list, close)), drop(p, close)], some => editing('this heading', () => heading(some, list)))));
     };
     call('staffGallery').then(show, err => place.replaceChildren(card(null, el('p', { class: 'empty' }, err.message))));
     return place;
@@ -2820,7 +2864,7 @@ button.person:hover { background: var(--tint); }
         table(['Name', 'Phone', 'Email', 'Invite'], without, p => line(p, [p.phone, p.email], passwordLink(p) ? tell(p, invite(p)) : []), 'Everybody has chosen a password.')],
       due: () => [el('p', { class: 'soft' }, 'These people have not confirmed their details for ' + plural(db.settings.dueMonths, 'month') + ' or more. WhatsApp opens with a message that asks them to check.'),
         table(['Name', 'Phone', 'Last updated', 'Last contacted', 'Contact'], due, p => line(p, [p.phone, dateText(new Date(p.updated)), dayText(p.contacted) || 'Never'], [chat(p, askToUpdate(p)), mayChange(p) && p.contacted !== today() && button('', 'check', 'Contacted', e => saveBits(e, p, { contacted: today() }, 'Saved'))]), 'Nobody is due for an update.')],
-      check: () => table(['Name', 'What to check', 'Actions'], odd, p => line(p, [p.check], [other(p) && button('', 'eye', 'Other record', () => go('person', other(p))), mayChange(p) && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))]), 'Nothing needs checking.'),
+      check: () => table(['Name', 'What to check', 'Actions'], odd, p => line(p, [p.check], [other(p) && button('', 'eye', 'Other record', () => go('person', other(p))), mayChange(p) && editing(p.name, () => go('edit', p.id)), mayChange(p) && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))]), 'Nothing needs checking.'),
     };
     return [el('div', { class: 'pills', role: 'tablist' }, names.map(n => el('button', { type: 'button', role: 'tab', 'aria-selected': String(n[0] === on), onclick: () => go('engagement', n[0]) }, n[1]))), body[on]()];
   }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XpbvR1OobajLtEfVx1XkP/mVG+ltS2zhi3OzZ1zKC8M=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-1Q39A5MCaKOZndyMpxss5Fjd/Go7C9ceWI9MNHhjXiA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XpbvR1OobajLtEfVx1XkP/mVG+ltS2zhi3OzZ1zKC8M=' 'sha256-80xHfGNmhPey2wpYvpiv6cmHh6YIk1fR1F9JVSYMzQY=' 'sha256-1Q39A5MCaKOZndyMpxss5Fjd/Go7C9ceWI9MNHhjXiA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
@@ -276,6 +276,10 @@ button.stat:hover { filter: brightness(1.06); }
 .gift-form { padding: 16px 24px 0; }
 .gallery h3 { margin: 22px 0 10px; font-size: 17px; }
 .gallery h3:first-child { margin-top: 0; }
+.headed { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; }
+.headed:first-child { margin-top: 0; }
+.headed h3 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.headed .btn { flex: none; }
 .gallery ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 12px; }
 .gallery li button { position: relative; display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; overflow: hidden; }
 .gallery li button:hover { filter: brightness(1.06); }
@@ -300,6 +304,9 @@ dialog.full { inset: 0; width: 100%; height: 100%; height: 100dvh; max-height: n
 .full[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .full header { z-index: 1; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 20px; }
 .full header > div { flex: 1; min-width: 0; }
+.full header > span { display: flex; gap: 8px; }
+.full header > span:empty { display: none; }
+@media (max-width: 600px) { .full header { flex-wrap: wrap; } .full header > span { order: 1; flex-basis: 100%; } } /* the buttons of an admin stand below the name */
 .full h2 { padding: 0; font-size: 18px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .full header p { color: #cfcfe6; font-size: 14px; }
 .full .btn, .full .btn:hover { background: rgba(255, 255, 255, .14); border-color: transparent; color: #fff; }
@@ -802,11 +809,11 @@ const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends 
 /* ---------- The gallery ----------
    Both pages show it. pictures = [[id, heading, day, bytes of the video or 0, who added it], ...], the newest first; only admins get the
    last one. Those with the same heading stand together, in the order in which they were added. "little" is an album with the small
-   copies, load(id) brings the large one, part(id, n) a part of a video, and more(picture, close) may give a button to go above it. A
-   picture opens over the whole page. The arrows, the arrow keys and a finger across it turn to the next one; a finger down closes it. A
+   copies, load(id) brings the large one, part(id, n) a part of a video, more(picture, close) may give buttons to go above it, and
+   beside(pictures) one to go beside their heading. A picture opens over the whole page. The arrows, the arrow keys and a finger across it turn to the next one; a finger down closes it. A
    tap makes it fill the page, with nothing dark beside it. A video shows its first picture, and comes only when somebody presses play. */
 const smallPicture = (name, photo) => (photo ? el('img', { class: 'small-picture', src: photo, alt: '' }) : el('span', { class: 'small-picture' }, icon('image')));
-function gallery(pictures, little, load, part, more) {
+function gallery(pictures, little, load, part, more, beside) {
   const groups = new Map(), had = new Map(), title = p => p[1] || 'Pictures';
   pictures.forEach(p => { if (!groups.has(title(p))) groups.set(title(p), []); groups.get(title(p)).unshift(p); });
   const all = [...groups.values()].flat();
@@ -823,7 +830,7 @@ function gallery(pictures, little, load, part, more) {
       name.textContent = title(p);
       about.textContent = (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[4] ? ' by ' + p[4] : '');
       box.classList.toggle('film', p[3] > 0);
-      acts.replaceChildren(...(more ? [more(p, () => box.close())] : []));
+      acts.replaceChildren(...(more ? more(p, () => box.close()) : []));
       before.hidden = !all[at - 1];
       after.hidden = !all[at + 1];
       stage.classList.remove('near');
@@ -874,7 +881,7 @@ function gallery(pictures, little, load, part, more) {
     box.showModal();
     draw();
   }
-  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [el('h3', {}, name), el('ul', {}, group.map((p, i) =>
+  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [beside ? el('div', { class: 'headed' }, el('h3', {}, name), beside(group)) : el('h3', {}, name), el('ul', {}, group.map((p, i) =>
     el('li', {}, el('button', { type: 'button', 'aria-label': name + (p[3] ? ', video ' : ', picture ') + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], ''), p[3] > 0 && el('span', { class: 'is-film' }, icon('play'))))))]));
 }
 
