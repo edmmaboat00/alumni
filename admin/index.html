@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-etuH7S9dOur4aBSRI4EgMSXwGAJZVDEYASWYZjmufzk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-TlcY3HG6gDQuZrBXa5W0NMq5zF2lzaQm50t8ytEytzk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -1764,8 +1764,6 @@ function twoCopies(img, w, h) {
 .new button:hover { background: var(--tint); }
 .new strong { display: block; color: var(--ink); }
 .new .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.figure { margin-bottom: 14px; }
-.figure b { display: block; font-size: 32px; line-height: 1.15; color: var(--ink); }
 
 /* Records */
 .list tbody tr { cursor: pointer; }
@@ -1818,6 +1816,24 @@ function twoCopies(img, w, h) {
 
 /* Admins */
 .asks .tag { margin-left: 9px; vertical-align: 1px; }
+/* Four cards: in one row or two and two, never three and one */
+@media (min-width: 721px) and (max-width: 1200px) { .stats { grid-template-columns: 1fr 1fr; } }
+/* The dashboard: how far an open contribution is, who has not paid yet, and who has */
+.going { scroll-margin-top: 76px; }
+.going .track { flex: 1 1 100%; margin: 0; }
+.payers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px 40px; }
+.payers h3 { margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--soft); }
+.payers .tag { margin: 0 5px 0 0; }
+.asks .payers li { flex-wrap: nowrap; gap: 10px; padding: 3px 0; border: 0; background: none; }
+.asks .payers .face { width: 36px; height: 36px; align-self: center; font-size: 13px; }
+.person { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 5px 6px; background: none; border: 0; border-radius: 9px; text-align: left; overflow-wrap: anywhere; }
+button.person:hover { background: var(--tint); }
+.person strong { display: block; color: var(--ink); }
+.person > :last-child { min-width: 0; }
+.payers li .btn { flex: none; min-height: 38px; padding: 6px 13px; }
+.gave { flex: none; text-align: right; }
+.gave > * { display: block; color: var(--ink); white-space: nowrap; }
+.gave .soft { font-size: 14px; color: var(--soft); }
 .choices.tall { grid-template-columns: minmax(0, 1fr); }
 .choices.tall .choice { align-items: flex-start; }
 .choices.tall .choice input { margin-top: 3px; }
@@ -1964,12 +1980,17 @@ function twoCopies(img, w, h) {
 
   /* ---------- Records held on this page ---------- */
   const toPerson = row => { const p = {}; KEYS.forEach((k, i) => { p[k] = typeof row[i] === 'number' && !['first', 'updated'].includes(k) ? String(row[i]) : row[i]; }); return p; };
+  const plain = name => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  /* What tells two people with the same name apart, and nothing for everybody else */
+  const apart = p => ((db.names.get(plain(p.name)) || 0) > (allowed(p) ? 1 : 0) ? [p.year, p.phone || p.id].filter(Boolean).join(', ') : '');
   function hold(all) {
     if (left) all = [];
     all.sort((a, b) => b.first - a.first || (a.id < b.id ? 1 : -1));
     db.byId = new Map(all.map(p => [p.id, p]));
     db.waiting = all.filter(p => p.access === 'Waiting');
     db.people = all.filter(allowed);
+    db.names = new Map();
+    db.people.forEach(p => db.names.set(plain(p.name), (db.names.get(plain(p.name)) || 0) + 1));
     db.gone = all.filter(p => p.access !== 'Waiting' && !allowed(p));
   }
   const setPeople = rows => hold(rows.map(toPerson));
@@ -2174,30 +2195,61 @@ function twoCopies(img, w, h) {
   const byStatus = list => split(list, 'status', L.statuses);
   const byMarital = list => split(list, 'marital', ['Married', 'Single', 'Divorced', 'Separated', 'Widowed']);
 
-  /* ---------- Dashboard ---------- */
+  /* ---------- Dashboard: the money, what is open now, and who has paid for it ---------- */
+  /* Everybody in the group is asked, except the person it is for. Somebody who has given less than the amount asked still owes the rest.
+     A payer who is not in the group owes nothing. */
+  function payers(f) {
+    const each = Number(f.each) || 0, given = new Map(), same = f.id ? [] : db.people.filter(p => plain(p.name) === plain(f.whom)), to = f.id || (same.length === 1 ? same[0].id : '');
+    db.gifts.filter(g => g.project === f.name).forEach(g => {
+      const key = g.id || g.who, x = given.get(key) || { p: db.byId.get(g.id), name: g.who || 'No name', sum: 0, last: '' };
+      x.sum = Math.round((x.sum + g.amount) * 100) / 100;
+      if (g.date > x.last) x.last = g.date;
+      given.set(key, x);
+    });
+    const unpaid = db.people.filter(p => p.id !== to).map(p => given.get(p.id) || { p, name: p.name, sum: 0, last: '' }).filter(x => !x.sum || x.sum < each).sort((a, b) => a.name.localeCompare(b.name));
+    const owes = new Set(unpaid), paid = [...given.values()].filter(x => !owes.has(x)).sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : a.name.localeCompare(b.name)));
+    return { f, each, paid, unpaid, left: total(unpaid, x => Math.max(0, each - x.sum)) };
+  }
+  /* One open contribution: how far it is, who has not paid yet, and who has */
+  function ongoing({ f, each, paid, unpaid }, spread) {
+    const all = paid.length + unpaid.length, fill = el('div', { class: 'fill' });
+    fill.style.cssText = 'min-width:0;background:var(--green);width:' + (all ? 100 * paid.length / all : 0) + '%';
+    const some = (list, line, none) => {
+      const ul = el('ul'), more = button('plain', '', '', () => add(50));
+      let shown = 0;
+      const add = n => { ul.append(...list.slice(shown, shown + n).map(line)); shown += n; more.hidden = shown >= list.length; more.textContent = 'Show more (' + num(list.length - shown) + ')'; };
+      add(5);
+      return [list.length ? ul : el('p', { class: 'soft' }, none), more];
+    };
+    const person = (x, given) => { const note = [x.p && apart(x.p), given].filter(Boolean).join('; '), words = el('span', {}, el('strong', {}, x.name), note && el('span', { class: 'soft' }, note)); return x.p ? el('button', { class: 'person', type: 'button', onclick: () => go('person', x.p.id) }, faceOf(x.p), words) : el('span', { class: 'person' }, face(x.name), words); };
+    const side = (colour, title, list, ...rest) => el('div', {}, el('h3', {}, el('span', { class: 'tag ' + colour }, title), ' ' + plural(list.length, 'person', 'people')), some(list, ...rest));
+    const lists = () => el('div', { class: 'payers' },
+      side('orange', 'Not paid yet', unpaid, x => el('li', {}, person(x, x.sum > 0 && 'has given ' + cash(x.sum) + ' of ' + cash(each)),
+        button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name })), 'Everybody has paid.'),
+      side('green', 'Paid', paid, x => el('li', {}, person(x), el('span', { class: 'gave' }, el('strong', {}, cash(x.sum)), el('span', { class: 'soft' }, dayText(x.last)))), 'Nobody yet.'));
+    return el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, [!paid.length ? 'Nobody has paid yet' : !unpaid.length ? 'Everybody has paid' : num(paid.length) + ' of ' + num(all) + (paid.length === 1 ? ' has' : ' have') + ' paid', askedLine(f)].filter(Boolean).join(', '))),
+      el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each }))),
+      el('div', { class: 'track' }, fill), spread ? lists() : button('plain', 'users', 'Who has paid', e => e.currentTarget.replaceWith(lists())));
+  }
   function dashboard() {
-    const all = db.people, n = all.length;
-    const stat = (colour, name, title, value, open) => el('button', { class: 'stat ' + colour, type: 'button', onclick: () => openRecords(open) }, icon(name),
-      el('span', {}, el('span', { class: 'name' }, title), el('b', {}, num(value)), open !== undefined && title !== 'Total Alumni' && el('span', { class: 'part' }, '(' + share(value, n) + ')')));
-    const money = total(db.gifts, g => g.amount);
+    const all = db.people, n = all.length, going = tallied().open.map(payers), owing = new Set(going.flatMap(g => g.unpaid.map(x => x.p.id))), left = total(going, g => g.left);
+    const stat = (colour, name, title, value, part, onclick) => el('button', { class: 'stat ' + colour, type: 'button', onclick }, icon(name), el('span', {}, el('span', { class: 'name' }, title), el('b', { style: sized(value) }, value), el('span', { class: 'part' }, part)));
     const projects = new Map();
     db.gifts.forEach(g => projects.set(g.project, (projects.get(g.project) || 0) + g.amount));
+    const board = el('section', { class: 'card going' }, el('div', { class: 'title' }, el('h2', {}, icon('hands'), 'Ongoing Contributions'), button('main', 'plus', 'Start a contribution', () => fundForm()), button('', '', 'See all', () => go('gifts'))),
+      going.length ? el('ul', { class: 'asks' }, going.map((g, i) => ongoing(g, i < 2))) : el('p', { class: 'note' }, 'None is open now. Start one for a funeral, a wedding, the welfare or a school project, and you see here who has paid and who has not.'));
     return [
       toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, 'Waiting for you: ' + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       el('div', { class: 'stats' },
-        stat('purple', 'users', 'Total Alumni', n, {}),
-        stat('green', 'work', 'Employed', count(all, 'status', 'Employed'), { status: 'Employed' }),
-        stat('amber', 'ring', 'Married', count(all, 'marital', 'Married'), { marital: 'Married' }),
-        stat('blue', 'book', 'Further Education', count(all, 'further', 'Yes'), { further: 'Yes' })),
+        stat('green', 'money', 'Total Received', cash(total(db.gifts, g => g.amount)), 'from ' + plural(db.gifts.length, 'payment'), () => go('gifts')),
+        stat('blue', 'hands', 'Ongoing Now', num(going.length), going.length ? cash(total(going, g => g.f.sum)) + ' received' : 'none is open now', () => go('gifts')),
+        stat('amber', 'clock', 'Not Paid Yet', plural(owing.size, 'person', 'people'), left ? cash(left) + ' to come' : going.length ? 'for what is open now' : 'nothing is open now', () => board.scrollIntoView({ behavior: 'smooth' })),
+        stat('purple', 'users', 'Total Alumni', num(n), db.waiting.length ? num(db.waiting.length) + ' more waiting' : 'in the group', () => openRecords({}))),
       !n && el('div', { class: 'card empty' }, icon('users'), el('h2', {}, db.waiting.length ? 'Nobody has been approved yet' : 'Nobody has registered yet'), el('p', { style: 'margin:6px 0 16px' }, 'Share the registration link, or add people yourself.'),
         el('div', { class: 'row', style: 'justify-content:center' }, home() && button('', 'copy', 'Copy the registration link', () => copy(joinLink(), 'Registration link copied')), button('main', 'plus', 'Add Alumni', () => go('add')))),
-      n > 0 && el('div', { class: 'duo' },
-        el('section', { class: 'card' }, el('h2', {}, 'Alumni by Employment Status'), ring(byStatus(all), s => openRecords({ status: s }))),
-        el('section', { class: 'card' }, el('h2', {}, 'Alumni by Marital Status'), standing(byMarital(all), { open: m => openRecords({ marital: m }) }))),
+      board,
       el('div', { class: 'duo' },
-        el('section', { class: 'card' }, el('h2', {}, 'Contributions Received'), el('div', { class: 'figure' }, el('b', {}, cash(money)), el('span', { class: 'soft' }, 'from ' + plural(db.gifts.length, 'payment'))),
-          projects.size > 0 && lyingBars([...projects].sort((a, b) => b[1] - a[1]).slice(0, 4), cash, 4),
-          el('div', { class: 'row', style: 'margin-top:18px' }, button('main', 'plus', 'Start a contribution', () => fundForm()), button('', '', 'See all', () => go('gifts')))),
+        el('section', { class: 'card' }, el('h2', {}, 'Contributions Received'), projects.size ? lyingBars([...projects].sort((a, b) => b[1] - a[1]), cash, 5) : el('p', { class: 'soft' }, 'No payment has been recorded yet.')),
         n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
           el('span', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'soft' }, [p.year, position(p)].filter(Boolean).join(', '))), el('span', { class: 'soft' }, since(p.first)))))))),
     ];
@@ -2592,10 +2644,8 @@ function twoCopies(img, w, h) {
      Somebody who has left since, or a name that was typed by hand before, stays on the list, so that an older entry keeps its name. */
   function memberBox(name, o) {
     const had = db.byId.get(o.id), out = had && !db.people.includes(had), typed = had ? '' : o.text || '', OUT = ' (not in the group)';
-    const all = db.people.concat(out ? had : []).sort((a, b) => a.name.localeCompare(b.name)), plain = p => p.name.trim().replace(/\s+/g, ' ').toLowerCase(), times = new Map();
-    all.forEach(p => times.set(plain(p), (times.get(plain(p)) || 0) + 1));
-    /* Two people with the same name can be told apart */
-    const label = p => (times.get(plain(p)) > 1 ? [p.name, p.year, p.phone || p.id].filter(Boolean).join(', ') : p.name) + (p === had && out ? OUT : '');
+    const all = db.people.concat(out ? had : []).sort((a, b) => a.name.localeCompare(b.name));
+    const label = p => [p.name, apart(p)].filter(Boolean).join(', ') + (p === had && out ? OUT : '');
     const s = el('select', { class: 'in', id: name, onchange: () => o.changed() }, el('option', { value: '' }, 'Select'), typed && el('option', { value: '*' }, typed + OUT), all.map(p => el('option', { value: p.id }, label(p))));
     s.value = had ? had.id : typed ? '*' : '';
     const person = () => db.byId.get(s.value);
