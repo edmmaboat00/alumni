@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-TlcY3HG6gDQuZrBXa5W0NMq5zF2lzaQm50t8ytEytzk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-acS5y5n8eBiV7kcdC6krHALViuMHlto1dBVm304Ss9g=' 'sha256-uiCwdonZ4hs9qOKgp9QsBn6wyWjNVV+cg1GsNiW59U8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -1751,7 +1751,7 @@ function twoCopies(img, w, h) {
 .standing > div { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 .standing .space { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 168px; border-bottom: 1px solid #c9cbe2; }
 .standing b { margin-bottom: 6px; font-size: 15.5px; color: var(--ink); }
-.pillar { width: min(58px, 62%); padding: 0; border: 0; border-radius: 6px 6px 0 0; }
+.pillar { flex: none; width: min(58px, 62%); padding: 0; border: 0; border-radius: 6px 6px 0 0; }
 .thin .pillar { width: min(24px, 70%); border-radius: 4px 4px 0 0; }
 .thin b { font-size: 13px; margin-bottom: 4px; font-weight: 600; }
 .thin .under-bar { font-size: 12.5px; }
@@ -1819,9 +1819,31 @@ function twoCopies(img, w, h) {
 /* Four cards: in one row or two and two, never three and one */
 @media (min-width: 721px) and (max-width: 1200px) { .stats { grid-template-columns: 1fr 1fr; } }
 /* The dashboard: how far an open contribution is, who has not paid yet, and who has */
-.going { scroll-margin-top: 76px; }
+.sides { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sides .card:not(.going) { padding: 18px 20px 22px; min-width: 0; }
+.sides .card:not(.going) h2 { font-size: 19px; margin-bottom: 14px; }
+.sides .standing .space { height: 136px; }
+.sides .under-bar { padding-top: 6px; font-size: 13.5px; }
+.work-bars .soft { margin-top: 12px; font-size: 14.5px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 20px 16px; }
+.groups p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 7px; font-size: 14.5px; line-height: 1.35; font-weight: 600; text-align: center; color: var(--ink); overflow-wrap: anywhere; }
+/* No room for a side: the charts stand above the list on a tablet; on a phone, the work comes after the money */
+@media (max-width: 1284px) {
+  .sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sides > .stack { display: contents; }
+  .sides .card { margin: 0; }
+  .sides .going { order: 1; grid-column: 1 / -1; }
+  .sides .received, .sides .new { order: 2; }
+}
+@media (max-width: 720px) {
+  .sides .card { grid-column: 1 / -1; }
+  .sides .received, .sides .work-bars { order: 1; }
+}
+.going, .going .asks > li { scroll-margin-top: 76px; }
+.going .grow { flex-basis: 200px; }
 .going .track { flex: 1 1 100%; margin: 0; }
-.payers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px 40px; }
+.payers { flex: 1 1 100%; display: grid; gap: 16px; }
+.payers ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); column-gap: 32px; }
 .payers h3 { margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--soft); }
 .payers .tag { margin: 0 5px 0 0; }
 .asks .payers li { flex-wrap: nowrap; gap: 10px; padding: 3px 0; border: 0; background: none; }
@@ -1961,6 +1983,7 @@ button.person:hover { background: var(--tint); }
   const mayChange = p => db.me.main || p.id === db.me.id || !roleOf(p); /* admins leave each other's records alone */
   const mayRemove = p => allowed(p) && mayChange(p) && p.id !== db.me.id; /* nobody removes themselves */
 
+  const UNPAID = '#f0a63a'; /* also people who see red and green alike can tell it from the green of Paid */
   const COLOUR = { 'Employed': ['var(--green)', 'green'], 'Self-employed': ['var(--blue)', 'blue'], 'Unemployed': ['var(--orange)', 'orange'], 'Student': ['var(--violet)', 'violet'], 'Retired': ['var(--grey)', ''],
     'Married': ['var(--green)', 'green'], 'Single': ['var(--blue)', 'blue'], 'Divorced': ['var(--orange)', 'orange'], 'Separated': ['var(--violet)', 'violet'], 'Widowed': ['var(--grey)', ''] };
   const tag = v => (v ? el('span', { class: 'tag ' + (COLOUR[v] || ['', ''])[1] }, v) : el('span', { class: 'soft' }, '-'));
@@ -2180,13 +2203,13 @@ button.person:hover { background: var(--tint); }
     })));
   }
   function standing(rows, o = {}) {
-    const top = Math.max(1, ...rows.map(r => r[1])), sum = total(rows, r => r[1]);
+    const top = o.top || Math.max(1, ...rows.map(r => r[1])), sum = total(rows, r => r[1]);
     return el('div', { class: 'standing ' + (o.thin ? 'thin' : '') }, rows.map(r => {
       const bar = el('button', { class: 'pillar', type: 'button', 'aria-label': r[0] + ': ' + r[1], onclick: () => o.open && o.open(r[0]) });
-      bar.style.height = r[1] ? Math.max(3, 100 * r[1] / top * .82) + '%' : '0';
+      bar.style.height = r[1] ? 'max(4px, calc((100% - 32px) * ' + r[1] / top + '))' : '0'; /* above the tallest bar there is room for its number */
       bar.style.background = r[2] || 'var(--violet)';
       hover(bar, r[3] || r[0], num(r[1]) + (o.thin ? '' : ' (' + share(r[1], sum) + ')'));
-      return el('div', {}, el('div', { class: 'space' }, el('b', {}, o.thin ? (r[1] ? num(r[1]) : '') : share(r[1], sum)), bar), el('div', { class: 'under-bar' }, r[0], !o.thin && [el('br'), '(' + num(r[1]) + ')']));
+      return el('div', {}, el('div', { class: 'space' }, el('b', {}, o.heads ? num(r[1]) : o.thin ? (r[1] ? num(r[1]) : '') : share(r[1], sum)), bar), el('div', { class: 'under-bar' }, r[0], !o.thin && !o.heads && [el('br'), '(' + num(r[1]) + ')']));
     }));
   }
   /* People whose record is incomplete are counted too, so that every total agrees */
@@ -2214,19 +2237,19 @@ button.person:hover { background: var(--tint); }
   function ongoing({ f, each, paid, unpaid }, spread) {
     const all = paid.length + unpaid.length, fill = el('div', { class: 'fill' });
     fill.style.cssText = 'min-width:0;background:var(--green);width:' + (all ? 100 * paid.length / all : 0) + '%';
-    const some = (list, line, none) => {
+    const some = (list, line) => {
       const ul = el('ul'), more = button('plain', '', '', () => add(50));
       let shown = 0;
       const add = n => { ul.append(...list.slice(shown, shown + n).map(line)); shown += n; more.hidden = shown >= list.length; more.textContent = 'Show more (' + num(list.length - shown) + ')'; };
-      add(5);
-      return [list.length ? ul : el('p', { class: 'soft' }, none), more];
+      add(list.length > 8 ? 6 : 8);
+      return [ul, more];
     };
     const person = (x, given) => { const note = [x.p && apart(x.p), given].filter(Boolean).join('; '), words = el('span', {}, el('strong', {}, x.name), note && el('span', { class: 'soft' }, note)); return x.p ? el('button', { class: 'person', type: 'button', onclick: () => go('person', x.p.id) }, faceOf(x.p), words) : el('span', { class: 'person' }, face(x.name), words); };
-    const side = (colour, title, list, ...rest) => el('div', {}, el('h3', {}, el('span', { class: 'tag ' + colour }, title), ' ' + plural(list.length, 'person', 'people')), some(list, ...rest));
+    const side = (colour, title, list, line) => list.length > 0 && el('div', {}, el('h3', {}, el('span', { class: 'tag ' + colour }, title), ' ' + plural(list.length, 'person', 'people')), some(list, line));
     const lists = () => el('div', { class: 'payers' },
       side('orange', 'Not paid yet', unpaid, x => el('li', {}, person(x, x.sum > 0 && 'has given ' + cash(x.sum) + ' of ' + cash(each)),
-        button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name })), 'Everybody has paid.'),
-      side('green', 'Paid', paid, x => el('li', {}, person(x), el('span', { class: 'gave' }, el('strong', {}, cash(x.sum)), el('span', { class: 'soft' }, dayText(x.last)))), 'Nobody yet.'));
+        button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name }))),
+      side('green', 'Paid', paid, x => el('li', {}, person(x), el('span', { class: 'gave' }, el('strong', {}, cash(x.sum)), el('span', { class: 'soft' }, dayText(x.last))))));
     return el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, [!paid.length ? 'Nobody has paid yet' : !unpaid.length ? 'Everybody has paid' : num(paid.length) + ' of ' + num(all) + (paid.length === 1 ? ' has' : ' have') + ' paid', askedLine(f)].filter(Boolean).join(', '))),
       el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each }))),
       el('div', { class: 'track' }, fill), spread ? lists() : button('plain', 'users', 'Who has paid', e => e.currentTarget.replaceWith(lists())));
@@ -2238,6 +2261,14 @@ button.person:hover { background: var(--tint); }
     db.gifts.forEach(g => projects.set(g.project, (projects.get(g.project) || 0) + g.amount));
     const board = el('section', { class: 'card going' }, el('div', { class: 'title' }, el('h2', {}, icon('hands'), 'Ongoing Contributions'), button('main', 'plus', 'Start a contribution', () => fundForm()), button('', '', 'See all', () => go('gifts'))),
       going.length ? el('ul', { class: 'asks' }, going.map((g, i) => ongoing(g, i < 2))) : el('p', { class: 'note' }, 'None is open now. Start one for a funeral, a wedding, the welfare or a school project, and you see here who has paid and who has not.'));
+    /* The side: how many have paid for each open contribution and how many have not, all to one scale; and who has work */
+    const most = Math.max(1, ...going.map(g => Math.max(g.paid.length, g.unpaid.length))), work = byStatus(all), jobs = ['Employed', 'Self-employed', 'Unemployed'];
+    const others = work.filter(r => r[1] && !jobs.includes(r[0])).map(r => (r[0] === 'Student' ? plural(r[1], 'student') : num(r[1]) + ' ' + r[0].toLowerCase()));
+    const show = i => { const li = board.querySelectorAll('.asks > li')[i], closed = li.querySelector(':scope > .btn'); if (closed) closed.click(); li.scrollIntoView({ behavior: 'smooth' }); };
+    const paidBars = going.length > 0 && el('section', { class: 'card paid-bars' }, el('h2', {}, 'Paid and Unpaid'), el('div', { class: 'groups' }, going.map((g, i) => el('div', { role: 'group', 'aria-label': g.f.name },
+      standing([['Paid', g.paid.length, 'var(--green)', 'Paid, ' + cash(g.f.sum)], ['Not paid yet', g.unpaid.length, UNPAID, 'Not paid yet' + (g.left ? ', ' + cash(g.left) + ' to come' : '')]], { heads: true, top: most, open: () => show(i) }), el('p', { title: g.f.name }, g.f.name)))));
+    const workBars = n > 0 && el('section', { class: 'card work-bars' }, el('h2', {}, 'Employed and Unemployed'), standing(work.filter(r => jobs.includes(r[0])), { heads: true, open: status => openRecords({ status }) }),
+      others.length > 0 && el('p', { class: 'soft' }, 'Also ' + others.join(', ') + '.'));
     return [
       toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, 'Waiting for you: ' + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       el('div', { class: 'stats' },
@@ -2247,11 +2278,10 @@ button.person:hover { background: var(--tint); }
         stat('purple', 'users', 'Total Alumni', num(n), db.waiting.length ? num(db.waiting.length) + ' more waiting' : 'in the group', () => openRecords({}))),
       !n && el('div', { class: 'card empty' }, icon('users'), el('h2', {}, db.waiting.length ? 'Nobody has been approved yet' : 'Nobody has registered yet'), el('p', { style: 'margin:6px 0 16px' }, 'Share the registration link, or add people yourself.'),
         el('div', { class: 'row', style: 'justify-content:center' }, home() && button('', 'copy', 'Copy the registration link', () => copy(joinLink(), 'Registration link copied')), button('main', 'plus', 'Add Alumni', () => go('add')))),
-      board,
-      el('div', { class: 'duo' },
-        el('section', { class: 'card' }, el('h2', {}, 'Contributions Received'), projects.size ? lyingBars([...projects].sort((a, b) => b[1] - a[1]), cash, 5) : el('p', { class: 'soft' }, 'No payment has been recorded yet.')),
-        n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
-          el('span', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'soft' }, [p.year, position(p)].filter(Boolean).join(', '))), el('span', { class: 'soft' }, since(p.first)))))))),
+      el('div', { class: 'sides' },
+        el('div', { class: 'stack' }, board, el('section', { class: 'card received' }, el('h2', {}, 'Contributions Received'), projects.size ? lyingBars([...projects].sort((a, b) => b[1] - a[1]), cash, 5) : el('p', { class: 'soft' }, 'No payment has been recorded yet.'))),
+        el('div', { class: 'stack' }, paidBars, workBars, n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
+          el('span', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'soft' }, [p.year, position(p)].filter(Boolean).join(', '))), el('span', { class: 'soft' }, since(p.first))))))))),
     ];
   }
 
