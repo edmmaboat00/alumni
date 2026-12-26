@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-80xHfGNmhPey2wpYvpiv6cmHh6YIk1fR1F9JVSYMzQY=' 'sha256-eXLnDuk+8ndYOoyZllu0iaOdrtVKhe8gZG5jXRmNjvI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-80xHfGNmhPey2wpYvpiv6cmHh6YIk1fR1F9JVSYMzQY=' 'sha256-ZyTI5etkOKsMIRnYLgCqDJcFzrBxFP820nC8JNM1+Lg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -1826,6 +1826,10 @@ function twoCopies(img, w, h) {
 
 /* Admins */
 .asks .tag { margin-left: 9px; vertical-align: 1px; }
+.asks .rights { width: auto; min-width: 0; max-width: 100%; font-weight: 600; color: var(--ink); }
+/* What a second admin sees, who changes nothing */
+.flagged.calm { background: var(--tint); border-color: #d5d0f5; color: var(--ink); }
+.list tbody tr.still { cursor: default; background: none; }
 /* Four cards: in one row or two and two, never three and one */
 @media (min-width: 721px) and (max-width: 1200px) { .stats { grid-template-columns: 1fr 1fr; } }
 /* The dashboard: how far an open contribution is, who has not paid yet, and who has */
@@ -1925,12 +1929,13 @@ button.person:hover { background: var(--tint); }
   .list .quiet { font-size: 14px; color: var(--soft); }
   .list .acts-cell { position: absolute; top: 10px; right: 12px; }
   .list .acts > :nth-child(2) { display: none; } /* on a phone, Remove is on the profile, and Delete in the box that Edit opens */
-  .records .list tr, .payments .list tr { padding-right: 80px; }
+  .records .list tr, .payments .list tr:not(.still) { padding-right: 80px; }
   .profile { padding: 0 14px 18px; }
   .asks li { padding: 14px; }
   .asks .grow { flex-basis: 185px; } /* beside the face */
   .asks .row { width: 100%; margin: 0; }
   .asks .row .btn { flex: 1 1 auto; }
+  .asks .rights { flex: 1 1 100%; }
   .both { flex-direction: column; }
   .note { padding: 0 14px 12px; }
   .standing .space { height: 140px; }
@@ -1989,10 +1994,11 @@ button.person:hover { background: var(--tint); }
   const faceOf = p => (db.photos.has(p.id) ? faces.of(p.id, p.name) : face(p.name));
 
   /* ---------- Who may do what ---------- */
-  const [ADMIN, MAIN] = ['Admin', 'Main admin'];
+  const [FIRST, SECOND, MAIN] = ['First admin', 'Second admin', 'Main admin'];
   const roleOf = p => db.admins[p.id] || '';
-  const main = () => db.me.main;
-  const mayChange = p => db.me.main || p.id === db.me.id || !roleOf(p); /* admins leave each other's records alone */
+  const main = () => db.me.main, edits = () => db.me.edits !== false; /* a second admin sees everything and changes nothing. The script refuses it too. */
+  const mayChange = p => edits() && (main() || p.id === db.me.id || !roleOf(p)); /* admins leave each other's records alone */
+  const whyNot = name => (edits() ? name + ' is an admin. Only a main admin can change this record.' : 'You can see this record, but not change it.');
   const mayRemove = p => allowed(p) && mayChange(p) && p.id !== db.me.id; /* nobody removes themselves */
 
   const UNPAID = '#f0a63a'; /* also people who see red and green alike can tell it from the green of Paid */
@@ -2001,6 +2007,7 @@ button.person:hover { background: var(--tint); }
   const tag = v => (v ? el('span', { class: 'tag ' + (COLOUR[v] || ['', ''])[1] }, v) : el('span', { class: 'soft' }, '-'));
   const button = (cls, name, text, onclick, more) => el('button', Object.assign({ class: 'btn ' + cls, type: 'button', onclick }, more), name && icon(name), text);
   const editing = (label, onclick, plain) => button('no-print', plain ? '' : 'edit', 'Edit', e => { e.stopPropagation(); onclick(); }, { 'aria-label': 'Edit ' + label }); /* in a row that opens something itself */
+  const viewing = p => button('no-print', 'eye', 'View', e => { e.stopPropagation(); go('person', p.id); }, { 'aria-label': 'View ' + p.name });
   const small = (name, label, onclick) => el('button', { type: 'button', title: label, 'aria-label': label, onclick: e => { e.stopPropagation(); onclick(); } }, icon(name));
   const position = p => (p.status === 'Employed' ? p.job : p.status === 'Self-employed' ? [p.trade && 'Self-employed: ' + p.trade, p.business].filter(Boolean)[0] : p.status === 'Student' && p.course ? p.course + ' student' : '') || '';
   const where = p => [p.town, p.region && (L.regions.includes(p.region) ? p.region + ' Region' : p.region), p.country].filter(Boolean).join(', ');
@@ -2048,8 +2055,8 @@ button.person:hover { background: var(--tint); }
   }
 
   /* ---------- Frame ---------- */
-  const MENU = [['dashboard', 'Dashboard', 'home'], ['records', 'Alumni Records', 'users'], ['approvals', 'Approvals', 'shield'], ['add', 'Add Alumni', 'adduser'], ['gifts', 'Contributions', 'money'], ['gallery', 'Gallery', 'image'],
-    ['reports', 'Reports & Analytics', 'chart'], ['engagement', 'Engagement', 'pulse'], ['settings', 'Settings', 'gear', true], ['admins', 'Admins', 'key', true]]; /* true: only for main admins */
+  const MENU = [['dashboard', 'Dashboard', 'home'], ['records', 'Alumni Records', 'users'], ['approvals', 'Approvals', 'shield'], ['add', 'Add Alumni', 'adduser', edits], ['gifts', 'Contributions', 'money'], ['gallery', 'Gallery', 'image'],
+    ['reports', 'Reports & Analytics', 'chart'], ['engagement', 'Engagement', 'pulse'], ['settings', 'Settings', 'gear', main], ['admins', 'Admins', 'key', main]]; /* the last one: who may open it */
   const toAnswer = () => db.waiting.length + db.requests.length;
   const whatWaits = () => [db.waiting.length > 0 && plural(db.waiting.length, 'new person', 'new people'), db.requests.length > 0 && plural(db.requests.length, 'forgotten password')].filter(Boolean).join(' and ');
   const schoolName = () => ofSchool(db.settings.school);
@@ -2057,7 +2064,7 @@ button.person:hover { background: var(--tint); }
     if (left) return;
     document.getElementById('side').replaceChildren(
       el('div', { class: 'side-brand' }, picture('logo'), BRAND, schoolName() && el('small', {}, schoolName())),
-      el('nav', { 'aria-label': 'Main menu' }, MENU.filter(m => !m[3] || main()).map(m => el('button', { type: 'button', 'aria-current': now.view === m[0] || (m[0] === 'records' && ['person', 'edit', 'removed'].includes(now.view)) ? 'page' : null, onclick: () => go(m[0]) }, icon(m[2]), m[1], m[0] === 'approvals' && toAnswer() > 0 && el('span', { class: 'count' }, num(toAnswer())))),
+      el('nav', { 'aria-label': 'Main menu' }, MENU.filter(m => !m[3] || m[3]()).map(m => el('button', { type: 'button', 'aria-current': now.view === m[0] || (m[0] === 'records' && ['person', 'edit', 'removed'].includes(now.view)) ? 'page' : null, onclick: () => go(m[0]) }, icon(m[2]), m[1], m[0] === 'approvals' && toAnswer() > 0 && el('span', { class: 'count' }, num(toAnswer())))),
         el('button', { class: 'out', type: 'button', onclick: () => goOut(false) }, icon('back'), 'Alumni page'), el('button', { type: 'button', onclick: () => goOut(true) }, icon('exit'), 'Sign out')),
       el('div', { class: 'side-pic' }, picture('school')));
   }
@@ -2077,7 +2084,7 @@ button.person:hover { background: var(--tint); }
     ], () => { if (news) call('staffSeen').then(t => { db.seen = t; drawHead(); }, () => {}); }) }, icon('bell'), sum > 0 && el('span', { class: 'count' }, sum > 99 ? '99+' : String(sum)));
     const name = db.me.name || 'Admin';
     const who = el('button', { class: 'who', type: 'button', 'aria-label': 'Menu for ' + name, onclick: () => dropDown(who, [
-      el('p', { class: 'soft' }, db.me.role),
+      el('p', { class: 'soft' }, db.me.role + (edits() ? '' : ', view only')),
       el('button', { type: 'button', onclick: () => goOut(false) }, icon('back'), 'Back to the alumni page'),
       home() && el('button', { type: 'button', onclick: () => copy(home(), 'Link to the alumni page copied') }, icon('copy'), 'Copy the link for alumni'),
       db.sheet && link(db.sheet, '', icon('sheet'), 'Open the Google Sheet'),
@@ -2158,7 +2165,7 @@ button.person:hover { background: var(--tint); }
   }
   function draw() {
     if (left) return;
-    if (db.at && !main() && MENU.some(m => m[3] && m[0] === now.view)) now = { view: 'dashboard', id: '' };
+    if (db.at && MENU.some(m => m[0] === now.view && m[3] && !m[3]())) now = { view: 'dashboard', id: '' };
     drawSide();
     if (!db.at) return; /* the records are still being opened, or could not be: what the page says about that stays */
     const tip = document.getElementById('tip');
@@ -2248,7 +2255,7 @@ button.person:hover { background: var(--tint); }
     return { f, each, paid, unpaid, left: total(unpaid, x => Math.max(0, each - x.sum)) };
   }
   /* Beside what somebody has given. If there are more payments, it asks which one. */
-  const editGiven = x => x.gifts.length > 0 && editing('what ' + x.name + ' has given', () => {
+  const editGiven = x => edits() && x.gifts.length > 0 && editing('what ' + x.name + ' has given', () => {
     if (x.gifts.length === 1) { giftForm(x.gifts[0]); return; }
     const box = popup('Payments of ' + x.name, el('div', { class: 'gift-form' }, giftList(x.gifts, () => box.close())), button('', '', 'Cancel', () => box.close()));
   }, true);
@@ -2267,10 +2274,10 @@ button.person:hover { background: var(--tint); }
     const side = (colour, title, list, line) => list.length > 0 && el('div', {}, el('h3', {}, el('span', { class: 'tag ' + colour }, title), ' ' + plural(list.length, 'person', 'people')), some(list, line));
     const lists = () => el('div', { class: 'payers' },
       side('orange', 'Not paid yet', unpaid, x => el('li', {}, person(x, x.sum > 0 && 'has given ' + cash(x.sum) + ' of ' + cash(each)),
-        el('div', { class: 'both' }, button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name }), editGiven(x)))),
+        edits() && el('div', { class: 'both' }, button('', 'plus', 'Payment', () => giftForm({ project: f.name, id: x.p.id, amount: Math.round((each - x.sum) * 100) / 100 }), { 'aria-label': 'Record a payment of ' + x.name }), editGiven(x)))),
       side('green', 'Paid', paid, x => el('li', {}, person(x), el('span', { class: 'gave' }, el('strong', {}, cash(x.sum)), el('span', { class: 'soft' }, dayText(x.last))), editGiven(x))));
     return el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, [!paid.length ? 'Nobody has paid yet' : !unpaid.length ? 'Everybody has paid' : num(paid.length) + ' of ' + num(all) + (paid.length === 1 ? ' has' : ' have') + ' paid', askedLine(f)].filter(Boolean).join(', '))),
-      el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each })), editing(f.name, () => fundForm(f))),
+      el('strong', { class: 'worth' }, cash(f.sum)), edits() && el('div', { class: 'row' }, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each })), editing(f.name, () => fundForm(f))),
       el('div', { class: 'track' }, fill), spread ? lists() : button('plain', 'users', 'Who has paid', e => e.currentTarget.replaceWith(lists())));
   }
   function dashboard() {
@@ -2278,8 +2285,8 @@ button.person:hover { background: var(--tint); }
     const stat = (colour, name, title, value, part, onclick) => el('button', { class: 'stat ' + colour, type: 'button', onclick }, icon(name), el('span', {}, el('span', { class: 'name' }, title), el('b', { style: sized(value) }, value), el('span', { class: 'part' }, part)));
     const projects = new Map();
     db.gifts.forEach(g => projects.set(g.project, (projects.get(g.project) || 0) + g.amount));
-    const board = el('section', { class: 'card going' }, el('div', { class: 'title' }, el('h2', {}, icon('hands'), 'Ongoing Contributions'), button('main', 'plus', 'Start a contribution', () => fundForm()), button('', '', 'See all', () => go('gifts'))),
-      going.length ? el('ul', { class: 'asks' }, going.map((g, i) => ongoing(g, i < 2))) : el('p', { class: 'note' }, 'None is open now. Start one for a funeral, a wedding, the welfare or a school project, and you see here who has paid and who has not.'));
+    const board = el('section', { class: 'card going' }, el('div', { class: 'title' }, el('h2', {}, icon('hands'), 'Ongoing Contributions'), edits() && button('main', 'plus', 'Start a contribution', () => fundForm()), button('', '', 'See all', () => go('gifts'))),
+      going.length ? el('ul', { class: 'asks' }, going.map((g, i) => ongoing(g, i < 2))) : el('p', { class: 'note' }, 'None is open now. ' + (edits() ? 'Start one for a funeral, a wedding, the welfare or a school project, and you see here' : 'When one is started, you see here') + ' who has paid and who has not.'));
     /* The side: how many have paid for each open contribution and how many have not, all to one scale; and who has work */
     const most = Math.max(1, ...going.map(g => Math.max(g.paid.length, g.unpaid.length))), work = byStatus(all), jobs = ['Employed', 'Self-employed', 'Unemployed'];
     const others = work.filter(r => r[1] && !jobs.includes(r[0])).map(r => (r[0] === 'Student' ? plural(r[1], 'student') : num(r[1]) + ' ' + r[0].toLowerCase()));
@@ -2289,14 +2296,15 @@ button.person:hover { background: var(--tint); }
     const workBars = n > 0 && el('section', { class: 'card work-bars' }, el('h2', {}, 'Employed and Unemployed'), standing(work.filter(r => jobs.includes(r[0])), { heads: true, open: status => openRecords({ status }) }),
       others.length > 0 && el('p', { class: 'soft' }, 'Also ' + others.join(', ') + '.'));
     return [
-      toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, 'Waiting for you: ' + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
+      !edits() && el('div', { class: 'flagged calm' }, icon('eye'), el('span', {}, 'You are a second admin: you can see everything here, but not change it.')),
+      toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, (edits() ? 'Waiting for you: ' : 'Waiting for a first admin: ') + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       el('div', { class: 'stats' },
         stat('green', 'money', 'Total Received', cash(total(db.gifts, g => g.amount)), 'from ' + plural(db.gifts.length, 'payment'), () => go('gifts')),
         stat('blue', 'hands', 'Ongoing Now', num(going.length), going.length ? cash(total(going, g => g.f.sum)) + ' received' : 'none is open now', () => go('gifts')),
         stat('amber', 'clock', 'Not Paid Yet', plural(owing.size, 'person', 'people'), left ? cash(left) + ' to come' : going.length ? 'for what is open now' : 'nothing is open now', () => board.scrollIntoView({ behavior: 'smooth' })),
         stat('purple', 'users', 'Total Alumni', num(n), db.waiting.length ? num(db.waiting.length) + ' more waiting' : 'in the group', () => openRecords({}))),
-      !n && el('div', { class: 'card empty' }, icon('users'), el('h2', {}, db.waiting.length ? 'Nobody has been approved yet' : 'Nobody has registered yet'), el('p', { style: 'margin:6px 0 16px' }, 'Share the registration link, or add people yourself.'),
-        el('div', { class: 'row', style: 'justify-content:center' }, home() && button('', 'copy', 'Copy the registration link', () => copy(joinLink(), 'Registration link copied')), button('main', 'plus', 'Add Alumni', () => go('add')))),
+      !n && el('div', { class: 'card empty' }, icon('users'), el('h2', {}, db.waiting.length ? 'Nobody has been approved yet' : 'Nobody has registered yet'), el('p', { style: 'margin:6px 0 16px' }, 'Share the registration link' + (edits() ? ', or add people yourself.' : '.')),
+        el('div', { class: 'row', style: 'justify-content:center' }, home() && button('', 'copy', 'Copy the registration link', () => copy(joinLink(), 'Registration link copied')), edits() && button('main', 'plus', 'Add Alumni', () => go('add')))),
       el('div', { class: 'sides' },
         el('div', { class: 'stack' }, board, el('section', { class: 'card received' }, el('h2', {}, 'Contributions Received'), projects.size ? lyingBars([...projects].sort((a, b) => b[1] - a[1]), cash, 5) : el('p', { class: 'soft' }, 'No payment has been recorded yet.'))),
         el('div', { class: 'stack' }, paidBars, workBars, n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
@@ -2342,7 +2350,7 @@ button.person:hover { background: var(--tint); }
       body.replaceChildren(...list.slice((page - 1) * size, page * size).map(p => el('tr', { onclick: () => go('person', p.id) },
         el('td', { class: 'no' }, faceOf(p)), el('td', { class: 'first' }, el('strong', {}, p.name), p.check && el('span', { class: 'tag orange', style: 'margin-left:8px' }, 'Check')),
         el('td', { class: 'quiet' }, p.phone), el('td', { class: 'quiet' }, p.year), el('td', {}, tag(p.marital)), el('td', {}, tag(p.status)), el('td', { class: 'quiet wide-only' }, position(p)),
-        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, mayChange(p) ? editing(p.name, () => go('edit', p.id)) : small('eye', 'View ' + p.name, () => go('person', p.id)), mayRemove(p) && small('bin', 'Remove ' + p.name, () => remove(p)))))));
+        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, mayChange(p) ? editing(p.name, () => go('edit', p.id)) : viewing(p), mayRemove(p) && small('bin', 'Remove ' + p.name, () => remove(p)))))));
       if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default;padding-left:14px' }, el('td', { colspan: 8, class: 'empty', style: 'width:100%' }, db.people.length ? 'Nobody matches. Try part of a name, or clear the filters.' : 'Nobody is in the register yet.')));
       const to = (n, label, text, off) => el('button', { type: 'button', 'aria-label': label, disabled: off, 'aria-current': text === String(page) ? 'page' : null, onclick: () => { page = n; fill(); } }, text || icon(n < page ? 'left' : 'right'));
       const shown = [...new Set([1, 2, 3, page - 1, page, page + 1, last].filter(n => n >= 1 && n <= last && (page > 3 ? n === 1 || n >= page - 1 : true)))].sort((a, b) => a - b);
@@ -2350,7 +2358,7 @@ button.person:hover { background: var(--tint); }
         last > 1 && el('div', {}, to(page - 1, 'Previous page', '', page === 1), shown.map((n, i) => [i > 0 && n - shown[i - 1] > 1 && el('span', { class: 'soft' }, '...'), to(n, 'Page ' + n, String(n))]), to(page + 1, 'Next page', '', page === last)) || '');
     };
     const node = el('section', { class: 'card records ' + (more ? 'open' : '') },
-      el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Alumni Records'), button('main', 'plus', 'Add Alumni', () => go('add')), button('', 'save', 'Export', () => exportPeople(found())), db.gone.length > 0 && button('', 'bin', 'Removed (' + num(db.gone.length) + ')', () => go('removed')), filters),
+      el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Alumni Records'), edits() && button('main', 'plus', 'Add Alumni', () => go('add')), button('', 'save', 'Export', () => exportPeople(found())), db.gone.length > 0 && button('', 'bin', 'Removed (' + num(db.gone.length) + ')', () => go('removed')), filters),
       el('div', { class: 'tools quick no-print' }, el('div', { class: 'box searchbox' }, icon('search'), typed),
         chooser('All Employment', L.statuses, filter.status, set('status')), chooser('All Marital Status', L.marital, filter.marital, set('marital'))),
       extra, el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, el('th', { class: 'no' }, el('span', { class: 'sr' }, 'Photo')), heads, el('th', { class: 'right' }, 'Actions'))), body), foot);
@@ -2453,7 +2461,7 @@ button.person:hover { background: var(--tint); }
     }, err => { past.textContent = err.message; });
     const number = dialable(p.phone), own = passwordLink(p), waits = p.access === 'Waiting';
     const employed = p.status === 'Employed', self = p.status === 'Self-employed';
-    const may = mayChange(p), notes = el('textarea', { class: 'in no-print', 'aria-label': 'Staff notes', maxlength: 1000, value: p.notes, readonly: !may });
+    const may = mayChange(p), notes = el('textarea', { class: 'in no-print', 'aria-label': 'Staff notes', maxlength: 1000, value: p.notes, readonly: !may, placeholder: may ? null : 'None.' });
     form = { isChanged: () => notes.value.trim() !== p.notes }; /* warns before a note is lost */
     const called = (name, tel) => { const n = dialable(tel); return [name, name && tel && el('br'), n ? el('a', { href: 'tel:+' + n }, tel) : tel].filter(Boolean); };
     const family = [['Marital Status', p.marital], p.marital === 'Married' && ['Spouse', called(p.spouse, p.spousePhone)], ['Children', p.children && p.children.split(', ').flatMap((name, i) => (i ? [el('br'), name] : [name]))], ['Father', p.father], ['Mother', p.mother], ['Next of Kin', called(p.kin, p.kinPhone)]];
@@ -2479,7 +2487,7 @@ button.person:hover { background: var(--tint); }
     return el('section', { class: 'card' },
       el('div', { class: 'title' }, el('button', { class: 'round no-print', type: 'button', 'aria-label': 'Back to the records', onclick: () => go('records') }, icon('back')), el('h2', {}, 'Alumni Profile'),
         el('div', { class: 'row no-print' }, may && button('', 'edit', 'Edit', () => go('edit', id)), mayRemove(p) && button('danger', 'bin', 'Remove', () => remove(p)), button('main', 'print', 'Print Profile', () => window.print()))),
-      el('div', { class: 'profile' }, printed(), !may && el('p', { class: 'soft no-print', style: 'padding-bottom:14px' }, 'This person is an admin. Only a main admin can change this record.'),
+      el('div', { class: 'profile' }, printed(), !may && el('p', { class: 'soft no-print', style: 'padding-bottom:14px' }, whyNot('This person')),
         el('div', { class: 'id-card' }, place, el('div', {}, el('h2', {}, p.name, el('span', { class: 'tag ' + (waits ? 'orange' : allowed(p) ? 'green' : 'red') }, waits ? 'Waiting' : allowed(p) ? 'Alumni' : 'Removed'), roleOf(p) && el('span', { class: 'tag violet' }, roleOf(p))), el('p', { class: 'id' }, 'ID ' + p.id),
           p.phone && el('p', { class: 'way' }, icon('phone'), number ? el('a', { href: 'tel:+' + number }, p.phone) : p.phone),
           p.email && el('p', { class: 'way' }, icon('mail'), el('a', { href: 'mailto:' + p.email }, p.email)),
@@ -2487,7 +2495,7 @@ button.person:hover { background: var(--tint); }
           el('div', { class: 'row no-print' }, number && link(whatsApp(number, waits || !allowed(p) || !home() ? hello(p) : askToUpdate(p)), 'btn', icon('chat'), 'WhatsApp'),
             own && !waits && allowed(p) && button('', 'copy', 'Copy password link', () => copy(own, 'Copied. This link lets ' + first(p) + ' choose a password. Send it to nobody else.')),
             db.me.main && !waits && allowed(p) && p.id !== db.me.id && button('', 'key', roleOf(p) ? 'Admin rights' : 'Make admin', () => adminForm(p)))),
-        waits && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('shield'), el('span', {}, 'Registered ' + ago(p.first) + ' and waiting for your approval.'), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))),
+        waits && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('shield'), el('span', {}, 'Registered ' + ago(p.first) + ' and waiting for ' + (may ? 'your approval.' : 'approval.')), may && [button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))]),
         !waits && !allowed(p) && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('lock'), el('span', {}, 'Removed from the group. This person cannot sign in, and other alumni do not see them.'), may && [button('danger', 'bin', 'Delete for good', () => erase(p)), button('main', 'check', 'Bring back', e => bringBack(e, p))]),
         p.check && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('alert'), el('span', {}, p.check), other(p) && button('', 'eye', 'Open the other record', () => go('person', other(p))), may && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))),
         el('div', { class: 'tabs no-print', role: 'tablist' }, tabs), boxes));
@@ -2510,7 +2518,7 @@ button.person:hover { background: var(--tint); }
   function edit(id) {
     const p = db.byId.get(id);
     if (!p) return gone();
-    if (!mayChange(p)) return el('div', { class: 'card empty' }, icon('lock'), el('p', { style: 'margin-bottom:14px' }, p.name + ' is an admin. Only a main admin can change this record.'), button('', 'back', 'Back', () => go('person', id)));
+    if (!mayChange(p)) return el('div', { class: 'card empty' }, icon('lock'), el('p', { style: 'margin-bottom:14px' }, whyNot(p.name)), button('', 'back', 'Back', () => go('person', id)));
     const place = el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the record');
     const show = photo => {
       if (now.view !== 'edit' || now.id !== id) return;
@@ -2544,12 +2552,12 @@ button.person:hover { background: var(--tint); }
     const of = r => db.byId.get(r.id), asked = db.requests.filter(of);
     const sheets = [
       part('adduser', 'New people (' + num(db.waiting.length) + ')', db.waiting.map(p => row(p, [about(p), el('div', { class: 'soft' }, 'Registered ' + ago(p.first)), p.check && el('div', { class: 'warn' }, icon('alert'), p.check)],
-        [button('', 'eye', 'View', () => go('person', p.id)), editing(p.name, () => go('edit', p.id)), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))])),
-      'Only admins can approve. Let in only people you know to be old students: they can then sign in and see the alumni list.', db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
+        [button('', 'eye', 'View', () => go('person', p.id)), edits() && [editing(p.name, () => go('edit', p.id)), button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))]])),
+      edits() ? 'Only admins can approve. Let in only people you know to be old students: they can then sign in and see the alumni list.' : 'You can see who is waiting. A first admin approves them.', edits() && db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
       part('chat', 'Approved: let them know', [...greet].map(id => db.byId.get(id)).filter(p => p && allowed(p)).map(p => row(p, about(p), tell(p, welcome(p)))), 'Nothing is sent by itself.', button('', 'check', 'Done', () => { greet.clear(); draw(); })),
       part('lock', 'Forgotten passwords (' + num(asked.length) + ')', asked.map(r => row(of(r), [about(of(r)), el('div', { class: 'soft' }, 'Asked ' + ago(r.at))],
-        mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => done(e, r))] : el('span', { class: 'soft' }, 'Only a main admin can answer this.'))),
-      'Each message holds a link that lets the person choose a new password. Send it only to the phone number or email shown here, because whoever opens it can sign in as that person.'),
+        mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => done(e, r))] : el('span', { class: 'soft' }, edits() ? 'Only a main admin can answer this.' : 'A first admin answers this.'))),
+      edits() && 'Each message holds a link that lets the person choose a new password. Send it only to the phone number or email shown here, because whoever opens it can sign in as that person.'),
     ].filter(Boolean);
     return sheets.length ? sheets : el('div', { class: 'card empty' }, icon('shield'), el('h2', {}, 'Nothing is waiting for you'), el('p', { style: 'margin-top:6px' }, 'New registrations and forgotten passwords appear here. Only admins see this page.'));
   }
@@ -2575,7 +2583,7 @@ button.person:hover { background: var(--tint); }
   const newest = gifts => [...gifts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.n - a.n));
   /* Some payments below each other, each with its own Edit. "close" shuts the box that they stand in. */
   const giftList = (gifts, close) => (gifts.length ? el('ul', { class: 'past gifts' }, newest(gifts).map(g => el('li', {}, el('div', {}, el('strong', {}, cash(g.amount)), ' to ' + g.project, el('div', { class: 'hint' }, dayText(g.date))),
-    editing('this payment', () => { if (close) close(); giftForm(g); })))) : el('p', { class: 'soft' }, 'None recorded.'));
+    edits() && editing('this payment', () => { if (close) close(); giftForm(g); })))) : el('p', { class: 'soft' }, 'None recorded.'));
   const amountBox = (id, value) => { const i = el('input', { class: 'in', id, type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: 15, value: value ? String(value) : '', onfocus: () => setTimeout(() => i.select()) }); return i; }; /* typing takes the place of what is there */
   const figure = input => Number(input.value.replace(/[,\s]/g, ''));
 
@@ -2660,33 +2668,33 @@ button.person:hover { background: var(--tint); }
     const set = key => v => { giftFilter[key] = v; fill(); };
     const fill = () => {
       const list = fit();
-      body.replaceChildren(...list.slice(0, most).map(g => el('tr', { onclick: () => giftForm(g) }, el('td', { class: 'first' }, el('strong', {}, g.who || 'No name'), g.year && el('span', { class: 'soft' }, ', ' + g.year)), el('td', { class: 'quiet' }, g.project), el('td', { class: 'quiet' }, dayText(g.date)),
+      body.replaceChildren(...list.slice(0, most).map(g => el('tr', edits() ? { onclick: () => giftForm(g) } : { class: 'still' }, el('td', { class: 'first' }, el('strong', {}, g.who || 'No name'), g.year && el('span', { class: 'soft' }, ', ' + g.year)), el('td', { class: 'quiet' }, g.project), el('td', { class: 'quiet' }, dayText(g.date)),
         el('td', { class: 'quiet wide-only' }, [g.paid, g.ref].filter(Boolean).join(', ')), el('td', { class: 'right' }, el('strong', {}, cash(g.amount))),
-        el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, editing('the payment of ' + (g.who || 'no name'), () => giftForm(g)), small('bin', 'Delete', () => removeGift(g)))))));
-      if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default' }, el('td', { colspan: 6, class: 'empty', style: 'width:100%' }, all.length ? 'Nothing matches.' : 'No payment has been recorded yet.')));
+        edits() && el('td', { class: 'acts-cell' }, el('div', { class: 'acts' }, editing('the payment of ' + (g.who || 'no name'), () => giftForm(g)), small('bin', 'Delete', () => removeGift(g)))))));
+      if (!list.length) body.replaceChildren(el('tr', { style: 'cursor:default' }, el('td', { colspan: edits() ? 6 : 5, class: 'empty', style: 'width:100%' }, all.length ? 'Nothing matches.' : 'No payment has been recorded yet.')));
       said.textContent = list.length ? plural(list.length, 'payment') + ', ' + cash(total(list, g => g.amount)) : '';
       moreButton.hidden = list.length <= most;
     };
     const { open, past } = tallied(), projects = [...new Set(all.map(g => g.project))].sort(), year = String(thisYear);
     if (!projects.includes(giftFilter.project)) giftFilter.project = ''; /* the heading was changed */
-    const row = (f, ...acts) => el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, fundLine(f))), el('strong', { class: 'worth' }, cash(f.sum)), el('div', { class: 'row' }, acts));
+    const row = (f, ...acts) => el('li', {}, fundFace(f), el('div', { class: 'grow' }, el('strong', {}, f.name), el('p', { class: 'soft' }, fundLine(f))), el('strong', { class: 'worth' }, cash(f.sum)), acts.some(Boolean) && el('div', { class: 'row' }, acts));
     const edit = f => editing(f.name, () => fundForm(f.n ? f : Object.assign({ from: f.name }, f))), older = el('ul', { class: 'asks' });
     const moreOlder = button('plain', '', 'Show all ' + num(past.length), () => { moreOlder.remove(); showOlder(past); });
-    const showOlder = list => older.replaceChildren(...list.map(f => row(f, button('', '', 'Open again', e => openFund(e, f)), edit(f))));
+    const showOlder = list => older.replaceChildren(...list.map(f => row(f, edits() && button('', '', 'Open again', e => openFund(e, f)), edits() && edit(f))));
     showOlder(past.slice(0, 5));
     const stat = (colour, name, title, value) => el('div', { class: 'stat ' + colour }, icon(name), el('span', {}, el('span', { class: 'name' }, title), el('b', { style: sized(value) }, value)));
     const node = [
       el('div', { class: 'stats' }, stat('green', 'money', 'Total Received', cash(total(all, g => g.amount))), stat('blue', 'calendar', 'Received in ' + year, cash(total(all.filter(g => g.date.startsWith(year)), g => g.amount))),
         stat('purple', 'hands', 'Contributions', num(open.length + past.length)), stat('amber', 'clock', 'Open Now', num(open.length))),
-      el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('hands'), 'Contributions'), button('main', 'plus', 'Start a contribution', () => fundForm())),
+      el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('hands'), 'Contributions'), edits() && button('main', 'plus', 'Start a contribution', () => fundForm())),
         el('p', { class: 'note' }, (db.settings.showGifts ? 'Members see what is open now, and what they have paid themselves.' : 'Members see only what they have paid themselves. Under Settings you can also show them what is open.') + ' The totals and who has paid are for admins only.'),
-        open.length ? el('ul', { class: 'asks' }, open.map(f => row(f, button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each })), button('', 'chat', 'Share', () => shareFund(f)), edit(f), button('', 'check', 'Finish', () => finishFund(f)))))
-          : el('p', { class: 'note' }, 'None is open now. Start one for a funeral, a wedding, the welfare or a school project, and everybody sees it when they sign in.'),
+        open.length ? el('ul', { class: 'asks' }, open.map(f => row(f, edits() && button('main', 'plus', 'Record payment', () => giftForm({ project: f.name, amount: f.each })), button('', 'chat', 'Share', () => shareFund(f)), edits() && [edit(f), button('', 'check', 'Finish', () => finishFund(f))])))
+          : el('p', { class: 'note' }, 'None is open now.' + (edits() ? ' Start one for a funeral, a wedding, the welfare or a school project, and everybody sees it when they sign in.' : '')),
         past.length > 0 && [el('h3', { class: 'earlier' }, 'Earlier contributions'), older, past.length > 5 && el('div', { class: 'pager' }, moreOlder)]),
-      el('section', { class: 'card payments' }, el('div', { class: 'title' }, el('h2', {}, icon('money'), 'Payments'), button('main', 'plus', 'Record payment', () => giftForm()),
+      el('section', { class: 'card payments' }, el('div', { class: 'title' }, el('h2', {}, icon('money'), 'Payments'), edits() && button('main', 'plus', 'Record payment', () => giftForm()),
         button('', 'save', 'Export', () => { const list = fit(); exportFile(BRAND + ' contributions', [['Date', 'Contributor', 'Alumni ID', 'Year group', 'Contribution', 'Amount (GHS)', 'Paid by', 'Receipt or reference', 'Notes']].concat(list.map(g => [g.date, g.who, g.id, g.year, g.project, g.amount, g.paid, g.ref, g.notes]))); toast('Exported ' + plural(list.length, 'payment')); })),
         el('div', { class: 'tools' }, el('div', { class: 'box searchbox' }, icon('search'), typed), chooser('All Headings', projects, giftFilter.project, set('project')), chooser('All Years', [...new Set(all.map(g => g.date.slice(0, 4)).filter(Boolean))].sort().reverse(), giftFilter.year, set('year'))),
-        el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, [['Contributor'], ['Contribution'], ['Date'], ['Paid by', 'wide-only'], ['Amount', 'right'], ['Actions', 'right']].map(h => el('th', { class: h[1] }, h[0])))), body),
+        el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, [['Contributor'], ['Contribution'], ['Date'], ['Paid by', 'wide-only'], ['Amount', 'right'], edits() && ['Actions', 'right']].filter(Boolean).map(h => el('th', { class: h[1] }, h[0])))), body),
         el('div', { class: 'pager' }, said, moreButton)),
     ];
     fill();
@@ -2786,9 +2794,9 @@ button.person:hover { background: var(--tint); }
     };
     const show = got => {
       const list = got.map(p => p.slice(0, 4).concat((db.byId.get(p[4]) || {}).name || []));
-      place.replaceChildren(card(button('main', 'plus', 'Add pictures or videos', () => pictureForm(list, little, film => call('staffVideoStart', film), sent => call('staffPicture', sent), show)),
-        el('p', { class: 'note' }, (list.length ? inGallery(list) + '. ' : 'Nothing here yet. ') + 'Everybody who signs in sees them and can add more. Only admins change the headings and delete.'),
-        list.length > 0 && gallery(list, little, id => call('staffLarge', id), (id, n) => call('staffVideo', id, n), (p, close) => [editing('the heading', () => heading([p], list, close)), drop(p, close)], some => editing('this heading', () => heading(some, list)))));
+      place.replaceChildren(card(edits() && button('main', 'plus', 'Add pictures or videos', () => pictureForm(list, little, film => call('staffVideoStart', film), sent => call('staffPicture', sent), show)),
+        el('p', { class: 'note' }, (list.length ? inGallery(list) + '. ' : 'Nothing here yet. ') + 'Everybody who signs in sees them and can add more' + (edits() ? '. Only admins change the headings and delete.' : ' on the alumni page.')),
+        list.length > 0 && gallery(list, little, id => call('staffLarge', id), (id, n) => call('staffVideo', id, n), edits() && ((p, close) => [editing('the heading', () => heading([p], list, close)), drop(p, close)]), edits() && (some => editing('this heading', () => heading(some, list))))));
     };
     call('staffGallery').then(show, err => place.replaceChildren(card(null, el('p', { class: 'empty' }, err.message))));
     return place;
@@ -2854,14 +2862,14 @@ button.person:hover { background: var(--tint); }
       const body = el('tbody'), more = el('div', { class: 'more' }, button('', '', 'Show more', () => { long[1] += 100; fill(); }));
       const fill = () => { body.append(...list.slice(body.children.length, long[1]).map(row)); more.hidden = list.length <= long[1]; };
       fill();
-      return el('section', { class: 'card' }, list.length ? [el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, heads.map((h, i) => el('th', { class: i === heads.length - 1 ? 'right' : '' }, h)))), body), more] : el('div', { class: 'empty' }, none));
+      return el('section', { class: 'card' }, list.length ? [el('table', { class: 'table list' }, el('thead', {}, el('tr', {}, heads.map(h => el('th', { class: ['Invite', 'Contact', 'Actions'].includes(h) ? 'right' : '' }, h)))), body), more] : el('div', { class: 'empty' }, none));
     };
     const chat = (p, text) => { const n = dialable(p.phone); return n && link(whatsApp(n, text), 'btn', icon('chat'), 'WhatsApp'); };
     const stop = kids => el('div', { class: 'row', style: 'justify-content:flex-end', onclick: e => e.stopPropagation() }, kids);
-    const line = (p, cells, acts) => el('tr', { onclick: () => go('person', p.id) }, el('td', { class: 'first' }, el('strong', {}, p.name), p.year && el('span', { class: 'soft' }, ', ' + p.year)), cells.map(c => el('td', { class: 'quiet' }, c)), el('td', {}, stop(acts)));
+    const line = (p, cells, acts) => el('tr', { onclick: () => go('person', p.id) }, el('td', { class: 'first' }, el('strong', {}, p.name), p.year && el('span', { class: 'soft' }, ', ' + p.year)), cells.map(c => el('td', { class: 'quiet' }, c)), acts && el('td', {}, stop(acts)));
     const body = {
-      invite: () => [el('p', { class: 'soft' }, 'These people are in the records but cannot sign in yet. Each message holds a personal link that lets the person choose a password.'),
-        table(['Name', 'Phone', 'Email', 'Invite'], without, p => line(p, [p.phone, p.email], passwordLink(p) ? tell(p, invite(p)) : []), 'Everybody has chosen a password.')],
+      invite: () => [el('p', { class: 'soft' }, 'These people are in the records but cannot sign in yet. ' + (edits() ? 'Each message holds a personal link that lets the person choose a password.' : 'A first admin can send them a link to choose a password.')),
+        table(['Name', 'Phone', 'Email', edits() && 'Invite'].filter(Boolean), without, p => line(p, [p.phone, p.email], edits() && (passwordLink(p) ? tell(p, invite(p)) : [])), 'Everybody has chosen a password.')],
       due: () => [el('p', { class: 'soft' }, 'These people have not confirmed their details for ' + plural(db.settings.dueMonths, 'month') + ' or more. WhatsApp opens with a message that asks them to check.'),
         table(['Name', 'Phone', 'Last updated', 'Last contacted', 'Contact'], due, p => line(p, [p.phone, dateText(new Date(p.updated)), dayText(p.contacted) || 'Never'], [chat(p, askToUpdate(p)), mayChange(p) && p.contacted !== today() && button('', 'check', 'Contacted', e => saveBits(e, p, { contacted: today() }, 'Saved'))]), 'Nobody is due for an update.')],
       check: () => table(['Name', 'What to check', 'Actions'], odd, p => line(p, [p.check], [other(p) && button('', 'eye', 'Other record', () => go('person', other(p))), mayChange(p) && editing(p.name, () => go('edit', p.id)), mayChange(p) && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))]), 'Nothing needs checking.'),
@@ -2906,22 +2914,41 @@ button.person:hover { background: var(--tint); }
   }
 
   /* ---------- Admins ---------- */
-  const MAY = { [ADMIN]: 'Sees all the records with every detail, adds, changes and removes people, approves new ones, records contributions and looks after the gallery.', [MAIN]: 'All of that, and also makes other people admins and changes the settings.' };
-  const adminMessage = p => hello(p) + 'You are now an admin of the alumni records. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin.');
+  const MAY = { [FIRST]: 'Can view and edit: sees every detail, adds, changes and removes people, approves new ones, records contributions and looks after the gallery.', [SECOND]: 'Can only view: sees every detail of everybody and all the money, but cannot change anything.',
+    [MAIN]: 'Can view and edit like a first admin, and also chooses the admins and changes the settings.' }, RIGHTS = Object.keys(MAY), SHORT = { [FIRST]: 'view and edit', [SECOND]: 'view only', [MAIN]: 'full control' };
+  const kindOf = p => 'a ' + roleOf(p).toLowerCase(), changed = p => toast(p.name + ' is now ' + kindOf(p) + ': ' + SHORT[roleOf(p)]);
+  const adminMessage = p => hello(p) + 'You are now ' + kindOf(p) + ' of the alumni records' + ({ [FIRST]: ': you can see and change them', [SECOND]: ': you can see everything, but not change it' }[roleOf(p)] || '') + '. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin.');
   const refresh = () => { if (!form || !form.isChanged()) draw(); }; /* a note that is still being written stays */
 
   function admins() {
-    const list = Object.keys(db.admins).map(id => db.byId.get(id)).filter(Boolean).sort((a, b) => (roleOf(a) !== roleOf(b) ? (roleOf(a) === MAIN ? -1 : 1) : a.name < b.name ? -1 : 1));
-    const row = p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'tag ' + (roleOf(p) === MAIN ? 'violet' : 'blue') }, roleOf(p)), p.id === db.me.id && el('span', { class: 'tag' }, 'You'),
+    const place = p => [MAIN, FIRST, SECOND].indexOf(roleOf(p));
+    const list = Object.keys(db.admins).map(id => db.byId.get(id)).filter(Boolean).sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name));
+    const row = p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), p.id === db.me.id && [el('span', { class: 'tag violet' }, roleOf(p)), el('span', { class: 'tag' }, 'You')],
       el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
-    p.id !== db.me.id && el('div', { class: 'row' }, button('', 'chat', 'Message', () => tellAdmin(p)), button('', 'edit', 'Change rights', () => adminForm(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
+    p.id !== db.me.id && el('div', { class: 'row' }, rightsBox(p), button('', 'chat', 'Message', () => tellAdmin(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
     return [
       el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins')),
-        el('p', { class: 'note' }, 'Admins sign in on the alumni page like everybody else. They see one more button there, Admin, which opens this page.'),
+        el('p', { class: 'note' }, (list.some(p => p.id !== db.me.id) ? 'Choose beside each name what that admin may do: it counts at once. They' : 'Nobody else is an admin yet: choose somebody from the members below. Admins') + ' sign in on the alumni page like everybody else, and press Admin there.'),
         list.length ? el('ul', { class: 'asks' }, list.map(row)) : el('p', { class: 'empty' }, 'Nobody has been made an admin yet.')),
       members(),
-      el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', [ADMIN, MAIN].map(role => [role, MAY[role]]))),
+      el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', RIGHTS.map(role => [role, MAY[role]]))),
     ];
+  }
+
+  /* What an admin may do, in a list to choose from. It is kept at once. It asks first for a main admin, who can take the rights of everybody else away. */
+  function rightsBox(p) {
+    const had = roleOf(p), box = el('select', { class: 'in rights', 'aria-label': 'What ' + p.name + ' may do' }, RIGHTS.map(role => el('option', { value: role }, role + ': ' + SHORT[role])));
+    box.value = had;
+    box.onchange = async () => {
+      const role = box.value, keep = async () => { db.admins = await call('staffAdmin', { id: p.id, role }); };
+      let kept = role !== MAIN;
+      box.disabled = true;
+      try { if (kept) await keep(); else kept = await ask('Make ' + p.name + ' a main admin?', 'They can then also choose the admins, change the settings, and take away your own rights.', 'Make main admin', keep, true); } catch (err) { toast(err.message, true); kept = false; }
+      if (kept) { changed(p); refresh(); return; }
+      box.value = had;
+      box.disabled = false;
+    };
+    return box;
   }
 
   /* Everybody who could be made an admin, each with a button */
@@ -2939,7 +2966,7 @@ button.person:hover { background: var(--tint); }
       moreButton.parentNode.hidden = hits.length <= most;
     };
     const node = el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('users'), 'Members (' + num(all.length) + ')'), all.length > 0 && el('div', { class: 'box searchbox' }, icon('search'), typed)),
-      el('p', { class: 'note' }, 'Press Make admin beside somebody you trust. Only a main admin sees this page.'), list, none, el('div', { class: 'more' }, moreButton));
+      el('p', { class: 'note' }, 'Press Make admin beside somebody you trust, and choose what they may do. Only a main admin sees this page.'), list, none, el('div', { class: 'more' }, moreButton));
     fill();
     return node;
   }
@@ -2947,25 +2974,26 @@ button.person:hover { background: var(--tint); }
   /* Makes somebody an admin, or changes the rights of one */
   function adminForm(p) {
     const had = roleOf(p), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true });
-    const kinds = [ADMIN, MAIN].map(role => el('input', { type: 'radio', name: 'a-role', value: role, checked: role === (had || ADMIN) }));
+    const kinds = RIGHTS.map(role => el('input', { type: 'radio', name: 'a-role', value: role, checked: role === had }));
     const save = button('main', 'check', had ? 'Save' : 'Make admin', async () => {
-      const role = kinds.find(k => k.checked).value;
+      const role = kinds.filter(k => k.checked).map(k => k.value)[0];
       wrong.hidden = true;
       try {
+        if (!role) throw new Error('Please choose what this admin may do.');
         db.admins = await busy(save, () => call('staffAdmin', { id: p.id, role }));
         box.close();
         refresh();
-        if (had) toast(p.name + ': ' + role); else tellAdmin(p, true);
+        if (had) changed(p); else tellAdmin(p, true);
       } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
     });
     const box = popup(had ? 'Rights of ' + p.name : 'Make ' + p.name + ' an Admin', el('div', { class: 'gift-form' }, el('div', { class: 'grid' },
       el('fieldset', { class: 'field whole' }, el('legend', {}, 'Rights'), el('div', { class: 'choices tall' }, kinds.map(k => el('label', { class: 'choice' }, k, el('span', {}, k.value, el('span', { class: 'soft' }, MAY[k.value]))))))),
-    !had && el('p', { class: 'hint', style: 'margin-top:14px' }, 'Choose somebody you trust: an admin sees everything about everybody, and all the money.'), wrong), [button('', '', 'Cancel', () => box.close()), save]);
+    !had && el('p', { class: 'hint', style: 'margin-top:14px' }, 'Choose somebody you trust: every admin sees everything about everybody, and all the money.'), wrong), [button('', '', 'Cancel', () => box.close()), save]);
   }
 
   function tellAdmin(p, fresh) {
     const text = adminMessage(p);
-    const box = popup(fresh ? p.name + ' is an admin now' : 'Message to ' + p.name, [
+    const box = popup(fresh ? p.name + ' is ' + kindOf(p) + ' now' : 'Message to ' + p.name, [
       el('p', { class: 'say' }, 'Nothing is sent by itself. ' + (hasPassword(p) ? 'This message says how to open the admin page.' : first(p) + ' has no password yet. This message holds a personal link to choose one, so send it to nobody else.')),
       el('p', { class: 'letter' }, text), el('div', { class: 'row under-letter' }, tell(p, text))], button('main', '', 'Done', () => box.close()));
   }
