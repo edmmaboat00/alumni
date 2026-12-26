@@ -1,9 +1,9 @@
-# BOSTECH ALUMNI: the pages for alumni and for admins
+# BOTSTECH ALUMNI: the pages for alumni and for admins
 
 Connecting graduates. Tracking success. Building futures.
 
 - `index.html` is the page where everybody signs in, at https://eboatapps.com/alumni/
-- `admin/index.html` is the admin page behind it. It opens for admins only, after they type their password again.
+- `admin/index.html` is the admin page behind it. It opens for admins only, with a code from their phone.
 
 Both are made by a small program, so they should not be edited by hand.
 

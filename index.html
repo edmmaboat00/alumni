@@ -4,24 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XpbvR1OobajLtEfVx1XkP/mVG+ltS2zhi3OzZ1zKC8M=' 'sha256-80xHfGNmhPey2wpYvpiv6cmHh6YIk1fR1F9JVSYMzQY=' 'sha256-1Q39A5MCaKOZndyMpxss5Fjd/Go7C9ceWI9MNHhjXiA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+KUztlifg7WKyPEaTjO4o0eLm2H26UsVjX1Sw3dz+jk=' 'sha256-4AmklVZFNbHi891kOvq1Bi6zN02FIaN7Tz14ABvu22w=' 'sha256-1BYaFkylMsgxpbc3yrf9mmtte3kkvh9ewyxyd1FWq6w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="version" content="50da98a8be74">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="BOSTECH ALUMNI">
+<meta property="og:title" content="BOTSTECH ALUMNI">
 <meta property="og:description" content="Connecting graduates. Tracking success. Building futures.">
 <meta property="og:url" content="https://eboatapps.com/alumni/">
-<meta property="og:image" content="https://eboatapps.com/alumni/share.jpg">
+<meta property="og:image" content="https://eboatapps.com/alumni/share.jpg?17d21716">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<title>BOSTECH ALUMNI</title>
+<title>BOTSTECH ALUMNI</title>
 <script>(function helper(SCRIPT, SAVED, ADMIN) {
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
   const film = (name, args) => (name === 'publicAdminAsk' ? args[1] : name).endsWith('Video'); /* a part of a video is heavy, and gets more time */
   const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(film(name, args) ? 240000 : 60000) : undefined }).then(r => r.json());
   /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
-  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Video|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Video|Seen)$/.test(args[1]));
+  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Video|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Video|Seen|CodeStart)$/.test(args[1]));
   const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !again(name, args)) throw err; return send(name, args); });
   const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
   const address = (params, hash) => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : '') + (hash ? '#' + hash : ''); };
@@ -33,13 +34,15 @@
   } } };
   if (ADMIN) { window.ALUMNI_DATA = SAVED; return; } /* what can change comes along when an admin signs in */
   const q = new URLSearchParams(location.search), key = q.get('u') || '';
+  /* What this same version of the page heard from the script the last time. An older page may have kept an old name. */
+  const mark = document.querySelector('meta[name=version]').content;
   let known = SAVED;
-  try { known = JSON.parse(localStorage.getItem('alumni-school')) || SAVED; } catch (err) { /* storage is off */ }
-  if (known.salt !== SAVED.salt || String(known.lists.formKeys) !== String(SAVED.lists.formKeys)) known = SAVED; /* kept by an older page */
+  try { const [by, kept] = JSON.parse(localStorage.getItem('alumni-school')); if (by === mark) known = kept; } catch (err) { /* nothing is kept, or storage is off */ }
+  if (known.salt !== SAVED.salt || String(known.lists.formKeys) !== String(SAVED.lists.formKeys)) known = SAVED;
   window.ALUMNI_START = { page: ['join', 'forgot'].includes(q.get('page')) ? q.get('page') : 'home', key: /^[\w-]{40}$/.test(key) ? key : '' };
   window.ALUMNI_DATA = known;
-  window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify(latest)); } catch (err) { /* storage is off */ } };
-})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, false);</script>
+  window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify([mark, latest])); } catch (err) { /* storage is off */ } };
+})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOTSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, false);</script>
 <style>
 /* The look shared by the public page and the staff page. Change the colours here. */
 :root {
@@ -292,6 +295,8 @@ button.stat:hover { filter: brightness(1.06); }
 #toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); }
 #toast div { padding: 12px 20px; background: #15133f; color: #fff; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 24px rgba(21, 19, 63, .3); }
 #toast .bad { background: #8f1a20; }
+#newer { position: fixed; z-index: 49; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); padding: 9px 9px 9px 18px; background: #15133f; color: #fff; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 24px rgba(21, 19, 63, .3); }
+#newer .btn { border-color: #fff; }
 dialog { width: min(560px, calc(100vw - 28px)); max-width: none; max-height: calc(100vh - 40px); padding: 0; border: 0; border-radius: 16px; color: inherit; box-shadow: 0 24px 60px rgba(21, 19, 63, .35); }
 dialog::backdrop { background: rgba(21, 19, 63, .5); }
 dialog h2 { padding: 20px 24px 0; font-size: 20px; }
@@ -350,6 +355,7 @@ button.to-play:hover { background: #35148a; }
   .gate-pic { position: absolute; right: 0; bottom: 0; width: 78%; opacity: .42; }
   .gate-main { position: relative; margin-top: -58px; padding: 0 14px 30px; gap: 18px; }
   .gate-card { max-width: 520px; padding: 26px 20px 24px; }
+  .in-box { max-width: none; padding: 0 16px; }
   .gate-card h1 { font-size: 25px; }
 }
 @media (max-width: 720px) {
@@ -406,7 +412,7 @@ button.to-play:hover { background: #35148a; }
 /* Tools shared by both pages. Whatever people type is always added as text, never as HTML. */
 
 /* The name of the system, and the words under it. Code.gs holds the same name. */
-const BRAND = 'BOSTECH ALUMNI', MOTTO = ['Connecting graduates.', 'Tracking success.', 'Building futures.'];
+const BRAND = 'BOTSTECH ALUMNI', MOTTO = ['Connecting graduates.', 'Tracking success.', 'Building futures.'];
 
 const ICONS = {
   home: '<path d="M3 11.5 12 3.5l9 8"/><path d="M5.2 9.6V20.5h4.6v-6h4.4v6h4.6V9.6"/>',
@@ -559,7 +565,7 @@ function album(ask, draw = face, most = 60) {
 function call(name, ...args) {
   return new Promise((done, fail) => {
     google.script.run
-      .withSuccessHandler(r => (r && r.error ? fail(Object.assign(new Error(r.error), { signIn: r.signIn })) : done(r ? r.ok : undefined)))
+      .withSuccessHandler(r => (r && r.error ? fail(Object.assign(new Error(r.error), { signIn: r.signIn, shut: r.shut })) : done(r ? r.ok : undefined)))
       .withFailureHandler(() => fail(new Error(navigator.onLine === false ? 'You are offline. Check your connection and try again.' : 'The connection to Google failed. Please try again, or reload the page.')))[name](...args);
   });
 }
@@ -660,6 +666,11 @@ const proofs = () => STORES.map(name => { try { return window[name].getItem(SIGN
 const proof = () => proofs().find(Boolean) || '';
 const keepProof = (token, long) => STORES.forEach((name, i) => { try { if (token && (i === 1) === Boolean(long)) window[name].setItem(SIGNED_IN, token); else window[name].removeItem(SIGNED_IN); } catch (err) { /* storage is off: signing in then lasts until the page is closed */ } });
 
+/* The phones and computers where an admin has given the code from the app. Each keeps a note, which the script checks at the next sign-in. */
+const KNOWN = 'alumni-known';
+const knownHere = () => { try { return [].concat(JSON.parse(localStorage.getItem(KNOWN)) || []); } catch (err) { return []; } };
+const keepKnown = note => { try { localStorage.setItem(KNOWN, JSON.stringify([note].concat(knownHere().filter(n => n !== note)).slice(0, 5))); } catch (err) { /* storage is off: the code is asked for each time */ } };
+
 /* ---------- Passwords ---------- */
 
 /* What is sent is this slow scramble. The password itself never leaves the browser. */
@@ -711,7 +722,34 @@ function afterBack(same) {
   const show = on => { document.documentElement.style.visibility = on ? '' : 'hidden'; };
   addEventListener('pagehide', () => show(false));
   addEventListener('pageshow', e => { if (e.persisted && !same()) location.reload(); else show(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && same()) show(true); }); /* back from an app that this page has opened */
 }
+
+/* ---------- A newer version of the page ----------
+   A page that stays open, or that the browser has kept, can be older than the script it talks to. The file version.txt beside each page
+   holds the mark of the newest one. The page looks there when it opens, when somebody comes back to it, and every 10 minutes. It then loads
+   itself again if nothing is open or typed, and never while somebody is reading: a line at the bottom offers it instead. */
+const MARK = (document.querySelector('meta[name=version]') || { content: '' }).content, NEWER = 'alumni-newer';
+let looked = 0;
+async function newerPage(reading) {
+  if (!MARK || document.hidden || Date.now() - looked < 60000) return;
+  looked = Date.now();
+  let mark = '', was = '', at = 0;
+  try {
+    const r = await fetch('version.txt', { cache: 'no-store', credentials: 'omit' });
+    if (r.ok) mark = (await r.text()).trim();
+    [was, at] = (sessionStorage.getItem(NEWER) || ' 0').split(' ');
+  } catch (err) { return; } /* offline, or storage is off */
+  if (!/^[0-9a-f]{12}$/.test(mark) || mark === MARK) return;
+  if (was === mark && Date.now() - at < 10 * 60000) return; /* it has just been loaded again and is still the old one: the net needs a little longer */
+  const load = () => { sessionStorage.setItem(NEWER, mark + ' ' + Date.now()); location.reload(); };
+  const typed = [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea, select')].some(i => i.value && !i.readOnly);
+  if (!reading && !typed && !document.querySelector('dialog[open], .btn .spin')) { load(); return; }
+  if (!document.getElementById('newer')) document.body.append(el('div', { id: 'newer', role: 'status' }, 'There is a newer version of this page.', el('button', { class: 'btn', type: 'button', onclick: load }, 'Load it')));
+}
+document.addEventListener('visibilitychange', () => newerPage());
+setInterval(() => newerPage(true), 10 * 60000);
+newerPage();
 
 /* A form with one button. "send" does the work. Its "gap" gives back [box, message] when an answer is missing, and "again" makes ready for another try. */
 function gateForm(name, said, send, ...kids) {
@@ -1852,7 +1890,7 @@ function twoCopies(img, w, h) {
   function signIn(said) {
     const stay = el('input', { type: 'checkbox' });
     gate('Sign in', 'For members and admins. Use the phone number or email you registered with.',
-      signInForm(said, DATA.salt, async typed => enter(await call('publicSignIn', Object.assign(typed, { keep: stay.checked })), stay.checked),
+      signInForm(said, DATA.salt, async typed => enter(await call('publicSignIn', Object.assign(typed, { keep: stay.checked, known: knownHere() })), stay.checked),
         el('label', { class: 'agree' }, stay, 'Keep me signed in'), el('button', { class: 'as-link', type: 'button', onclick: () => visit('forgot') }, 'Forgot your password?')),
       DATA.open ? [el('p', { class: 'or' }, 'New here?'), button('', 'Create your account', () => visit('join'), 'adduser')] : el('p', { class: 'or' }, 'Registration is closed at the moment'));
   }
@@ -1875,7 +1913,7 @@ function twoCopies(img, w, h) {
     call('publicInvite', key).then(p => {
       const two = twoPasswords([p.name]);
       const send = async () => {
-        const r = await call('publicChoose', { key, secret: await scramble(two.a.input.value, DATA.salt) });
+        const r = await call('publicChoose', { key, secret: await scramble(two.a.input.value, DATA.salt), known: knownHere() });
         if (r.token) { enter(r); toast('Your password is saved. You are signed in.'); } else gate('Your password is saved', 'The school has not approved your registration yet. You can sign in as soon as it does.', backToSignIn());
       };
       send.gap = two.gap;

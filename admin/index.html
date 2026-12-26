@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-peKFxPhxigoeakWrpqHv5pdq1K+hq+Bvs9Yi5lGsWmY=' 'sha256-80xHfGNmhPey2wpYvpiv6cmHh6YIk1fR1F9JVSYMzQY=' 'sha256-ZyTI5etkOKsMIRnYLgCqDJcFzrBxFP820nC8JNM1+Lg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dWQCzbVIHcXaiHijaUQoVV0ipOCjBdN1rbV9FP+vdKM=' 'sha256-4AmklVZFNbHi891kOvq1Bi6zN02FIaN7Tz14ABvu22w=' 'sha256-OEEVntAQodg25QUkQtEw0rWrGKwZju/PWZERmzaDklY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="version" content="8ba7582f5dfe">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icon.png">
-<title>BOSTECH ALUMNI: admin</title>
+<title>BOTSTECH ALUMNI: admin</title>
 <script>(function helper(SCRIPT, SAVED, ADMIN) {
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
   const film = (name, args) => (name === 'publicAdminAsk' ? args[1] : name).endsWith('Video'); /* a part of a video is heavy, and gets more time */
   const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(film(name, args) ? 240000 : 60000) : undefined }).then(r => r.json());
   /* A weak signal drops a connection now and then. A question that changes nothing is then asked once more; a registration never is. */
-  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Video|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Video|Seen)$/.test(args[1]));
+  const again = (name, args) => /^public(Start|Home|Person|Faces|Gallery|Small|Large|Video|Invite|SignIn|AdminSignIn)$/.test(name) || (name === 'publicAdminAsk' && /^staff(Load|Person|Faces|Gallery|Small|Large|Video|Seen|CodeStart)$/.test(args[1]));
   const ask = (name, args) => send(name, args).catch(err => { if (err.name === 'TimeoutError' || !again(name, args)) throw err; return send(name, args); });
   const run = (good, bad) => new Proxy({}, { get: (_, name) => (name === 'withSuccessHandler' ? f => run(f, bad) : name === 'withFailureHandler' ? f => run(good, f) : (...args) => { ask(name, args).then(good, bad); }) });
   const address = (params, hash) => { const q = params ? new URLSearchParams(params).toString() : location.search.slice(1); return location.pathname + (q ? '?' + q : '') + (hash ? '#' + hash : ''); };
@@ -27,13 +28,15 @@
   } } };
   if (ADMIN) { window.ALUMNI_DATA = SAVED; return; } /* what can change comes along when an admin signs in */
   const q = new URLSearchParams(location.search), key = q.get('u') || '';
+  /* What this same version of the page heard from the script the last time. An older page may have kept an old name. */
+  const mark = document.querySelector('meta[name=version]').content;
   let known = SAVED;
-  try { known = JSON.parse(localStorage.getItem('alumni-school')) || SAVED; } catch (err) { /* storage is off */ }
-  if (known.salt !== SAVED.salt || String(known.lists.formKeys) !== String(SAVED.lists.formKeys)) known = SAVED; /* kept by an older page */
+  try { const [by, kept] = JSON.parse(localStorage.getItem('alumni-school')); if (by === mark) known = kept; } catch (err) { /* nothing is kept, or storage is off */ }
+  if (known.salt !== SAVED.salt || String(known.lists.formKeys) !== String(SAVED.lists.formKeys)) known = SAVED;
   window.ALUMNI_START = { page: ['join', 'forgot'].includes(q.get('page')) ? q.get('page') : 'home', key: /^[\w-]{40}$/.test(key) ? key : '' };
   window.ALUMNI_DATA = known;
-  window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify(latest)); } catch (err) { /* storage is off */ } };
-})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, true);</script>
+  window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify([mark, latest])); } catch (err) { /* storage is off */ } };
+})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOTSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, true);</script>
 <style>
 /* The look shared by the public page and the staff page. Change the colours here. */
 :root {
@@ -286,6 +289,8 @@ button.stat:hover { filter: brightness(1.06); }
 #toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 32px); }
 #toast div { padding: 12px 20px; background: #15133f; color: #fff; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 24px rgba(21, 19, 63, .3); }
 #toast .bad { background: #8f1a20; }
+#newer { position: fixed; z-index: 49; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); padding: 9px 9px 9px 18px; background: #15133f; color: #fff; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 24px rgba(21, 19, 63, .3); }
+#newer .btn { border-color: #fff; }
 dialog { width: min(560px, calc(100vw - 28px)); max-width: none; max-height: calc(100vh - 40px); padding: 0; border: 0; border-radius: 16px; color: inherit; box-shadow: 0 24px 60px rgba(21, 19, 63, .35); }
 dialog::backdrop { background: rgba(21, 19, 63, .5); }
 dialog h2 { padding: 20px 24px 0; font-size: 20px; }
@@ -344,6 +349,7 @@ button.to-play:hover { background: #35148a; }
   .gate-pic { position: absolute; right: 0; bottom: 0; width: 78%; opacity: .42; }
   .gate-main { position: relative; margin-top: -58px; padding: 0 14px 30px; gap: 18px; }
   .gate-card { max-width: 520px; padding: 26px 20px 24px; }
+  .in-box { max-width: none; padding: 0 16px; }
   .gate-card h1 { font-size: 25px; }
 }
 @media (max-width: 720px) {
@@ -400,7 +406,7 @@ button.to-play:hover { background: #35148a; }
 /* Tools shared by both pages. Whatever people type is always added as text, never as HTML. */
 
 /* The name of the system, and the words under it. Code.gs holds the same name. */
-const BRAND = 'BOSTECH ALUMNI', MOTTO = ['Connecting graduates.', 'Tracking success.', 'Building futures.'];
+const BRAND = 'BOTSTECH ALUMNI', MOTTO = ['Connecting graduates.', 'Tracking success.', 'Building futures.'];
 
 const ICONS = {
   home: '<path d="M3 11.5 12 3.5l9 8"/><path d="M5.2 9.6V20.5h4.6v-6h4.4v6h4.6V9.6"/>',
@@ -553,7 +559,7 @@ function album(ask, draw = face, most = 60) {
 function call(name, ...args) {
   return new Promise((done, fail) => {
     google.script.run
-      .withSuccessHandler(r => (r && r.error ? fail(Object.assign(new Error(r.error), { signIn: r.signIn })) : done(r ? r.ok : undefined)))
+      .withSuccessHandler(r => (r && r.error ? fail(Object.assign(new Error(r.error), { signIn: r.signIn, shut: r.shut })) : done(r ? r.ok : undefined)))
       .withFailureHandler(() => fail(new Error(navigator.onLine === false ? 'You are offline. Check your connection and try again.' : 'The connection to Google failed. Please try again, or reload the page.')))[name](...args);
   });
 }
@@ -654,6 +660,11 @@ const proofs = () => STORES.map(name => { try { return window[name].getItem(SIGN
 const proof = () => proofs().find(Boolean) || '';
 const keepProof = (token, long) => STORES.forEach((name, i) => { try { if (token && (i === 1) === Boolean(long)) window[name].setItem(SIGNED_IN, token); else window[name].removeItem(SIGNED_IN); } catch (err) { /* storage is off: signing in then lasts until the page is closed */ } });
 
+/* The phones and computers where an admin has given the code from the app. Each keeps a note, which the script checks at the next sign-in. */
+const KNOWN = 'alumni-known';
+const knownHere = () => { try { return [].concat(JSON.parse(localStorage.getItem(KNOWN)) || []); } catch (err) { return []; } };
+const keepKnown = note => { try { localStorage.setItem(KNOWN, JSON.stringify([note].concat(knownHere().filter(n => n !== note)).slice(0, 5))); } catch (err) { /* storage is off: the code is asked for each time */ } };
+
 /* ---------- Passwords ---------- */
 
 /* What is sent is this slow scramble. The password itself never leaves the browser. */
@@ -705,7 +716,34 @@ function afterBack(same) {
   const show = on => { document.documentElement.style.visibility = on ? '' : 'hidden'; };
   addEventListener('pagehide', () => show(false));
   addEventListener('pageshow', e => { if (e.persisted && !same()) location.reload(); else show(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && same()) show(true); }); /* back from an app that this page has opened */
 }
+
+/* ---------- A newer version of the page ----------
+   A page that stays open, or that the browser has kept, can be older than the script it talks to. The file version.txt beside each page
+   holds the mark of the newest one. The page looks there when it opens, when somebody comes back to it, and every 10 minutes. It then loads
+   itself again if nothing is open or typed, and never while somebody is reading: a line at the bottom offers it instead. */
+const MARK = (document.querySelector('meta[name=version]') || { content: '' }).content, NEWER = 'alumni-newer';
+let looked = 0;
+async function newerPage(reading) {
+  if (!MARK || document.hidden || Date.now() - looked < 60000) return;
+  looked = Date.now();
+  let mark = '', was = '', at = 0;
+  try {
+    const r = await fetch('version.txt', { cache: 'no-store', credentials: 'omit' });
+    if (r.ok) mark = (await r.text()).trim();
+    [was, at] = (sessionStorage.getItem(NEWER) || ' 0').split(' ');
+  } catch (err) { return; } /* offline, or storage is off */
+  if (!/^[0-9a-f]{12}$/.test(mark) || mark === MARK) return;
+  if (was === mark && Date.now() - at < 10 * 60000) return; /* it has just been loaded again and is still the old one: the net needs a little longer */
+  const load = () => { sessionStorage.setItem(NEWER, mark + ' ' + Date.now()); location.reload(); };
+  const typed = [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea, select')].some(i => i.value && !i.readOnly);
+  if (!reading && !typed && !document.querySelector('dialog[open], .btn .spin')) { load(); return; }
+  if (!document.getElementById('newer')) document.body.append(el('div', { id: 'newer', role: 'status' }, 'There is a newer version of this page.', el('button', { class: 'btn', type: 'button', onclick: load }, 'Load it')));
+}
+document.addEventListener('visibilitychange', () => newerPage());
+setInterval(() => newerPage(true), 10 * 60000);
+newerPage();
 
 /* A form with one button. "send" does the work. Its "gap" gives back [box, message] when an answer is missing, and "again" makes ready for another try. */
 function gateForm(name, said, send, ...kids) {
@@ -1878,6 +1916,20 @@ button.person:hover { background: var(--tint); }
 .letter { margin: 14px 24px 0; padding: 13px 16px; background: var(--tint); border-radius: 10px; color: var(--ink); overflow-wrap: anywhere; }
 .under-letter { padding: 14px 24px 0; }
 
+/* Two-step sign-in */
+.digits { height: 52px; font-size: 25px; letter-spacing: .2em; text-align: center; font-variant-numeric: tabular-nums; }
+.digits::placeholder { font-size: 17px; letter-spacing: 0; }
+.todo { display: grid; gap: 18px; counter-reset: step; }
+.todo > li { position: relative; min-width: 0; padding-left: 40px; counter-increment: step; }
+.todo > li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--main); color: #fff; font-size: 15px; font-weight: 700; }
+.todo b { color: var(--ink); }
+.todo .field > label { font-size: 16px; font-weight: 400; color: inherit; margin-bottom: 9px; }
+.todo .btn { margin-top: 9px; }
+.todo details { margin-top: 9px; }
+.todo summary { font-weight: 600; color: var(--main); cursor: pointer; }
+.todo .qr { display: block; margin: 0 0 -4px -12px; }
+.todo .key { display: block; margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: var(--tint); color: var(--ink); font: 600 16px/1.5 ui-monospace, Consolas, monospace; }
+
 /* Engagement and settings */
 .pad { padding: 20px 22px 24px; }
 .settings { max-width: 900px; }
@@ -1974,7 +2026,7 @@ button.person:hover { background: var(--tint); }
   const L = DATA.lists, KEYS = L.keys, COLUMNS = KEYS.join(); /* sent with every question: the script says so when this page is out of date */
   const app = document.getElementById('app'), view = document.getElementById('view'), gate = document.getElementById('gate');
   /* people: the members. waiting: those who still wait for approval. gone: those who have been removed. byId holds all three. */
-  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], funds: [], requests: [], signIns: {}, admins: {}, photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
+  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], funds: [], requests: [], signIns: {}, admins: {}, codes: new Set(), photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
   let now = { view: 'dashboard', id: '' }, form = null, left = true; /* left: nobody is signed in, so nothing is kept or drawn */
 
   /* ---------- Asking the script ---------- */
@@ -1986,6 +2038,7 @@ button.person:hover { background: var(--tint); }
     try { answer = await window.call('publicAdminAsk', token, name, ...args, COLUMNS); } catch (err) { wrong = err; }
     if (mine !== turn) return never(); /* too late: whoever asked has signed out */
     if (wrong && wrong.signIn) { lock(wrong.message); return never(); }
+    if (wrong && wrong.shut) { askCode(wrong.shut); return never(); }
     if (wrong) throw wrong;
     return answer;
   }
@@ -2050,7 +2103,7 @@ button.person:hover { background: var(--tint); }
     if (left) return;
     faces.clear(); /* people may have changed theirs */
     setPeople(r.people);
-    Object.assign(db, { gifts: r.gifts, funds: r.funds || [], requests: r.requests, signIns: r.signIns, admins: r.admins, photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
+    Object.assign(db, { gifts: r.gifts, funds: r.funds || [], requests: r.requests, signIns: r.signIns, admins: r.admins, codes: new Set(r.codes), photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
     drawHead();
   }
 
@@ -2104,31 +2157,40 @@ button.person:hover { background: var(--tint); }
     app.hidden = true;
     gate.hidden = false;
     gate.replaceChildren(gateScreen('Admin', 'This part is locked. It opens for admins only, with their own account.',
-      signInForm(said, DATA.salt, async typed => enter(await window.call('publicAdminSignIn', { ...typed, columns: COLUMNS })), el('a', { class: 'as-link', href: '../?page=forgot' }, 'Forgot your password?')),
+      signInForm(said, DATA.salt, async typed => enter(await window.call('publicAdminSignIn', { ...typed, known: knownHere(), columns: COLUMNS })), el('a', { class: 'as-link', href: '../?page=forgot' }, 'Forgot your password?')),
       el('a', { href: '../' }, 'Back to the alumni page')));
     window.scrollTo(0, 0);
   }
   function enter(r) {
     token = r.token;
     keepProof(token); /* it is one account: they are signed in on the alumni page too */
+    if (r.shut) { askCode(r.shut); return; }
+    unlock();
+    take(r);
+    open();
+  }
+  function unlock() {
     left = false;
     gate.hidden = true;
     gate.replaceChildren();
     app.hidden = false;
-    take(r);
-    open();
   }
-  /* Nothing about anybody stays on the page. "said" tells why, when the page itself ends the visit: then the address stays too, to go on from after the password. */
+  /* "said" tells why, when the page itself ends the visit: then the address stays too, to go on from after the password. */
   function lock(said) {
+    clear();
+    token = '';
+    if (said) signIn(said);
+  }
+  /* Nothing about anybody stays on the page */
+  function clear() {
     turn++;
     left = true;
     form = null;
-    token = '';
     hold([]);
     faces.clear();
     little.clear();
     forgetVideos();
-    Object.assign(db, { gifts: [], funds: [], requests: [], signIns: {}, admins: {}, photos: new Set(), me: {}, at: 0 });
+    Object.assign(db, { gifts: [], funds: [], requests: [], signIns: {}, admins: {}, codes: new Set(), photos: new Set(), me: {}, at: 0 });
     document.querySelectorAll('.drop, #tip, #toast').forEach(e => e.remove()); /* a message at the bottom can hold a name too */
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     greet.clear();
@@ -2136,7 +2198,6 @@ button.person:hover { background: var(--tint); }
     menu(false);
     ['side', 'head', 'view'].forEach(id => document.getElementById(id).replaceChildren());
     app.hidden = true;
-    if (said) signIn(said);
   }
   /* Before something that was typed gets lost */
   const leaveIt = () => ask('Leave without saving?', 'The changes on this form have not been saved.', 'Leave', undefined, false, 'Stay');
@@ -2147,6 +2208,146 @@ button.person:hover { background: var(--tint); }
     lock();
     if (out) keepProof('');
     location.replace('../');
+  }
+
+  /* ---------- Two-step sign-in ----------
+     The script keeps this page shut until an admin has given the code from an app on the phone, once on each phone or computer ("code"),
+     or, when the days for that are over, until the admin has set it up ("set"). They stay signed in as a member meanwhile. */
+  function askCode(how) {
+    clear();
+    gate.hidden = false;
+    const show = (title, text, ...kids) => { gate.replaceChildren(gateScreen(title, text, kids, el('a', { href: '../' }, 'Back to the alumni page'))); window.scrollTo(0, 0); };
+    if (how === 'code') {
+      show('Enter your code', 'Open the app with your codes on your phone, for example ' + APP + ', and type the 6 digits it shows for ' + BRAND + '.', codeForm('Continue', '', start, (code, tick) => [code, tick]),
+        el('p', { class: 'hint', style: 'margin-top:18px' }, 'New phone, or the old one is lost? Ask a main admin to open Admins and press Reset two-step beside your name.'));
+      return;
+    }
+    show('One moment', '', el('div', { class: 'wait', style: 'padding:36px 0 20px' }, el('span', { class: 'spin' })));
+    call('staffCodeStart').then(r => show('Set up two-step sign-in', 'The admin page now opens only with a code from your phone, even if somebody knows your password.', setUpForm(r, start)),
+      err => show('Set up two-step sign-in', err.message, button('main', '', 'Try again', () => start(), { style: 'margin-top:18px' })));
+  }
+
+  /* A form with the 6 digits. "lay" puts the box and the tick in their places, and "done" goes on when the code was right. */
+  function codeForm(name, label, done, lay) {
+    const code = el('input', { class: 'in digits', id: 'code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 7, placeholder: '6 digits' }), tick = el('input', { type: 'checkbox', checked: true });
+    const send = async () => {
+      const r = await call('staffCode', { code: code.value, trust: tick.checked });
+      token = r.token;
+      keepProof(token, Boolean(proofs()[1])); /* kept as long as the one before */
+      if (r.known) keepKnown(r.known);
+      await done();
+    };
+    send.gap = () => (code.value.replace(/\D/g, '').length === 6 ? null : [code, 'Please type the 6 digits that the app shows.']);
+    send.again = () => code.select();
+    return gateForm(name, '', send, lay(gateField('code', label || 'Code from your phone', code), el('label', { class: 'agree' }, tick, 'Do not ask again on this phone or computer')));
+  }
+
+  /* The three steps: the app, the key, and the first code. On a phone a button hands the key to the app, and on a computer the phone takes a picture of it. */
+  const APP = 'Google Authenticator', onPhone = matchMedia('(pointer: coarse)').matches, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  function setUpForm({ key, name }, done) {
+    const org = encodeURIComponent(BRAND), address = who => 'otpauth:' + '//totp/' + org + ':' + encodeURIComponent(who) + '?secret=' + key + '&issuer=' + org;
+    const mine = address(qr(address(name)) ? name : [...name].slice(0, 9).join('')); /* a very long name does not fit into the picture */
+    const more = (title, ...kids) => el('details', {}, el('summary', {}, title), kids);
+    const byHand = title => more(title, 'In the app, press + and then Enter a setup key. The account is ' + BRAND + ', and this is the key:', el('code', { class: 'key' }, key.match(/.{4}/g).join(' ')), button('', 'copy', 'Copy the key', () => copy(key, 'The key is copied')));
+    const store = 'https:' + (apple ? '//apps.apple.com/app/google-authenticator/id388497605' : '//play.google.com/store/apps/details?id=com.google.android.apps.authenticator2');
+    return codeForm('Turn on', 'Type the 6 digits that the app now shows for ' + BRAND + '.', done, (code, tick) => [el('ol', { class: 'todo' },
+      el('li', {}, 'Get the free app ', el('b', {}, APP), ' on your phone, if you do not have it yet.', onPhone && link(store, 'btn', icon('open'), apple ? 'Open the App Store' : 'Open the Play Store')),
+      onPhone ? el('li', {}, 'Add ' + BRAND + ' to the app.', el('a', { class: 'btn', href: mine }, icon('plus'), 'Add it to the app'), byHand('Nothing opens?'), more('The app is on another phone?', 'In the app, press + and then Scan a QR code.', qrPicture(mine)))
+        : el('li', {}, 'In the app, press + and then ', el('b', {}, 'Scan a QR code'), '. Point the phone at this picture.', qrPicture(mine), byHand('It does not scan?')),
+      el('li', {}, code)), tick]);
+  }
+
+  /* From the dashboard, while there is still time */
+  async function setUp(e) {
+    try {
+      const r = await busy(e.currentTarget, () => call('staffCodeStart'));
+      const box = popup('Set up two-step sign-in', [el('p', { class: 'say' }, 'This page then opens only with a code from your phone, even if somebody knows your password.'), el('div', { class: 'gate-card in-box' }, setUpForm(r, () => {
+        Object.assign(db.me, { code: true, days: null });
+        db.codes.add(db.me.id);
+        box.close();
+        refresh();
+        toast('Two-step sign-in is on');
+      }))], button('', '', 'Later', () => box.close()));
+    } catch (err) { toast(err.message, true); }
+  }
+
+  /* For a phone that is new or lost */
+  const resetCode = p => {
+    const own = p.id === db.me.id, name = own ? 'you' : first(p);
+    return ask(own ? 'Reset your own two-step sign-in?' : 'Reset two-step sign-in for ' + p.name + '?', 'For a new phone, or when the old one is lost. The codes on the old phone stop working, and ' + name + ' can set it up again on the new one.', 'Reset', async () => {
+      const left = await call('staffCodeOff', p.id);
+      if (own) await load(); else db.codes = new Set(left);
+      refresh();
+      toast(own ? 'Set it up again from the dashboard' : first(p) + ' can set it up again now');
+    }, true);
+  };
+
+  /* The square picture that a phone reads (a QR code, ISO 18004), as rows of true and false. It holds up to 213 letters: versions 1 to 10,
+     where 15% of the picture may be hidden (M). Nothing is returned when the text is longer. */
+  function qr(text) {
+    const bytes = [...new TextEncoder().encode(text)];
+    const SIZES = [[26, 10, 1], [44, 16, 1], [70, 26, 1], [100, 18, 2], [134, 24, 2], [172, 16, 4], [196, 18, 4], [242, 22, 4], [292, 22, 5], [346, 26, 5]]; /* bytes in all, those that repair in each block, blocks */
+    const v = SIZES.findIndex(([all, fix, blocks], i) => bytes.length + (i > 8 ? 3 : 2) <= all - fix * blocks) + 1;
+    if (!v) return undefined;
+    /* The text as bits, filled up to the size of this version */
+    const [all, fix, blocks] = SIZES[v - 1], room = all - fix * blocks, bits = [], put = (value, n) => { while (n--) bits.push(value >> n & 1); };
+    put(4, 4);
+    put(bytes.length, v > 9 ? 16 : 8);
+    bytes.forEach(b => put(b, 8));
+    put(0, 4);
+    const words = Array.from({ length: room }, (_, i) => (i * 8 < bits.length ? parseInt(bits.slice(i * 8, i * 8 + 8).join(''), 2) : (i - bits.length / 8) % 2 ? 17 : 236));
+    /* The bytes that repair (Reed-Solomon), block by block, and then all of them mixed */
+    const power = [], log = [];
+    for (let i = 0, x = 1; i < 255; i++) { power[i] = x; log[x] = i; x = x << 1 ^ (x > 127 ? 285 : 0); }
+    const times = (a, b) => (a && b ? power[(log[a] + log[b]) % 255] : 0);
+    let poly = [1];
+    for (let i = 0; i < fix; i++) poly = poly.concat(0).map((c, j) => c ^ (j ? times(poly[j - 1], power[i]) : 0));
+    const repair = block => { const rest = block.concat(Array(fix).fill(0)); block.forEach((_, i) => { const by = rest[i]; poly.forEach((c, j) => { rest[i + j] ^= times(c, by); }); }); return rest.slice(block.length); };
+    const size = Math.floor(room / blocks), short = blocks - room % blocks, parts = Array.from({ length: blocks }, (_, i) => words.slice(i * size + Math.max(0, i - short), (i + 1) * size + Math.max(0, i + 1 - short)));
+    const mixed = [], mix = (lists, most) => { for (let i = 0; i < most; i++) lists.forEach(l => { if (i < l.length) mixed.push(l[i]); }); };
+    mix(parts, size + 1);
+    mix(parts.map(repair), fix);
+    /* What every picture has: the dotted lines, the three corners, the small squares, and from version 7 on the version */
+    const n = 17 + 4 * v, grid = Array.from({ length: n }, () => Array(n)), set = (x, y, on) => { if (x >= 0 && y >= 0 && x < n && y < n) grid[y][x] = Boolean(on); };
+    const square = (cx, cy, r, light) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) set(cx + x, cy + y, !light.includes(Math.max(Math.abs(x), Math.abs(y)))); };
+    for (let i = 0; i < n; i++) { set(i, 6, i % 2 === 0); set(6, i, i % 2 === 0); }
+    [[3, 3], [n - 4, 3], [3, n - 4]].forEach(([x, y]) => square(x, y, 4, [2, 4]));
+    const at = v < 2 ? [] : v < 7 ? [6, n - 7] : [6, (n - 1) / 2, n - 7];
+    at.forEach(x => at.forEach(y => { if (!(x === 6 && y === 6) && !(x === 6 && y === n - 7) && !(x === n - 7 && y === 6)) square(x, y, 2, [1]); }));
+    const signed = (value, by, top) => { let rest = value; for (let i = 0; i < top; i++) rest = rest << 1 ^ (rest >> top - 1) * by; return value << top | rest; };
+    if (v > 6) for (let i = 0, code = signed(v, 0x1f25, 12); i < 18; i++) { const a = n - 11 + i % 3, b = Math.floor(i / 3); set(a, b, code >> i & 1); set(b, a, code >> i & 1); }
+    const kind = mask => {
+      const code = signed(mask, 0x537, 10) ^ 0x5412;
+      for (let i = 0; i < 15; i++) {
+        const on = code >> i & 1;
+        if (i < 6) set(8, i, on); else if (i < 8) set(8, i + 1, on); else if (i < 9) set(7, 8, on); else set(14 - i, 8, on);
+        if (i < 8) set(n - 1 - i, 8, on); else set(8, n - 15 + i, on);
+      }
+      set(8, n - 8, true);
+    };
+    kind(0);
+    /* The rest is free for the text: up and down in columns of two, from the right. Of the eight ways to turn light into dark, the one that phones read best is kept. */
+    const free = [];
+    for (let right = n - 1; right > 0; right -= 2) {
+      if (right === 6) right = 5;
+      for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const x = right - j, y = (right + 1) & 2 ? i : n - 1 - i; if (grid[y][x] === undefined) free.push([x, y]); }
+    }
+    const MASKS = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+    const draw = mask => { kind(mask); free.forEach(([x, y], i) => { grid[y][x] = Boolean((mixed[i >> 3] >> 7 - (i & 7) & 1) ^ (MASKS[mask](x, y) === 0)); }); return grid.map(row => row.slice()); };
+    const cost = g => {
+      const lines = g.map(row => row.map(Number).join('')).concat(g.map((_, x) => g.map(row => Number(row[x])).join('')));
+      let sum = 10 * Math.floor(Math.abs(total(g.flat(), Number) / n / n - .5) * 20);
+      lines.forEach(l => { (l.match(/0{5,}|1{5,}/g) || []).forEach(run => { sum += run.length - 2; }); sum += 40 * (l.match(/(?=00001011101|10111010000)/g) || []).length; });
+      for (let y = 1; y < n; y++) for (let x = 1; x < n; x++) if (g[y][x] === g[y - 1][x] && g[y][x] === g[y][x - 1] && g[y][x] === g[y - 1][x - 1]) sum += 3;
+      return sum;
+    };
+    return MASKS.map((_, i) => draw(i)).map(g => [cost(g), g]).sort((a, b) => a[0] - b[0])[0][1];
+  }
+  function qrPicture(text) {
+    const rows = qr(text), n = rows.length + 8; /* with the white edge that it needs, and whole dots for every square */
+    const s = shape('svg', { class: 'qr', width: 4 * n, height: 4 * n, viewBox: '0 0 ' + n + ' ' + n, role: 'img', 'aria-label': 'QR code for the app', 'shape-rendering': 'crispEdges' });
+    s.append(shape('path', { fill: '#fff', d: 'M0 0h' + n + 'v' + n + 'H0z' }), shape('path', { fill: '#000', d: rows.map((row, y) => row.map((on, x) => (on ? 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z' : '')).join('')).join('') }));
+    return s;
   }
 
   /* ---------- Moving around ---------- */
@@ -2296,6 +2497,7 @@ button.person:hover { background: var(--tint); }
     const workBars = n > 0 && el('section', { class: 'card work-bars' }, el('h2', {}, 'Employed and Unemployed'), standing(work.filter(r => jobs.includes(r[0])), { heads: true, open: status => openRecords({ status }) }),
       others.length > 0 && el('p', { class: 'soft' }, 'Also ' + others.join(', ') + '.'));
     return [
+      db.settings.code && !db.me.code && db.me.days > 0 && el('div', { class: 'flagged' }, icon('lock'), el('span', {}, 'Set up two-step sign-in with your phone: ' + plural(db.me.days, 'day') + ' left. It keeps others out, even if they know your password.'), button('main', '', 'Set it up', setUp)),
       !edits() && el('div', { class: 'flagged calm' }, icon('eye'), el('span', {}, 'You are a second admin: you can see everything here, but not change it.')),
       toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, (edits() ? 'Waiting for you: ' : 'Waiting for a first admin: ') + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       el('div', { class: 'stats' },
@@ -2892,12 +3094,14 @@ button.person:hover { background: var(--tint); }
     months.set(String(s.dueMonths));
     const flip = (key, title, text) => { const i = el('input', { type: 'checkbox', checked: s[key] }); i.key = key; return el('label', { class: 'switch' }, i, el('span', {}, el('b', {}, title), el('span', { class: 'soft' }, text))); };
     const flips = [flip('open', 'Registration is open', 'New people can fill in the registration form.'), flip('approve', 'New people wait for approval', 'They cannot sign in until you approve them. When this is off, anybody who registers can sign in at once.'),
+      flip('code', 'Two-step sign-in for admins', 'The admin page also asks for a code from the phone of the admin, once on each phone or computer.'),
       flip('showAlumni', 'Show the alumni list', 'Only the name, current position, phone number and photo of each person. You can hide a person on the profile, under Engagement.'), flip('showGifts', 'Show the open contributions', 'With the message and how to pay. Members never see the totals or what others have paid.')];
     const save = button('main', 'check', 'Save settings', async () => {
       try {
         const change = { school: school.value.trim(), dueMonths: Number(months.get()) };
         flips.forEach(f => { const i = f.querySelector('input'); change[i.key] = i.checked; });
         db.settings = await busy(save, () => call('staffSettings', change));
+        if (change.code !== s.code) await load(); /* the days to set it up have begun, or are over */
         drawHead();
         draw(); /* a fresh page, with nothing left to save */
         toast('Settings saved');
@@ -2906,8 +3110,8 @@ button.person:hover { background: var(--tint); }
     const part = (title, ...kids) => el('section', { class: 'card pad settings' }, el('h2', { style: 'margin-bottom:16px;font-size:19px' }, title), kids);
     return el('div', { class: 'stack', oninput: () => { touched = true; } },
       part('Links', el('div', { class: 'grid' }, showLink('Sign-in page', home(), 'For everybody, admins too. New people create an account there.'), showLink('Registration form', joinLink(), 'Opens the form for new people directly.'))),
-      part('Who can sign in', flips.slice(0, 2)),
-      part('What signed-in alumni can see', flips.slice(2)),
+      part('Who can sign in', flips.slice(0, 3)),
+      part('What signed-in alumni can see', flips.slice(3)),
       part('School', el('div', { class: 'grid' }, field('s-school', 'School name', school, 'Shown on the registration form, after signing in and in messages, unless the name of the site says it already.'),
         field('s-months', 'Ask for an update after (months)', months.node, 'People then appear under Engagement, Due for an update.', 'start'))),
       el('div', { class: 'row' }, save));
@@ -2917,15 +3121,15 @@ button.person:hover { background: var(--tint); }
   const MAY = { [FIRST]: 'Can view and edit: sees every detail, adds, changes and removes people, approves new ones, records contributions and looks after the gallery.', [SECOND]: 'Can only view: sees every detail of everybody and all the money, but cannot change anything.',
     [MAIN]: 'Can view and edit like a first admin, and also chooses the admins and changes the settings.' }, RIGHTS = Object.keys(MAY), SHORT = { [FIRST]: 'view and edit', [SECOND]: 'view only', [MAIN]: 'full control' };
   const kindOf = p => 'a ' + roleOf(p).toLowerCase(), changed = p => toast(p.name + ' is now ' + kindOf(p) + ': ' + SHORT[roleOf(p)]);
-  const adminMessage = p => hello(p) + 'You are now ' + kindOf(p) + ' of the alumni records' + ({ [FIRST]: ': you can see and change them', [SECOND]: ': you can see everything, but not change it' }[roleOf(p)] || '') + '. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin.');
+  const adminMessage = p => hello(p) + 'You are now ' + kindOf(p) + ' of the alumni records' + ({ [FIRST]: ': you can see and change them', [SECOND]: ': you can see everything, but not change it' }[roleOf(p)] || '') + '. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin.') + (db.settings.code && !db.codes.has(p.id) ? ' The page then helps you to set up two-step sign-in with your phone.' : '');
   const refresh = () => { if (!form || !form.isChanged()) draw(); }; /* a note that is still being written stays */
 
   function admins() {
     const place = p => [MAIN, FIRST, SECOND].indexOf(roleOf(p));
     const list = Object.keys(db.admins).map(id => db.byId.get(id)).filter(Boolean).sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name));
-    const row = p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), p.id === db.me.id && [el('span', { class: 'tag violet' }, roleOf(p)), el('span', { class: 'tag' }, 'You')],
+    const row = p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), p.id === db.me.id && [el('span', { class: 'tag violet' }, roleOf(p)), el('span', { class: 'tag' }, 'You')], db.settings.code && el('span', { class: 'tag ' + (db.codes.has(p.id) ? 'green' : 'orange') }, db.codes.has(p.id) ? 'Two-step on' : 'No two-step yet'),
       el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
-    p.id !== db.me.id && el('div', { class: 'row' }, rightsBox(p), button('', 'chat', 'Message', () => tellAdmin(p)), button('danger', 'close', 'Take away', () => takeRights(p))));
+    el('div', { class: 'row' }, p.id !== db.me.id && [rightsBox(p), button('', 'chat', 'Message', () => tellAdmin(p))], db.settings.code && db.codes.has(p.id) && button('', 'phone', 'Reset two-step', () => resetCode(p)), p.id !== db.me.id && button('danger', 'close', 'Take away', () => takeRights(p))));
     return [
       el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins')),
         el('p', { class: 'note' }, (list.some(p => p.id !== db.me.id) ? 'Choose beside each name what that admin may do: it counts at once. They' : 'Nobody else is an admin yet: choose somebody from the members below. Admins') + ' sign in on the alumni page like everybody else, and press Admin there.'),
@@ -3008,11 +3212,10 @@ button.person:hover { background: var(--tint); }
   const open = () => google.script.url.getLocation(l => go(...fromHash(l.hash), true)); /* the page that the address names */
   async function start(again) {
     if (!again) {
-      token = proof();
+      token = token || proof();
       if (!token) { signIn(); return; }
-      left = false;
+      unlock();
     }
-    app.hidden = false;
     if (!again) { drawSide(); view.replaceChildren(el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the records')); }
     try {
       await load();
