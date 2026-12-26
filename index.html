@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+KUztlifg7WKyPEaTjO4o0eLm2H26UsVjX1Sw3dz+jk=' 'sha256-4AmklVZFNbHi891kOvq1Bi6zN02FIaN7Tz14ABvu22w=' 'sha256-1BYaFkylMsgxpbc3yrf9mmtte3kkvh9ewyxyd1FWq6w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+KUztlifg7WKyPEaTjO4o0eLm2H26UsVjX1Sw3dz+jk=' 'sha256-8gFhPAV9YD3aq5B/W7bnIdv9js58wb0GtANtu5WrnLY=' 'sha256-1BYaFkylMsgxpbc3yrf9mmtte3kkvh9ewyxyd1FWq6w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="50da98a8be74">
+<meta name="version" content="6e7618e06f66">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
 <meta property="og:type" content="website">
@@ -169,6 +169,9 @@ select.in { appearance: none; padding-right: 36px; background: #fff url("data:im
 
 .face { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: #dcd6fb; color: #43209c; font-weight: 700; object-fit: cover; overflow: hidden; }
 .face svg { width: 55%; height: 55%; }
+/* The sign of a contribution has the colour of its kind */
+.kind-candle { background: #e2e6f6; color: #1f2c6b; } .kind-ring { background: #fde2ed; color: #b3246b; } .kind-baby { background: #dcf1fb; color: #12638f; }
+.kind-health { background: #ffe5da; color: #b4451a; } .kind-hands { background: #d8f2e2; color: #17703f; } .kind-office { background: #dee9ff; color: #2350bd; }
 
 /* Coloured number cards */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
@@ -840,7 +843,7 @@ function lyingBars(rows, show, most) {
 
 /* ---------- Contributions ---------- */
 const KIND_ICONS = { Funeral: 'candle', Wedding: 'ring', 'Naming ceremony': 'baby', Sickness: 'health', Welfare: 'hands', 'School project': 'office' };
-const fundFace = f => el('span', { class: 'face' }, icon(KIND_ICONS[f.kind] || 'money'));
+const fundFace = f => { const sign = KIND_ICONS[f.kind] || 'money'; return el('span', { class: 'face kind-' + sign }, icon(sign)); };
 /* What is asked from each person, and until when */
 const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends < today() ? 'the last day was ' : 'last day ') + dayText(f.ends)].filter(Boolean).join(', ');
 
