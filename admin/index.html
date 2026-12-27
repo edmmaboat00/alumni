@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dWQCzbVIHcXaiHijaUQoVV0ipOCjBdN1rbV9FP+vdKM=' 'sha256-8gFhPAV9YD3aq5B/W7bnIdv9js58wb0GtANtu5WrnLY=' 'sha256-iN2xV1afRm0S49xC3LISkDr+mztJrEBp5y564GwNhok='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-aWk/8J5DJeXdMWscYS7vuvN7ZFWSwOXDoqvw7Ngvd3o=' 'sha256-NNBIdmbo3x2XZyi7bCpy2E4ECsPXQvqWlUTNitI76iw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="318a5658fe4b">
+<meta name="version" content="51e601a85bf2">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icon.png">
 <title>BOTSTECH ALUMNI: admin</title>
-<script>(function helper(SCRIPT, SAVED, ADMIN) {
+<script>(function helper(SCRIPT, SAVED, ADMIN, PHOTO) {
   if (window.top !== window.self) document.documentElement.hidden = true; /* nobody may show this page inside another */
   const film = (name, args) => (name === 'publicAdminAsk' ? args[1] : name).endsWith('Video'); /* a part of a video is heavy, and gets more time */
   const send = (name, args) => fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ name, args }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(film(name, args) ? 240000 : 60000) : undefined }).then(r => r.json());
@@ -26,6 +26,7 @@
     replace: (state, params, hash) => history.replaceState(state, '', address(params, hash)),
     setChangeHandler: f => addEventListener('popstate', e => f({ state: e.state, location: place() })),
   } } };
+  window.ALUMNI_PHOTO = PHOTO;
   if (ADMIN) { window.ALUMNI_DATA = SAVED; return; } /* what can change comes along when an admin signs in */
   const q = new URLSearchParams(location.search), key = q.get('u') || '';
   /* What this same version of the page heard from the script the last time. An older page may have kept an old name. */
@@ -36,7 +37,7 @@
   window.ALUMNI_START = { page: ['join', 'forgot'].includes(q.get('page')) ? q.get('page') : 'home', key: /^[\w-]{40}$/.test(key) ? key : '' };
   window.ALUMNI_DATA = known;
   window.ALUMNI_COPY = latest => { try { localStorage.setItem('alumni-school', JSON.stringify([mark, latest])); } catch (err) { /* storage is off */ } };
-})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOTSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, true);</script>
+})("https://script.google.com/macros/s/AKfycbyqqnpBQM14XmBi57XFddhor6knv4hezUX7PxXt9ZAlQfpQnLxM3rMYsoPFpxfYZidaRg/exec", {"school":"BOTSTECH","open":true,"approve":true,"salt":"7f30688c2c964d389b197cf161e42ce1b1480afb","lists":{"industries":["Agriculture","Banking and finance","Construction","Education","Energy and utilities","Government and public service","Health","Hospitality and tourism","IT and telecoms","Manufacturing","Mining","NGO or religious organisation","Security services","Trade and retail","Transport and logistics"],"levels":["Certificate","Diploma","HND","Bachelor's degree","Postgraduate diploma","Master's degree","Doctorate (PhD)","Professional qualification"],"paidBy":["Mobile money","Bank","Cash","Cheque"],"kinds":["Funeral","Wedding","Naming ceremony","Sickness","Welfare","School project","Other"],"genders":["Male","Female"],"marital":["Single","Married","Divorced","Separated","Widowed"],"statuses":["Employed","Self-employed","Unemployed","Student","Retired"],"listed":["Yes","No, leave me out"],"regions":["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"],"countries":["Ghana","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Cote d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"],"studying":"Still studying","keys":["id","name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished","listed","check","first","updated","contacted","notes","key","access"],"headings":["Alumni ID","Full name","Gender","Date of birth","Phone number","Email address","Residential address","Town / city","Region","Country","Year of completion","Marital status","Spouse","Spouse phone number","Children","Father","Mother","Next of kin","Next of kin phone number","Employment status","Company / organisation","Position / job title","Industry","Work location","Business name","Type of business","Further education","Highest qualification","Institution","Course studied","Year finished","Shown to other alumni","Needs checking","First registered","Last updated","Last contacted","Staff notes","Update key (do not edit)","Access"],"formKeys":["name","gender","dob","phone","email","address","town","region","country","year","marital","spouse","spousePhone","children","father","mother","kin","kinPhone","status","company","job","industry","workplace","business","trade","further","level","institution","course","finished"]}}, true, "../school.jpg?e6efe17c");</script>
 <style>
 /* The look shared by the public page and the staff page. Change the colours here. */
 :root {
@@ -244,12 +245,12 @@ button.stat:hover { filter: brightness(1.06); }
 /* The sign-in screen: the school on one side, a card on the other */
 .gate { display: grid; grid-template-columns: minmax(360px, 43%) minmax(0, 1fr); min-height: 100vh; }
 .gate-side { position: relative; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(180deg, #0a1a66 0%, #14247c 40%, #3b2596 72%, #7450c4 100%); color: #fff; text-align: center; }
-.gate-name { position: relative; padding: 9vh 44px 40px; }
+.gate-name { position: relative; z-index: 1; padding: 9vh 44px 32px; }
 .gate-name svg { width: 163px; height: 180px; margin: 0 auto 20px; filter: drop-shadow(0 12px 22px rgba(8, 10, 50, .4)); }
 .gate-name b { display: block; font-size: 38px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .gate-name .motto { display: block; margin-top: 10px; font-size: 17px; }
 .gate-pic { margin-top: auto; }
-.gate-pic svg { width: 100%; height: auto; }
+.gate-pic img { display: block; width: 100%; aspect-ratio: 2; object-fit: cover; object-position: 50% 42%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
 .gate-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 22px 24px; }
 .gate-card { width: 100%; max-width: 440px; padding: 30px 34px 28px; }
 .gate-card h1 { font-size: 29px; outline: 0; }
@@ -344,13 +345,14 @@ button.to-play:hover { background: #35148a; }
 
 @media (max-width: 860px) {
   .gate { display: block; min-height: 0; }
-  .gate-side { min-height: 178px; }
-  .gate-name { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 20px 20px 78px; text-align: left; }
-  .gate-name svg { grid-row: 1 / 3; width: 76px; height: 84px; margin: 0; }
-  .gate-name b { align-self: end; font-size: 25px; }
-  .gate-name .motto { align-self: start; margin-top: 3px; font-size: 14.5px; line-height: 1.35; }
-  .gate-pic { position: absolute; right: 0; bottom: 0; width: 78%; opacity: .42; }
-  .gate-main { position: relative; margin-top: -58px; padding: 0 14px 30px; gap: 18px; }
+  .gate-side { min-height: 252px; }
+  .gate-name { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 14px 20px 0; text-align: left; }
+  .gate-name svg { grid-row: 1 / 3; width: 60px; height: 66px; margin: 0; }
+  .gate-name b { align-self: end; font-size: min(25px, 6.4vw); }
+  .gate-name .motto { align-self: start; margin-top: 3px; font-size: min(14.5px, 3.9vw); line-height: 1.35; }
+  .gate-pic { position: absolute; inset: 36px 0 0; }
+  .gate-pic img { height: 100%; aspect-ratio: auto; object-position: 50% 28%; -webkit-mask-image: linear-gradient(transparent 9%, #000 42%); mask-image: linear-gradient(transparent 9%, #000 42%); }
+  .gate-main { position: relative; margin-top: -46px; padding: 0 14px 30px; gap: 18px; }
   .gate-card { max-width: 520px; padding: 26px 20px 24px; }
   .in-box { max-width: none; padding: 0 16px; }
   .gate-card h1 { font-size: 25px; }
@@ -465,15 +467,6 @@ const PICTURES = {
   cap: '<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 7 1.500 17.500 24 28l18-8.400V33h3V18.100l1.500-.6z"/><path d="M10 25v9.500c0 3.600 6.300 6.500 14 6.500s14-2.900 14-6.500V25l-14 6.500z"/></svg>',
   ghana: '<svg viewBox="0 0 22 16"><path fill="#ce1126" d="M0 0h22v5.400H0z"/><path fill="#fcd116" d="M0 5.300h22v5.400H0z"/><path fill="#006b3f" d="M0 10.600h22V16H0z"/><path d="m11 5 .8 2.300h2.400l-1.900 1.500.7 2.300-2-1.400-2 1.400.7-2.300-1.900-1.500h2.400z"/></svg>',
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg>',
-  school: '<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
-    '<g fill="#fff"><path opacity=".16" d="M0 150V96c14-9 22-6 32-12 12-7 20-3 30-9 10-5 20 0 30-6h76c10 6 20 1 30 6 10 6 18 2 30 9 10 6 18 3 32 12v54z"/>' +
-    '<path opacity=".34" d="M12 78h72v52H12zM176 78h72v52h-72z"/><path opacity=".5" d="M8 78 18 69h62l8 9zM172 78l8-9h62l10 9z"/>' +
-    '<path opacity=".42" d="M84 66h92v64H84z"/><path opacity=".72" d="m76 66 54-25 54 25z"/><path opacity=".6" d="M78 66h104v5H78z"/>' +
-    '<path opacity=".8" d="M90 71h6v51h-6zM105 71h6v51h-6zM149 71h6v51h-6zM164 71h6v51h-6zM119 71h5v51h-5zM136 71h5v51h-5z"/>' +
-    '<path opacity=".62" d="M80 122h100v4H80zM74 126h112v4H74z"/><path opacity=".7" d="M129.300 20h1.400v22h-1.400z"/><path opacity=".85" d="M130.700 21h15l-4 4.500 4 4.500h-15z"/></g>' +
-    '<g fill="#1c0f63" opacity=".5"><path d="M125.500 96h9v26h-9zM20 86h7v11h-7zM33 86h7v11h-7zM46 86h7v11h-7zM59 86h7v11h-7zM72 86h7v11h-7zM20 106h7v11h-7zM33 106h7v11h-7zM46 106h7v11h-7zM59 106h7v11h-7zM72 106h7v11h-7z"/>' +
-    '<path d="M181 86h7v11h-7zM194 86h7v11h-7zM207 86h7v11h-7zM220 86h7v11h-7zM233 86h7v11h-7zM181 106h7v11h-7zM194 106h7v11h-7zM207 106h7v11h-7zM220 106h7v11h-7zM233 106h7v11h-7z"/><circle cx="130" cy="57" r="4.500"/></g>' +
-    '<g fill="#2a1580" opacity=".55"><path d="M0 130h260v20H0z"/><circle cx="6" cy="112" r="13"/><circle cx="254" cy="112" r="13"/><path d="M5 118h2.500v14H5zM252.500 118h2.500v14h-2.500z"/></g></svg>',
 };
 
 function svg(html) {
@@ -485,6 +478,8 @@ function svg(html) {
 }
 const icon = name => svg('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>');
 const picture = name => svg(PICTURES[name]);
+/* The gate of the school, a photo beside the pages of the website. If it cannot be loaded, the colours behind it stay. */
+const schoolPhoto = later => window.ALUMNI_PHOTO && el('img', { src: window.ALUMNI_PHOTO, alt: 'The gate of the school', loading: later && 'lazy', onerror: e => e.target.remove() });
 
 const AS_IS = ['value', 'checked', 'disabled', 'hidden', 'selected', 'open'];
 function el(tag, props, ...kids) {
@@ -707,7 +702,7 @@ function passwordBox(id, use) {
 /* ---------- The sign-in screen: the school on one side, a card on the other ---------- */
 
 const gateScreen = (title, text, kids, under) => el('div', { class: 'gate' },
-  el('header', { class: 'gate-side' }, el('div', { class: 'gate-name' }, picture('logo'), el('b', {}, BRAND), motto()), el('div', { class: 'gate-pic' }, picture('school'))),
+  el('header', { class: 'gate-side' }, el('div', { class: 'gate-name' }, picture('logo'), el('b', {}, BRAND), motto()), el('div', { class: 'gate-pic' }, schoolPhoto())),
   el('main', { class: 'gate-main' }, el('section', { class: 'card gate-card' }, el('h1', { tabindex: '-1' }, title), text && el('p', { class: 'soft' }, text), kids),
     el('p', { class: 'gate-note' }, icon('shield'), 'This page never asks for your Google password or your mobile money PIN.'),
     under && el('p', { class: 'gate-admin' }, under)));
@@ -1754,7 +1749,7 @@ function twoCopies(img, w, h) {
 @media (max-height: 700px) { .side-brand { padding: 11px 12px 10px; } .side-brand svg { width: 49px; height: 54px; margin-bottom: 5px; } .side nav { padding: 10px 11px; } .side nav button { min-height: 40px; padding: 6px 15px; } }
 @media (max-height: 610px) { .side nav { gap: 2px; padding: 8px 11px; } .side nav button { min-height: 32px; padding: 3px 15px; font-size: 15.5px; } } /* both keep Sign out in sight on a small laptop */
 .side-pic { flex: 1 1 96px; display: flex; align-items: flex-end; min-height: 0; margin-top: 4px; }
-.side-pic svg { width: 100%; height: auto; max-height: 100%; }
+.side-pic img { width: 100%; max-height: 100%; aspect-ratio: 1.7; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
 
 .head { display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-bottom: 1px solid var(--line); background: #f7f8ff; }
 .head-text { flex: 1; min-width: 0; }
@@ -2182,7 +2177,7 @@ button.person:hover { background: var(--tint); }
       el('div', { class: 'side-brand' }, picture('logo'), BRAND, schoolName() && el('small', {}, schoolName())),
       el('nav', { 'aria-label': 'Main menu' }, MENU.filter(m => !m[3] || m[3]()).map(m => el('button', { type: 'button', 'aria-current': now.view === m[0] || (m[0] === 'records' && ['person', 'edit', 'removed'].includes(now.view)) ? 'page' : null, onclick: () => go(m[0]) }, icon(m[2]), m[1], m[0] === 'approvals' && toAnswer() > 0 && el('span', { class: 'count' }, num(toAnswer())))),
         el('button', { class: 'out', type: 'button', onclick: () => goOut(false) }, icon('back'), 'Alumni page'), el('button', { type: 'button', onclick: () => goOut(true) }, icon('exit'), 'Sign out')),
-      el('div', { class: 'side-pic' }, picture('school')));
+      el('div', { class: 'side-pic' }, schoolPhoto(true)));
   }
   const menu = open => app.classList.toggle('menu-open', open);
   document.getElementById('shade').onclick = () => menu(false);

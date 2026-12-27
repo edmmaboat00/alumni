@@ -4,6 +4,7 @@ Connecting graduates. Tracking success. Building futures.
 
 - `index.html` is the page where everybody signs in, at https://eboatapps.com/alumni/
 - `admin/index.html` is the admin page behind it. It opens for admins only, with a code from their phone.
+- `school.jpg` is the photo on the banner, the gate of the school.
 
 Both are made by a small program, so they should not be edited by hand.
 
