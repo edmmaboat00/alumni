@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-aWk/8J5DJeXdMWscYS7vuvN7ZFWSwOXDoqvw7Ngvd3o=' 'sha256-NNBIdmbo3x2XZyi7bCpy2E4ECsPXQvqWlUTNitI76iw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-aWk/8J5DJeXdMWscYS7vuvN7ZFWSwOXDoqvw7Ngvd3o=' 'sha256-CncoOsaTNSi0XUTGSLeZYMEZjniEWCC0ZQEeBUz1AK0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="51e601a85bf2">
+<meta name="version" content="8657e4f46023">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icon.png">
@@ -1762,6 +1762,23 @@ function twoCopies(img, w, h) {
 .burger { display: none; }
 
 .view { padding: 22px 28px 40px; outline: 0; }
+/* The dashboard begins with the gate of the school. The heading stands on it, and the upper half of the money too, so that the money stays near the top */
+.col { position: relative; }
+.top-pic { display: none; }
+@media screen {
+  .at-home .top-pic { display: block; position: absolute; inset: 0 0 auto; height: 226px; overflow: hidden; }
+  .at-home .top-pic, .at-home .head { background: linear-gradient(90deg, var(--navy), #35209a 55%, #6a45cf); }
+  .at-home .top-pic img { position: absolute; top: 0; right: 0; width: min(900px, 57%); height: 100%; object-fit: cover; object-position: 50% 33%; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .4) 7%, #000 16%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .4) 7%, #000 16%); }
+  .at-home .head { position: relative; align-items: flex-start; height: 170px; background: none; border: 0; }
+  .at-home .head-text { align-self: center; text-shadow: 0 2px 12px rgba(12, 16, 80, .6); }
+  .at-home .head h1 { font-size: 36px; letter-spacing: -.01em; }
+  .at-home .head h1, .at-home .head p, .at-home .head > button { color: #fff; }
+  .at-home .head > button { background: rgba(20, 22, 96, .62); }
+  .at-home .head > button:hover { background: rgba(20, 22, 96, .86); }
+  .at-home .who .face { background: rgba(255, 255, 255, .92); color: #43209c; }
+  .at-home .view { position: relative; padding-top: 0; }
+  .at-home .side-pic { visibility: hidden; } /* once on a screen is enough */
+}
 .list .no { width: 1px; padding: 8px 0 8px 20px; }
 .list td:last-child .row { flex-wrap: nowrap; }
 .more { padding: 14px 20px 18px; }
@@ -2000,6 +2017,21 @@ button.person:hover { background: var(--tint); }
   .who .face { width: 36px; height: 36px; }
   .view { padding: 14px 12px 32px; }
 }
+@media screen and (min-width: 1011px) and (max-width: 1300px) { /* less room beside the gate */
+  .at-home .head h1 { font-size: 30px; }
+  .at-home .head p { max-width: 300px; }
+  .at-home .who span:not(.face) { display: none; }
+}
+@media screen and (max-width: 1010px) { /* the bar stays in sight, and the gate goes with the page */
+  .at-home { --gate: clamp(116px, 14.5vw, 146px); } /* what is seen of it, between the bar and the money */
+  .at-home .top-pic { height: calc(var(--gate) + 116px); }
+  .at-home .top-pic img { top: 36px; width: 100%; height: calc(100% - 36px); object-position: 50% 31%; -webkit-mask-image: linear-gradient(transparent 6%, #000 36%); mask-image: linear-gradient(transparent 6%, #000 36%); }
+  .at-home .head { position: sticky; align-items: center; height: 62px; background: linear-gradient(90deg, var(--navy), #35209a 55%, #6a45cf); }
+  .at-home .head h1 { font-size: 17px; letter-spacing: 0; text-shadow: none; }
+  .at-home .head > button { background: none; }
+  .at-home .head > button:hover { background: rgba(255, 255, 255, .16); }
+  .at-home .view { padding-top: var(--gate); }
+}
 @media (max-width: 720px) {
   .tools { padding: 0 14px 14px; }
   .tools select { flex: 1 1 140px; }
@@ -2056,7 +2088,7 @@ button.person:hover { background: var(--tint); }
   @page { margin: 14mm; }
   body { background: #fff; }
   .app { display: block; }
-  .side, .head, .no-print, .tabs, .shade, #toast, #tip { display: none !important; }
+  .side, .head, .top-pic, .no-print, .tabs, .shade, #toast, #tip { display: none !important; }
   .view { padding: 0; }
   .card { border: 0; box-shadow: none; }
   .panel[hidden], .print-only { display: block !important; }
@@ -2073,7 +2105,8 @@ button.person:hover { background: var(--tint); }
 <div class="app" id="app" hidden>
   <aside class="side" id="side"></aside>
   <div class="shade" id="shade"></div>
-  <div>
+  <div class="col">
+    <div class="top-pic" id="top-pic"></div>
     <header class="head" id="head"></header>
     <main class="view" id="view" tabindex="-1"></main>
   </div>
@@ -2181,6 +2214,10 @@ button.person:hover { background: var(--tint); }
   }
   const menu = open => app.classList.toggle('menu-open', open);
   document.getElementById('shade').onclick = () => menu(false);
+  /* The gate of the school is at the top of the dashboard only */
+  document.getElementById('top-pic').append(schoolPhoto() || '');
+  const atHome = yes => app.classList.toggle('at-home', yes);
+  const heading = () => [el('button', { class: 'round burger', type: 'button', 'aria-label': 'Open the menu', onclick: () => menu(true) }, icon('menu')), el('div', { class: 'head-text' }, el('h1', {}, BRAND), el('p', {}, motto()))];
 
   function drawHead() {
     if (left) return;
@@ -2201,10 +2238,8 @@ button.person:hover { background: var(--tint); }
       db.sheet && link(db.sheet, '', icon('sheet'), 'Open the Google Sheet'),
       el('button', { type: 'button', onclick: () => start(true) }, icon('clock'), 'Reload the records'),
       el('button', { type: 'button', onclick: () => goOut(true) }, icon('exit'), 'Sign out'),
-    ]) }, faceOf({ id: db.me.id, name }), el('span', {}, name), icon('down'));
-    document.getElementById('head').replaceChildren(
-      el('button', { class: 'round burger', type: 'button', 'aria-label': 'Open the menu', onclick: () => menu(true) }, icon('menu')),
-      el('div', { class: 'head-text' }, el('h1', {}, BRAND), el('p', {}, motto())), bell, who);
+    ]) }, faceOf({ id: db.me.id, name }), el('span', {}, first({ name })), icon('down')); /* the whole name would cover the roof of the gate */
+    document.getElementById('head').replaceChildren(...heading(), bell, who);
     drawSide();
   }
 
@@ -2425,6 +2460,7 @@ button.person:hover { background: var(--tint); }
   function draw() {
     if (left) return;
     if (db.at && MENU.some(m => m[0] === now.view && m[3] && !m[3]())) now = { view: 'dashboard', id: '' };
+    atHome(now.view === 'dashboard');
     drawSide();
     if (!db.at) return; /* the records are still being opened, or could not be: what the page says about that stays */
     const tip = document.getElementById('tip');
@@ -2558,14 +2594,14 @@ button.person:hover { background: var(--tint); }
     const workBars = n > 0 && el('section', { class: 'card work-bars' }, el('h2', {}, 'Employed and Unemployed'), standing(work.filter(r => jobs.includes(r[0])), { heads: true, open: status => openRecords({ status }) }),
       others.length > 0 && el('p', { class: 'soft' }, 'Also ' + others.join(', ') + '.'));
     return [
-      db.settings.code && !db.me.code && db.me.days > 0 && el('div', { class: 'flagged' }, icon('lock'), el('span', {}, 'Set up two-step sign-in with your phone: ' + plural(db.me.days, 'day') + ' left. It keeps others out, even if they know your password.'), button('main', '', 'Set it up', setUp)),
-      !edits() && el('div', { class: 'flagged calm' }, icon('eye'), el('span', {}, 'You are a second admin: you can see everything here, but not change it.')),
-      toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, (edits() ? 'Waiting for you: ' : 'Waiting for a first admin: ') + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       el('div', { class: 'stats' },
         stat('green', 'money', 'Total Received', cash(total(db.gifts, g => g.amount)), 'from ' + plural(db.gifts.length, 'payment'), () => go('gifts')),
         stat('blue', 'hands', 'Ongoing Now', num(going.length), going.length ? cash(total(going, g => g.f.sum)) + ' received' : 'none is open now', () => go('gifts')),
         stat('amber', 'clock', 'Not Paid Yet', plural(owing.size, 'person', 'people'), left ? cash(left) + ' to come' : going.length ? 'for what is open now' : 'nothing is open now', () => board.scrollIntoView({ behavior: 'smooth' })),
         stat('purple', 'users', 'Total Alumni', num(n), db.waiting.length ? num(db.waiting.length) + ' more waiting' : 'in the group', () => openRecords({}))),
+      db.settings.code && !db.me.code && db.me.days > 0 && el('div', { class: 'flagged' }, icon('lock'), el('span', {}, 'Set up two-step sign-in with your phone: ' + plural(db.me.days, 'day') + ' left. It keeps others out, even if they know your password.'), button('main', '', 'Set it up', setUp)),
+      !edits() && el('div', { class: 'flagged calm' }, icon('eye'), el('span', {}, 'You are a second admin: you can see everything here, but not change it.')),
+      toAnswer() > 0 && el('div', { class: 'flagged' }, icon('shield'), el('span', {}, (edits() ? 'Waiting for you: ' : 'Waiting for a first admin: ') + whatWaits() + '.'), button('main', '', 'Open Approvals', () => go('approvals'))),
       !n && el('div', { class: 'card empty' }, icon('users'), el('h2', {}, db.waiting.length ? 'Nobody has been approved yet' : 'Nobody has registered yet'), el('p', { style: 'margin:6px 0 16px' }, 'Share the registration link' + (edits() ? ', or add people yourself.' : '.')),
         el('div', { class: 'row', style: 'justify-content:center' }, home() && button('', 'copy', 'Copy the registration link', () => copy(joinLink(), 'Registration link copied')), edits() && button('main', 'plus', 'Add Alumni', () => go('add')))),
       el('div', { class: 'sides' },
@@ -3286,7 +3322,7 @@ button.person:hover { background: var(--tint); }
       if (!token) { signIn(); return; }
       unlock();
     }
-    if (!again) { drawSide(); view.replaceChildren(el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the records')); }
+    if (!again) { atHome(fromHash(location.hash.slice(1))[0] === 'dashboard'); drawSide(); document.getElementById('head').replaceChildren(...heading()); view.replaceChildren(el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the records')); }
     try {
       await load();
       if (left) return;
