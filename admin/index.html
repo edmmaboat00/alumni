@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-aWk/8J5DJeXdMWscYS7vuvN7ZFWSwOXDoqvw7Ngvd3o=' 'sha256-CncoOsaTNSi0XUTGSLeZYMEZjniEWCC0ZQEeBUz1AK0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-aWk/8J5DJeXdMWscYS7vuvN7ZFWSwOXDoqvw7Ngvd3o=' 'sha256-p8ytS6G3sn8kMKvALoOOSeHe1Kv7tIJ01/s0Bc8B8VY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="8657e4f46023">
+<meta name="version" content="030b7da08bf7">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icon.png">
@@ -2199,8 +2199,9 @@ button.person:hover { background: var(--tint); }
   }
 
   /* ---------- Frame ---------- */
+  const toContact = () => now.view === 'engagement' || db.people.some(p => !hasPassword(p) || isDue(p) || p.check); /* with nobody in its lists, Engagement is not in the menu */
   const MENU = [['dashboard', 'Dashboard', 'home'], ['records', 'Alumni Records', 'users'], ['approvals', 'Approvals', 'shield'], ['add', 'Add Alumni', 'adduser', edits], ['gifts', 'Contributions', 'money'], ['gallery', 'Gallery', 'image'],
-    ['reports', 'Reports & Analytics', 'chart'], ['engagement', 'Engagement', 'pulse'], ['settings', 'Settings', 'gear', main], ['admins', 'Admins', 'key', main]]; /* the last one: who may open it */
+    ['reports', 'Reports & Analytics', 'chart'], ['engagement', 'Engagement', 'pulse', toContact], ['settings', 'Settings', 'gear', main], ['admins', 'Admins', 'key', main]]; /* the last one: when it is in the menu */
   const toAnswer = () => db.waiting.length + db.requests.length;
   const whatWaits = () => [db.waiting.length > 0 && plural(db.waiting.length, 'new person', 'new people'), db.requests.length > 0 && plural(db.requests.length, 'forgotten password')].filter(Boolean).join(' and ');
   const schoolName = () => ofSchool(db.settings.school);
@@ -3163,8 +3164,8 @@ button.person:hover { background: var(--tint); }
   function engagement(tab) {
     const due = db.people.filter(isDue).sort((a, b) => a.updated - b.updated), odd = db.people.filter(p => p.check);
     const without = db.people.filter(p => allowed(p) && !hasPassword(p));
-    const names = [['invite', 'No password yet (' + num(without.length) + ')'], ['due', 'Due for an update (' + num(due.length) + ')'], ['check', 'Needs checking (' + num(odd.length) + ')']];
-    const on = names.some(n => n[0] === tab) ? tab : 'invite';
+    const names = [['invite', 'No password yet', without], ['due', 'Due for an update', due], ['check', 'Needs checking', odd]];
+    const on = now.id = names.some(n => n[0] === tab) ? tab : (names.find(n => n[2].length) || names[0])[0]; /* from the menu: the first list with somebody in it, and it stays open when that one is done */
     if (long[0] !== on) long = [on, 50]; /* a long list starts short again on another tab */
     const table = (heads, list, row, none) => {
       const body = el('tbody'), more = el('div', { class: 'more' }, button('', '', 'Show more', () => { long[1] += 100; fill(); }));
@@ -3182,7 +3183,7 @@ button.person:hover { background: var(--tint); }
         table(['Name', 'Phone', 'Last updated', 'Last contacted', 'Contact'], due, p => line(p, [p.phone, dateText(new Date(p.updated)), dayText(p.contacted) || 'Never'], [chat(p, askToUpdate(p)), mayChange(p) && p.contacted !== today() && button('', 'check', 'Contacted', e => saveBits(e, p, { contacted: today() }, 'Saved'))]), 'Nobody is due for an update.')],
       check: () => table(['Name', 'What to check', 'Actions'], odd, p => line(p, [p.check], [other(p) && button('', 'eye', 'Other record', () => go('person', other(p))), mayChange(p) && editing(p.name, () => go('edit', p.id)), mayChange(p) && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))]), 'Nothing needs checking.'),
     };
-    return [el('div', { class: 'pills', role: 'tablist' }, names.map(n => el('button', { type: 'button', role: 'tab', 'aria-selected': String(n[0] === on), onclick: () => go('engagement', n[0]) }, n[1]))), body[on]()];
+    return [el('div', { class: 'pills', role: 'tablist' }, names.map(n => el('button', { type: 'button', role: 'tab', 'aria-selected': String(n[0] === on), onclick: () => go('engagement', n[0]) }, n[1] + ' (' + num(n[2].length) + ')'))), body[on]()];
   }
 
   /* An address in a box, with a button to copy it */
@@ -3219,7 +3220,7 @@ button.person:hover { background: var(--tint); }
       part('Who can sign in', flips.slice(0, 3)),
       part('What signed-in alumni can see', flips.slice(3)),
       part('School', el('div', { class: 'grid' }, field('s-school', 'School name', school, 'Shown on the registration form, after signing in and in messages, unless the name of the site says it already.'),
-        field('s-months', 'Ask for an update after (months)', months.node, 'People then appear under Engagement, Due for an update.', 'start'))),
+        field('s-months', 'Ask for an update after (months)', months.node, 'Engagement then appears in the menu, with their names under Due for an update.', 'start'))),
       el('div', { class: 'row' }, save));
   }
 
