@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-ezhv4AshJjgxk6nOKXbl8Dv29ep08HdIsP+DVhk/3TM=' 'sha256-oC2gTOHPtDF3Qyl1TL2c9MuaxtlGyL6TVY2partJ7aA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-ezhv4AshJjgxk6nOKXbl8Dv29ep08HdIsP+DVhk/3TM=' 'sha256-1g7c+UeVJ/zcsZjnYZruIs+3TXwesj3XJx6/bkq1JK0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="55507c8bbff7">
+<meta name="version" content="e5bf84c17499">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icon.png">
@@ -2117,7 +2117,7 @@ button.person:hover { background: var(--tint); }
   const L = DATA.lists, KEYS = L.keys, COLUMNS = KEYS.join(); /* sent with every question: the script says so when this page is out of date */
   const app = document.getElementById('app'), view = document.getElementById('view'), gate = document.getElementById('gate');
   /* people: the members. waiting: those who still wait for approval. gone: those who have been removed. byId holds all three. */
-  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], funds: [], requests: [], signIns: {}, admins: {}, off: new Set(), codes: new Set(), photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
+  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], funds: [], requests: [], signIns: {}, admins: {}, superAdmin: '', off: new Set(), codes: new Set(), photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
   let now = { view: 'dashboard', id: '' }, form = null, left = true; /* left: nobody is signed in, so nothing is kept or drawn */
 
   /* ---------- Asking the script ---------- */
@@ -2138,12 +2138,14 @@ button.person:hover { background: var(--tint); }
   const faceOf = p => (db.photos.has(p.id) ? faces.of(p.id, p.name) : face(p.name));
 
   /* ---------- Who may do what ---------- */
-  const [FIRST, SECOND, MAIN] = ['First admin', 'Second admin', 'Main admin'];
+  const [FIRST, SECOND, MAIN, SUPER] = ['First admin', 'Second admin', 'Main admin', 'Super admin'];
   const roleOf = p => db.admins[p.id] || '';
-  const offList = p => db.off.has(p.id) && Boolean(roleOf(p)); /* an admin who is not one of the alumni: in no list and in no count */
+  const isSuper = p => Boolean(p.id) && p.id === db.superAdmin; /* the main admin who owns the records. There is only one, and the others cannot change these rights or this record */
+  const rankOf = p => (isSuper(p) ? SUPER : roleOf(p));
+  const offList = p => db.off.has(p.id); /* the super admin, when they are not one of the alumni: in no list and in no count */
   const main = () => db.me.main, edits = () => db.me.edits !== false; /* a second admin sees everything and changes nothing. The script refuses it too. */
-  const mayChange = p => edits() && (main() || p.id === db.me.id || !roleOf(p)); /* admins leave each other's records alone */
-  const whyNot = name => (edits() ? name + ' is an admin. Only a main admin can change this record.' : 'You can see this record, but not change it.');
+  const mayChange = p => edits() && (p.id === db.me.id || (!isSuper(p) && (main() || !roleOf(p)))); /* admins leave each other's records alone */
+  const whyNot = (p, name) => (!edits() ? 'You can see this record, but not change it.' : name + (isSuper(p) ? ' is the super admin. Nobody else can change this record.' : ' is an admin. Only a main admin can change this record.'));
   const mayRemove = p => allowed(p) && mayChange(p) && p.id !== db.me.id; /* nobody removes themselves */
 
   const UNPAID = '#f0a63a'; /* also people who see red and green alike can tell it from the green of Paid */
@@ -2194,8 +2196,8 @@ button.person:hover { background: var(--tint); }
   function take(r) {
     if (left) return;
     faces.clear(); /* people may have changed theirs */
-    Object.assign(db, { gifts: r.gifts, funds: r.funds || [], requests: r.requests, signIns: r.signIns, admins: r.admins, off: new Set(r.offList), codes: new Set(r.codes), photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
-    setPeople(r.people); /* the admins must be known first: see offList */
+    Object.assign(db, { gifts: r.gifts, funds: r.funds || [], requests: r.requests, signIns: r.signIns, admins: r.admins, superAdmin: r.superAdmin, off: new Set(r.offList), codes: new Set(r.codes), photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
+    setPeople(r.people); /* who is off the list must be known first */
     drawHead();
   }
 
@@ -2234,7 +2236,7 @@ button.person:hover { background: var(--tint); }
     ], () => { if (news) call('staffSeen').then(t => { db.seen = t; drawHead(); }, () => {}); }) }, icon('bell'), sum > 0 && el('span', { class: 'count' }, sum > 99 ? '99+' : String(sum)));
     const name = db.me.name || 'Admin';
     const who = el('button', { class: 'who', type: 'button', 'aria-label': 'Menu for ' + name, onclick: () => dropDown(who, [
-      el('p', { class: 'soft' }, db.me.role + (edits() ? '' : ', view only')),
+      el('p', { class: 'soft' }, rankOf(db.me) + (edits() ? '' : ', view only')),
       el('button', { type: 'button', onclick: () => goOut(false) }, icon('back'), 'Back to the alumni page'),
       home() && el('button', { type: 'button', onclick: () => copy(home(), 'Link to the alumni page copied') }, icon('copy'), 'Copy the link for alumni'),
       db.sheet && link(db.sheet, '', icon('sheet'), 'Open the Google Sheet'),
@@ -2285,7 +2287,7 @@ button.person:hover { background: var(--tint); }
     faces.clear();
     little.clear();
     forgetVideos();
-    Object.assign(db, { gifts: [], funds: [], requests: [], signIns: {}, admins: {}, off: new Set(), codes: new Set(), photos: new Set(), me: {}, at: 0 });
+    Object.assign(db, { gifts: [], funds: [], requests: [], signIns: {}, admins: {}, superAdmin: '', off: new Set(), codes: new Set(), photos: new Set(), me: {}, at: 0 });
     document.querySelectorAll('.drop, #tip, #toast').forEach(e => e.remove()); /* a message at the bottom can hold a name too */
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     greet.clear();
@@ -2789,14 +2791,14 @@ button.person:hover { background: var(--tint); }
     return el('section', { class: 'card' },
       el('div', { class: 'title' }, el('button', { class: 'round no-print', type: 'button', 'aria-label': 'Back to the records', onclick: () => go('records') }, icon('back')), el('h2', {}, 'Alumni Profile'),
         el('div', { class: 'row no-print' }, may && button('', 'edit', 'Edit', () => go('edit', id)), mayRemove(p) && button('danger', 'bin', 'Remove', () => remove(p)), button('main', 'print', 'Print Profile', () => window.print()))),
-      el('div', { class: 'profile' }, printed(), !may && el('p', { class: 'soft no-print', style: 'padding-bottom:14px' }, whyNot('This person')),
-        el('div', { class: 'id-card' }, place, el('div', {}, el('h2', {}, p.name, el('span', { class: 'tag ' + colour }, state), roleOf(p) && el('span', { class: 'tag violet' }, roleOf(p))), el('p', { class: 'id' }, 'ID ' + p.id),
+      el('div', { class: 'profile' }, printed(), !may && el('p', { class: 'soft no-print', style: 'padding-bottom:14px' }, whyNot(p, 'This person')),
+        el('div', { class: 'id-card' }, place, el('div', {}, el('h2', {}, p.name, el('span', { class: 'tag ' + colour }, state), rankOf(p) && el('span', { class: 'tag violet' }, rankOf(p))), el('p', { class: 'id' }, 'ID ' + p.id),
           p.phone && el('p', { class: 'way' }, icon('phone'), number ? el('a', { href: 'tel:+' + number }, p.phone) : p.phone),
           p.email && el('p', { class: 'way' }, icon('mail'), el('a', { href: 'mailto:' + p.email }, p.email)),
           where(p) && el('p', { class: 'way' }, icon('pin'), where(p))),
           el('div', { class: 'row no-print' }, number && link(whatsApp(number, waits || !allowed(p) || !home() ? hello(p) : askToUpdate(p)), 'btn', icon('chat'), 'WhatsApp'),
             own && !waits && allowed(p) && button('', 'copy', 'Copy password link', () => copy(own, 'Copied. This link lets ' + first(p) + ' choose a password. Send it to nobody else.')),
-            db.me.main && !waits && allowed(p) && p.id !== db.me.id && button('', 'key', roleOf(p) ? 'Admin rights' : 'Make admin', () => adminForm(p)))),
+            db.me.main && !waits && allowed(p) && p.id !== db.me.id && !isSuper(p) && button('', 'key', roleOf(p) ? 'Admin rights' : 'Make admin', () => adminForm(p)))),
         waits && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('shield'), el('span', {}, 'Registered ' + ago(p.first) + ' and waiting for ' + (may ? 'your approval.' : 'approval.')), may && [button('danger', 'close', 'Decline', () => decline(p)), button('main', 'check', 'Approve', e => letIn(e, [p]))]),
         !waits && !allowed(p) && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('lock'), el('span', {}, 'Removed from the group. This person cannot sign in, and other alumni do not see them.'), may && [button('danger', 'bin', 'Delete for good', () => erase(p)), button('main', 'check', 'Bring back', e => bringBack(e, p))]),
         p.check && el('div', { class: 'flagged no-print', style: 'margin-bottom:18px' }, icon('alert'), el('span', {}, p.check), other(p) && button('', 'eye', 'Open the other record', () => go('person', other(p))), may && button('', 'check', 'It is fine', e => saveBits(e, p, { check: '' }, 'Marked as checked'))),
@@ -2820,7 +2822,7 @@ button.person:hover { background: var(--tint); }
   function edit(id) {
     const p = db.byId.get(id);
     if (!p) return gone();
-    if (!mayChange(p)) return el('div', { class: 'card empty' }, icon('lock'), el('p', { style: 'margin-bottom:14px' }, whyNot(p.name)), button('', 'back', 'Back', () => go('person', id)));
+    if (!mayChange(p)) return el('div', { class: 'card empty' }, icon('lock'), el('p', { style: 'margin-bottom:14px' }, whyNot(p, p.name)), button('', 'back', 'Back', () => go('person', id)));
     const place = el('div', { class: 'wait' }, el('span', { class: 'spin' }), 'Opening the record');
     const show = photo => {
       if (now.view !== 'edit' || now.id !== id) return;
@@ -2858,7 +2860,7 @@ button.person:hover { background: var(--tint); }
       edits() ? 'Only admins can approve. Let in only people you know to be old students: they can then sign in and see the alumni list.' : 'You can see who is waiting. A first admin approves them.', edits() && db.waiting.length > 1 && button('', 'check', 'Approve all', e => letIn(e, [...db.waiting]))),
       part('chat', 'Approved: let them know', [...greet].map(id => db.byId.get(id)).filter(p => p && allowed(p)).map(p => row(p, about(p), tell(p, welcome(p)))), 'Nothing is sent by itself.', button('', 'check', 'Done', () => { greet.clear(); draw(); })),
       part('lock', 'Forgotten passwords (' + num(asked.length) + ')', asked.map(r => row(of(r), [about(of(r)), el('div', { class: 'soft' }, 'Asked ' + ago(r.at))],
-        mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => done(e, r))] : el('span', { class: 'soft' }, edits() ? 'Only a main admin can answer this.' : 'A first admin answers this.'))),
+        mayChange(of(r)) ? [passwordLink(of(r)) && allowed(of(r)) && tell(of(r), newPassword(of(r))), button('', 'check', 'Done', e => done(e, r))] : el('span', { class: 'soft' }, isSuper(of(r)) ? 'Only the super admin can do this, with the private link.' : edits() ? 'Only a main admin can answer this.' : 'A first admin answers this.'))),
       edits() && 'Each message holds a link that lets the person choose a new password. Send it only to the phone number or email shown here, because whoever opens it can sign in as that person.'),
     ].filter(Boolean);
     return sheets.length ? sheets : el('div', { class: 'card empty' }, icon('shield'), el('h2', {}, 'Nothing is waiting for you'), el('p', { style: 'margin-top:6px' }, 'New registrations and forgotten passwords appear here. Only admins see this page.'));
@@ -3234,33 +3236,35 @@ button.person:hover { background: var(--tint); }
   const refresh = () => { if (!form || !form.isChanged()) draw(); }; /* a note that is still being written stays */
 
   function admins() {
-    const place = p => [MAIN, FIRST, SECOND].indexOf(roleOf(p));
+    const place = p => [SUPER, MAIN, FIRST, SECOND].indexOf(rankOf(p));
     const list = Object.keys(db.admins).map(id => db.byId.get(id)).filter(Boolean).sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name));
-    const row = p => el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), p.id === db.me.id && [el('span', { class: 'tag violet' }, roleOf(p)), el('span', { class: 'tag' }, 'You')], offList(p) && el('span', { class: 'tag' }, 'Not in the list'), db.settings.code && el('span', { class: 'tag ' + (db.codes.has(p.id) ? 'green' : 'orange') }, db.codes.has(p.id) ? 'Two-step on' : 'No two-step yet'),
-      el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
-    el('div', { class: 'row' }, p.id === db.me.id && db.settings.code && !db.codes.has(p.id) && button('main', 'lock', 'Set up two-step', setUp), p.id !== db.me.id && [rightsBox(p), button('', 'chat', 'Message', () => tellAdmin(p))], listButton(p), db.settings.code && db.codes.has(p.id) && button('', 'phone', 'Reset two-step', () => resetCode(p)), p.id !== db.me.id && button('danger', 'close', 'Take away', () => takeRights(p))));
+    const row = p => {
+      const own = p.id === db.me.id, fixed = own || isSuper(p), code = db.settings.code, on = db.codes.has(p.id); /* nobody changes their own rights, or those of the super admin */
+      const can = [own && code && !on && button('main', 'lock', 'Set up two-step', setUp), !fixed && rightsBox(p), !fixed && button('', 'chat', 'Message', () => tellAdmin(p)), own && isSuper(p) && listButton(p), code && on && button('', 'phone', 'Reset two-step', () => resetCode(p)), !fixed && button('danger', 'close', 'Take away', () => takeRights(p))].filter(Boolean);
+      return el('li', {}, faceOf(p), el('div', { class: 'grow' }, el('strong', {}, p.name), fixed && el('span', { class: 'tag violet' }, rankOf(p)), own && el('span', { class: 'tag' }, 'You'), offList(p) && el('span', { class: 'tag' }, 'Not in the list'), code && el('span', { class: 'tag ' + (on ? 'green' : 'orange') }, on ? 'Two-step on' : 'No two-step yet'),
+        el('div', { class: 'soft' }, signInName(p)), el('div', { class: 'soft' }, !hasPassword(p) ? 'No password yet' : db.signIns[p.id] ? 'Last signed in ' + ago(db.signIns[p.id]) : 'Has not signed in yet')),
+      can.length > 0 && el('div', { class: 'row' }, can));
+    };
     return [
       el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('key'), 'Admins')),
         el('p', { class: 'note' }, (list.some(p => p.id !== db.me.id) ? 'Choose beside each name what that admin may do: it counts at once. They' : 'Nobody else is an admin yet: choose somebody from the members below. Admins') + ' sign in on the alumni page like everybody else, and press Admin there.' + (db.settings.code && list.some(p => p.id !== db.me.id && !db.codes.has(p.id)) ? ' Each of them sets up two-step sign-in with their own phone, on their own dashboard.' : '')),
         list.length ? el('ul', { class: 'asks' }, list.map(row)) : el('p', { class: 'empty' }, 'Nobody has been made an admin yet.')),
       members(),
-      el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', RIGHTS.map(role => [role, MAY[role]]))),
+      el('section', { class: 'card pad' }, el('h2', { style: 'font-size:19px;margin-bottom:8px' }, 'What they may do'), facts('bare', RIGHTS.map(role => [role, MAY[role]]).concat(db.superAdmin ? [[SUPER, 'Can do everything a main admin can. There is only one, and no other admin can change or take away these rights. Only the super admin can be off the list of alumni.']] : []))),
     ];
   }
 
-  /* Whoever only looks after the records can leave the list of the alumni, and come back */
-  async function setOff(p, off) {
-    db.off = new Set(await call('staffOffList', { id: p.id, off }));
+  /* The super admin may only look after the records: then they can leave the list of the alumni, and come back. Nobody else can. */
+  async function setOff(off) {
+    db.off = new Set(await call('staffOffList', { off }));
     hold([...db.byId.values()]);
     drawHead();
     refresh();
-    toast((p.id === db.me.id ? 'You are' : p.name + ' is') + (off ? ' not in the list any more' : ' in the list again'));
+    toast(off ? 'You are not in the list any more' : 'You are in the list again');
   }
-  const leaveList = p => ask('Take yourself off the list?', 'You sign in as before, and you stay a main admin. But you are not one of the people in the list any more: you are not counted, nobody waits for a payment from you, and other alumni do not see you. Nothing is deleted, and you can come back at any time.', 'Take me off the list', () => setOff(p, true), true);
-  function listButton(p) {
-    const own = p.id === db.me.id, back = async e => { try { await busy(e.currentTarget, () => setOff(p, false)); } catch (err) { toast(err.message, true); } };
-    return offList(p) ? button('', 'adduser', own ? 'Put me in the list' : 'Put in the list', back) : own && button('', 'close', 'Take me off the list', () => leaveList(p));
-  }
+  const leaveList = () => ask('Take yourself off the list?', 'You sign in as before, and you stay the super admin. But you are not one of the people in the list any more: you are not counted, nobody waits for a payment from you, and other alumni do not see you. Nothing is deleted, and you can come back at any time.', 'Take me off the list', () => setOff(true), true);
+  const comeBack = async e => { try { await busy(e.currentTarget, () => setOff(false)); } catch (err) { toast(err.message, true); } };
+  const listButton = p => (offList(p) ? button('', 'adduser', 'Put me in the list', comeBack) : button('', 'close', 'Take me off the list', leaveList));
 
   /* What an admin may do, in a list to choose from. It is kept at once. It asks first for a main admin, who can take the rights of everybody else away. */
   function rightsBox(p) {
@@ -3270,7 +3274,7 @@ button.person:hover { background: var(--tint); }
       const role = box.value, keep = async () => { db.admins = await call('staffAdmin', { id: p.id, role }); };
       let kept = role !== MAIN;
       box.disabled = true;
-      try { if (kept) await keep(); else kept = await ask('Make ' + p.name + ' a main admin?', 'They can then also choose the admins, change the settings, and take away your own rights.', 'Make main admin', keep, true); } catch (err) { toast(err.message, true); kept = false; }
+      try { if (kept) await keep(); else kept = await ask('Make ' + p.name + ' a main admin?', 'They can then also choose the admins' + (isSuper(db.me) ? ' and change the settings.' : ', change the settings, and take away your own rights.'), 'Make main admin', keep, true); } catch (err) { toast(err.message, true); kept = false; }
       if (kept) { changed(p); refresh(); return; }
       box.value = had;
       box.disabled = false;
@@ -3327,8 +3331,6 @@ button.person:hover { background: var(--tint); }
 
   const takeRights = p => ask('Take away the rights of ' + p.name + '?', 'The admin page closes for them at once. They stay a member, with the same account and password.', 'Take away', async () => {
     db.admins = await call('staffAdmin', { id: p.id, role: '' });
-    hold([...db.byId.values()]); /* without the rights somebody is always in the list */
-    drawHead();
     toast(p.name + ' is not an admin any more');
     refresh();
   });
