@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-ezhv4AshJjgxk6nOKXbl8Dv29ep08HdIsP+DVhk/3TM=' 'sha256-1g7c+UeVJ/zcsZjnYZruIs+3TXwesj3XJx6/bkq1JK0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHiG0AzIjVYvwh1EChAYTwwaQbMIDYyu4fKSd9xiy94=' 'sha256-GDlBjWk70NHL0LwSCpqJm04CE6pLVjiFL89ImWTLjGs=' 'sha256-ZWIJ03q+sJesutfdkmNLlSn0vtKN8zY8EOs+hU5wjIQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="e5bf84c17499">
+<meta name="version" content="5ae915b14a27">
 <meta name="theme-color" content="#0a1a66">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../icon.png">
@@ -272,6 +272,26 @@ button.stat:hover { filter: brightness(1.06); }
 .gate-admin { font-size: 14px; }
 .gate-admin a { color: var(--main); font-weight: 600; }
 
+/* Announcements: the day like a leaf of a calendar, and beside it what it is about */
+.events li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; padding: 16px 22px; border-top: 1px solid var(--line); }
+.events li:first-child { border-top: 0; }
+.events .grow { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.events h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 11px; font-size: 18px; }
+.events .where { display: flex; gap: 8px; margin-top: 4px; font-weight: 600; color: var(--ink); }
+.clock { white-space: nowrap; }
+.events .where svg { width: 18px; height: 18px; margin-top: 2px; color: var(--main); }
+.events .words { margin-top: 8px; white-space: pre-line; }
+.events .words.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.leaf { flex: none; display: block; width: 58px; border: 1px solid #cfc8f3; border-radius: 11px; overflow: hidden; background: #fff; color: var(--ink); text-align: center; }
+.leaf b, .leaf i { display: block; font-style: normal; font-weight: 700; }
+.leaf b { padding: 2px 0; background: var(--main); color: #fff; font-size: 13px; }
+.leaf i { font-size: 25px; line-height: 36px; }
+.leaf.news { display: grid; place-items: center; height: 58px; background: var(--tint); color: var(--main); }
+.leaf.news svg { width: 30px; height: 30px; }
+.flyer { flex: none; width: 148px; padding: 0; background: none; border: 0; border-radius: 10px; overflow: hidden; }
+.flyer:hover { filter: brightness(1.06); }
+.flyer img, .flyer-box img { aspect-ratio: auto; max-height: 208px; object-position: top; } /* all of it, unless it is very tall */
+
 /* The gallery */
 .gallery { padding: 0 22px 24px; }
 .gift-form { padding: 16px 24px 0; }
@@ -375,6 +395,9 @@ button.to-play:hover { background: #35148a; }
   dialog .say { padding: 10px 16px 0; }
   dialog .foot { padding: 18px 16px; }
   .gift-form { padding-left: 16px; padding-right: 16px; }
+  .events li { gap: 10px 14px; padding: 14px 16px; }
+  .events .grow { flex-basis: calc(100% - 72px); } /* beside the day. The picture comes below the words */
+  .events .flyer { margin-left: 72px; }
   .gallery { padding: 0 8px 12px; }
   .gallery h3 { padding-left: 8px; }
   .gallery ul { gap: 6px; }
@@ -422,6 +445,7 @@ const ICONS = {
   pulse: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6.5 13.5 3.2-4 3 3.6L17.500 8"/>',
   gear: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.500v2.900M12 18.600v2.900M2.500 12h2.900M18.600 12h2.900M5.300 5.300l2 2M16.700 16.700l2 2M5.300 18.700l2-2M16.700 7.300l2-2"/>',
   money: '<rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 9.800v4.400M18 9.800v4.400"/>',
+  horn: '<path d="M3.500 9.500h4L17 4.500v14.800L7.500 14.300h-4z"/><path d="M7.700 14.300 9 20h2.800l-1.200-4.100M19.700 9.200a4 4 0 0 1 0 5.400"/>',
   bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.800 2H4.200z"/><path d="M10 21.300a2.200 2.200 0 0 0 4 0"/>',
   down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m15 5.500-6.500 6.500 6.500 6.500"/>', right: '<path d="m9 5.500 6.500 6.500L9 18.500"/>',
   back: '<path d="M20.500 12h-17M10 5l-7 7 7 7"/>', next: '<path d="M3.500 12h17M14 5l7 7-7 7"/>',
@@ -507,6 +531,8 @@ const dayText = text => {
   const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || '');
   return p ? dateText(new Date(+p[1], p[2] - 1, +p[3])) : text || '';
 };
+const dayAt = text => { const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || ''); return p && new Date(+p[1], p[2] - 1, +p[3]); };
+const longDay = text => { const d = dayAt(text); return d ? d.toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : ''; }; /* Saturday, 2 January 2027 */
 const plainDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); /* 2026-12-22, which Excel also reads as a date */
 const today = () => plainDay(new Date());
 const initials = name => String(name).replace(/\(.*?\)/g, '').split(/[\s.]+/).filter(Boolean).map(w => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase();
@@ -836,6 +862,28 @@ const fundFace = f => { const sign = KIND_ICONS[f.kind] || 'money'; return el('s
 /* What is asked from each person, and until when */
 const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends < today() ? 'the last day was ' : 'last day ') + dayText(f.ends)].filter(Boolean).join(', ');
 
+/* ---------- Announcements ----------
+   Both pages show them. Each is { name, day, time, place, about, flyer, posted }. An event is over when its day has passed. One without a
+   day is news: it has a horn in place of the day, and it stays until an admin deletes it. */
+const isOver = e => Boolean(e.day) && e.day < today();
+const minutes = time => { const p = /^(\d+):(\d+) (am|pm)$/.exec(time || ''); return p ? (p[1] % 12 + (p[3] === 'pm' ? 12 : 0)) * 60 + Number(p[2]) : 0; };
+const byDay = (a, b) => (a.day === b.day ? minutes(a.time) - minutes(b.time) : a.day < b.day ? -1 : 1);
+/* What is still to come, the nearest first, and then the news, the newest first */
+const comingUp = events => events.filter(e => e.day && !isOver(e)).sort(byDay).concat(events.filter(e => !e.day).sort((a, b) => (a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : 0)));
+const whenLine = e => [longDay(e.day), e.time].filter(Boolean).join(', ');
+const whenShown = e => [longDay(e.day), e.time && [', ', el('span', { class: 'clock' }, e.time)]]; /* the same, and the time is never cut in two */
+const leaf = day => { const d = dayAt(day); return el('span', { class: 'leaf' + (d ? '' : ' news'), 'aria-hidden': 'true' }, d ? [el('b', {}, MONTHS[d.getMonth()].slice(0, 3)), el('i', {}, String(d.getDate()))] : icon('horn')); };
+const soonTag = e => { const n = Math.round((dayAt(e.day) - dayAt(today())) / 864e5); return el('span', { class: 'tag ' + (n ? n > 1 ? 'violet' : 'orange' : 'green') }, n ? n > 1 ? 'In ' + n + ' days' : 'Tomorrow' : 'Today'); };
+/* One of them, in a list. A long message shows three lines at first. The picture opens over the whole page, as in the gallery:
+   "little" is the album with the small copies, load(id) brings the large one. "acts" are the buttons of an admin. */
+function eventItem(e, little, load, acts) {
+  const words = el('p', { class: 'words short' }, e.about.replace(/\n+/g, '\n')), more = el('button', { class: 'as-link', type: 'button', hidden: true, onclick: () => { eye.disconnect(); words.classList.remove('short'); words.textContent = e.about; more.remove(); } }, 'Read more');
+  const eye = new ResizeObserver(() => { more.hidden = words.scrollHeight < words.clientHeight + 4; });
+  if (e.about) eye.observe(words);
+  return el('li', {}, leaf(e.day), el('div', { class: 'grow' }, el('h3', {}, e.name, e.day && !isOver(e) && soonTag(e)), e.day && el('p', { class: 'where' }, icon('clock'), el('span', {}, whenShown(e))), e.place && el('p', { class: 'where' }, icon('pin'), e.place), e.about && [words, more]),
+    e.flyer && el('button', { class: 'flyer', type: 'button', 'aria-label': 'The picture of ' + e.name, onclick: () => viewer([[e.flyer, e.name, '', 0]], little, load)(0) }, little.of(e.flyer, '')), acts);
+}
+
 /* ---------- The gallery ----------
    Both pages show it. pictures = [[id, heading, day, bytes of the video or 0, who added it], ...], the newest first; only admins get the
    last one. Those with the same heading stand together, in the order in which they were added. "little" is an album with the small
@@ -843,12 +891,19 @@ const askedLine = f => [f.each > 0 && cash(f.each) + ' each', f.ends && (f.ends 
    beside(pictures) one to go beside their heading. A picture opens over the whole page. The arrows, the arrow keys and a finger across it turn to the next one; a finger down closes it. A
    tap makes it fill the page, with nothing dark beside it. A video shows its first picture, and comes only when somebody presses play. */
 const smallPicture = (name, photo) => (photo ? el('img', { class: 'small-picture', src: photo, alt: '' }) : el('span', { class: 'small-picture' }, icon('image')));
+const titleOf = p => p[1] || 'Pictures';
 function gallery(pictures, little, load, part, more, beside) {
-  const groups = new Map(), had = new Map(), title = p => p[1] || 'Pictures';
+  const groups = new Map(), title = titleOf;
   pictures.forEach(p => { if (!groups.has(title(p))) groups.set(title(p), []); groups.get(title(p)).unshift(p); });
-  const all = [...groups.values()].flat();
+  const all = [...groups.values()].flat(), open = viewer(all, little, load, part, more);
+  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [beside ? el('div', { class: 'headed' }, el('h3', {}, name), beside(group)) : el('h3', {}, name), el('ul', {}, group.map((p, i) =>
+    el('li', {}, el('button', { type: 'button', 'aria-label': name + (p[3] ? ', video ' : ', picture ') + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], ''), p[3] > 0 && el('span', { class: 'is-film' }, icon('play'))))))]));
+}
+/* Opens one of these pictures over the whole page. One without a day, such as that of an announcement, has only its name above it. */
+function viewer(all, little, load, part, more) {
+  const had = new Map(), title = titleOf;
   const large = p => { if (!had.has(p[0])) had.set(p[0], load(p[0]).catch(err => { had.delete(p[0]); throw err; })); return had.get(p[0]); };
-  function open(at) {
+  return function open(at) {
     const name = el('h2'), about = el('p'), acts = el('span'), stage = el('div', { class: 'large' });
     const arrow = (by, side, label) => el('button', { class: 'turn ' + side, type: 'button', 'aria-label': label, onclick: () => turn(by) }, icon(side));
     const before = arrow(-1, 'left', 'The picture before'), after = arrow(1, 'right', 'The next picture');
@@ -858,7 +913,7 @@ function gallery(pictures, little, load, part, more, beside) {
     function draw() {
       const p = all[at], first = little.held(p[0]), here = () => all[at] === p;
       name.textContent = title(p);
-      about.textContent = (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[4] ? ' by ' + p[4] : '');
+      about.textContent = p[2] ? (at + 1) + ' of ' + all.length + ', added on ' + dayText(p[2]) + (p[4] ? ' by ' + p[4] : '') : '';
       box.classList.toggle('film', p[3] > 0);
       acts.replaceChildren(...(more ? more(p, () => box.close()) : []));
       before.hidden = !all[at - 1];
@@ -910,9 +965,7 @@ function gallery(pictures, little, load, part, more, beside) {
     document.body.append(box);
     box.showModal();
     draw();
-  }
-  return el('div', { class: 'gallery' }, [...groups].map(([name, group]) => [beside ? el('div', { class: 'headed' }, el('h3', {}, name), beside(group)) : el('h3', {}, name), el('ul', {}, group.map((p, i) =>
-    el('li', {}, el('button', { type: 'button', 'aria-label': name + (p[3] ? ', video ' : ', picture ') + (i + 1) + ' of ' + group.length, onclick: () => open(all.indexOf(p)) }, little.of(p[0], ''), p[3] > 0 && el('span', { class: 'is-film' }, icon('play'))))))]));
+  };
 }
 
 /* ---------- Videos ----------
@@ -1719,6 +1772,11 @@ const shrink = file => opened(file, (img, w, h) => {
 
 /* The same for the gallery: { large, small }. The large copy keeps its shape, and the small one is cut to 4 by 3 for the list. */
 const forGallery = file => opened(file, twoCopies);
+/* A flyer has words from the top to the bottom, so its small copy shows all of it too */
+const forFlyer = file => opened(file, (img, w, h) => {
+  const by = Math.min(1, 320 / Math.max(w, h));
+  return { large: twoCopies(img, w, h).large, small: redrawn(img, 0, 0, w, h, Math.max(1, Math.round(w * by)), Math.max(1, Math.round(h * by))).toDataURL('image/jpeg', .65) };
+});
 function twoCopies(img, w, h) {
   const part = Math.min(w / 4, h / 3);
   for (const most of [1200, 1000, 820, 640]) {
@@ -1746,8 +1804,10 @@ function twoCopies(img, w, h) {
 .side nav .out { position: relative; margin-top: 13px; } /* the first of the two ways out */
 .side nav .out::before { content: ""; position: absolute; top: -8px; left: 4px; right: 4px; border-top: 1px solid rgba(255, 255, 255, .18); }
 .side nav .count { margin-left: auto; min-width: 25px; padding: 0 7px; border-radius: 13px; background: #d92d3a; font-size: 13.5px; line-height: 25px; text-align: center; }
-@media (max-height: 700px) { .side-brand { padding: 11px 12px 10px; } .side-brand svg { width: 49px; height: 54px; margin-bottom: 5px; } .side nav { padding: 10px 11px; } .side nav button { min-height: 40px; padding: 6px 15px; } }
-@media (max-height: 610px) { .side nav { gap: 2px; padding: 8px 11px; } .side nav button { min-height: 32px; padding: 3px 15px; font-size: 15.5px; } } /* both keep Sign out in sight on a small laptop */
+/* These keep Sign out in sight on a small laptop */
+@media (max-height: 800px) { .side nav { gap: 1px; } .side nav button { min-height: 40px; padding: 6px 15px; } }
+@media (max-height: 710px) { .side-brand { padding: 11px 12px 10px; } .side-brand svg { width: 49px; height: 54px; margin-bottom: 5px; } .side nav { padding: 10px 11px; } }
+@media (max-height: 660px) { .side nav { padding: 8px 11px; } .side nav button { min-height: 30px; padding: 3px 15px; font-size: 15.5px; } }
 .side-pic { flex: 1 1 96px; display: flex; align-items: flex-end; min-height: 0; margin-top: 4px; }
 .side-pic img { width: 100%; max-height: 100%; aspect-ratio: 1.7; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
 
@@ -1820,10 +1880,14 @@ function twoCopies(img, w, h) {
 #tip b { display: block; font-size: 16px; }
 
 .new li { display: flex; align-items: center; gap: 12px; }
-.new button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; background: none; border: 0; border-radius: 9px; text-align: left; }
-.new button:hover { background: var(--tint); }
+.new li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; background: none; border: 0; border-radius: 9px; text-align: left; }
+.new li button:hover { background: var(--tint); }
 .new strong { display: block; color: var(--ink); }
 .new .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.new .leaf { width: 50px; }
+.new .leaf i { font-size: 21px; line-height: 30px; }
+.new .leaf.news { height: 50px; }
+.new .soft { display: block; }
 
 /* Records */
 .list tbody tr { cursor: pointer; }
@@ -1916,6 +1980,17 @@ function twoCopies(img, w, h) {
 @media (min-width: 801px) { .payments .acts .btn { padding: 5px 12px; } .payments .acts .btn svg { display: block; } }
 .letter.lines { white-space: pre-line; }
 
+/* Announcements */
+.asks .grow > h3 { font-size: 18px; }
+.asks .grow > h3 .tag { margin: 0; }
+.asks.events li { align-items: flex-start; }
+.asks.events .grow { flex-basis: 290px; }
+.past-days { opacity: .94; }
+.past-days .leaf b { background: #7a7d99; }
+.flyer-box { align-items: center; }
+.flyer-box .small-picture { flex: none; width: 104px; border-radius: 8px; }
+.coming li + li { border-top: 1px solid var(--line); }
+
 /* Admins */
 .asks .grow > strong { margin-right: 9px; }
 .asks .tag { margin: 0 6px 3px 0; vertical-align: 1px; }
@@ -1939,12 +2014,13 @@ function twoCopies(img, w, h) {
   .sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sides > .stack { display: contents; }
   .sides .card { margin: 0; }
-  .sides .going { order: 1; grid-column: 1 / -1; }
-  .sides .received, .sides .new { order: 2; }
+  .sides .going { order: 2; grid-column: 1 / -1; }
+  .sides .received, .sides .new { order: 3; }
+  .sides .coming { order: 1; grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   .sides .card { grid-column: 1 / -1; }
-  .sides .received, .sides .work-bars { order: 1; }
+  .sides .received, .sides .work-bars { order: 2; }
 }
 .going, .going .asks > li { scroll-margin-top: 76px; }
 .going .grow { flex-basis: 180px; }
@@ -2075,6 +2151,10 @@ button.person:hover { background: var(--tint); }
   .profile { padding: 0 14px 18px; }
   .asks li { padding: 14px; }
   .asks .grow { flex-basis: 185px; } /* beside the face */
+  .asks.events li { gap: 10px 14px; }
+  .asks.events .row { gap: 8px; }
+  .asks.events .row .btn { padding-left: 9px; padding-right: 9px; } /* all three in one row */
+  .asks.events .grow { flex-basis: calc(100% - 72px); } /* beside the day */
   .asks .row { width: 100%; margin: 0; }
   .asks .row .btn { flex: 1 1 auto; }
   .asks .rights { flex: 1 1 100%; }
@@ -2117,7 +2197,7 @@ button.person:hover { background: var(--tint); }
   const L = DATA.lists, KEYS = L.keys, COLUMNS = KEYS.join(); /* sent with every question: the script says so when this page is out of date */
   const app = document.getElementById('app'), view = document.getElementById('view'), gate = document.getElementById('gate');
   /* people: the members. waiting: those who still wait for approval. gone: those who have been removed. byId holds all three. */
-  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], funds: [], requests: [], signIns: {}, admins: {}, superAdmin: '', off: new Set(), codes: new Set(), photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
+  const db = { people: [], waiting: [], gone: [], byId: new Map(), gifts: [], funds: [], events: [], requests: [], signIns: {}, admins: {}, superAdmin: '', off: new Set(), codes: new Set(), photos: new Set(), settings: {}, me: {}, seen: 0, sheet: '', at: 0 };
   let now = { view: 'dashboard', id: '' }, form = null, left = true; /* left: nobody is signed in, so nothing is kept or drawn */
 
   /* ---------- Asking the script ---------- */
@@ -2196,14 +2276,14 @@ button.person:hover { background: var(--tint); }
   function take(r) {
     if (left) return;
     faces.clear(); /* people may have changed theirs */
-    Object.assign(db, { gifts: r.gifts, funds: r.funds || [], requests: r.requests, signIns: r.signIns, admins: r.admins, superAdmin: r.superAdmin, off: new Set(r.offList), codes: new Set(r.codes), photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
+    Object.assign(db, { gifts: r.gifts, funds: r.funds || [], events: r.events || [], requests: r.requests, signIns: r.signIns, admins: r.admins, superAdmin: r.superAdmin, off: new Set(r.offList), codes: new Set(r.codes), photos: new Set(r.photos), settings: r.settings, me: r.me, seen: r.seen, sheet: r.sheet, at: Date.now() });
     setPeople(r.people); /* who is off the list must be known first */
     drawHead();
   }
 
   /* ---------- Frame ---------- */
   const toContact = () => now.view === 'engagement' || db.people.some(p => !hasPassword(p) || isDue(p) || p.check); /* with nobody in its lists, Engagement is not in the menu */
-  const MENU = [['dashboard', 'Dashboard', 'home'], ['records', 'Alumni Records', 'users'], ['approvals', 'Approvals', 'shield'], ['add', 'Add Alumni', 'adduser', edits], ['gifts', 'Contributions', 'money'], ['gallery', 'Gallery', 'image'],
+  const MENU = [['dashboard', 'Dashboard', 'home'], ['records', 'Alumni Records', 'users'], ['approvals', 'Approvals', 'shield'], ['add', 'Add Alumni', 'adduser', edits], ['gifts', 'Contributions', 'money'], ['events', 'Announcements', 'horn'], ['gallery', 'Gallery', 'image'],
     ['reports', 'Reports & Analytics', 'chart'], ['engagement', 'Engagement', 'pulse', toContact], ['settings', 'Settings', 'gear', main], ['admins', 'Admins', 'key', main]]; /* the last one: when it is in the menu */
   const toAnswer = () => db.waiting.length + db.requests.length;
   const whatWaits = () => [db.waiting.length > 0 && plural(db.waiting.length, 'new person', 'new people'), db.requests.length > 0 && plural(db.requests.length, 'forgotten password')].filter(Boolean).join(' and ');
@@ -2287,7 +2367,7 @@ button.person:hover { background: var(--tint); }
     faces.clear();
     little.clear();
     forgetVideos();
-    Object.assign(db, { gifts: [], funds: [], requests: [], signIns: {}, admins: {}, superAdmin: '', off: new Set(), codes: new Set(), photos: new Set(), me: {}, at: 0 });
+    Object.assign(db, { gifts: [], funds: [], events: [], requests: [], signIns: {}, admins: {}, superAdmin: '', off: new Set(), codes: new Set(), photos: new Set(), me: {}, at: 0 });
     document.querySelectorAll('.drop, #tip, #toast').forEach(e => e.remove()); /* a message at the bottom can hold a name too */
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     greet.clear();
@@ -2449,7 +2529,7 @@ button.person:hover { background: var(--tint); }
 
   /* ---------- Moving around ---------- */
   const history = window.google && google.script.history;
-  const VIEWS = { dashboard, records, approvals, add, gifts, gallery: pictures, reports, engagement, settings, admins, person, edit, removed };
+  const VIEWS = { dashboard, records, approvals, add, gifts, events, gallery: pictures, reports, engagement, settings, admins, person, edit, removed };
   const mark = () => history.push(now, null, now.view + (now.id ? '-' + now.id : ''));
   async function go(where, id, quietly) {
     if (form && form.isChanged() && !await leaveIt()) { if (quietly) mark(); return; }
@@ -2591,6 +2671,9 @@ button.person:hover { background: var(--tint); }
       going.length ? el('ul', { class: 'asks' }, going.map((g, i) => ongoing(g, i < 2))) : el('p', { class: 'note' }, 'None is open now. ' + (edits() ? 'Start one for a funeral, a wedding, the welfare or a school project, and you see here' : 'When one is started, you see here') + ' who has paid and who has not.'));
     /* The side: how many have paid for each open contribution and how many have not, all to one scale; and who has work */
     const most = Math.max(1, ...going.map(g => Math.max(g.paid.length, g.unpaid.length))), work = byStatus(all), jobs = ['Employed', 'Self-employed', 'Unemployed'];
+    /* What comes next, right after the money */
+    const news = comingUp(db.events), next = news.length > 0 && el('section', { class: 'card new coming' }, el('h2', {}, 'Announcements'), el('ul', {}, news.slice(0, 3).map(e => el('li', {}, el('button', { type: 'button', onclick: () => go('events') }, leaf(e.day),
+      el('span', { class: 'grow' }, el('strong', {}, e.name), el('span', { class: 'soft' }, e.day && whenShown(e), e.day && e.place && ', ', e.place || (!e.day && e.about.slice(0, 90)))))))), news.length > 3 && button('plain', '', 'See all ' + num(news.length), () => go('events')));
     const others = work.filter(r => r[1] && !jobs.includes(r[0])).map(r => (r[0] === 'Student' ? plural(r[1], 'student') : num(r[1]) + ' ' + r[0].toLowerCase()));
     const show = i => { const li = board.querySelectorAll('.asks > li')[i], closed = li.querySelector(':scope > .btn'); if (closed) closed.click(); li.scrollIntoView({ behavior: 'smooth' }); };
     const paidBars = going.length > 0 && el('section', { class: 'card paid-bars' }, el('h2', {}, 'Paid and Unpaid'), el('div', { class: 'groups' }, going.map((g, i) => el('div', { role: 'group', 'aria-label': g.f.name },
@@ -2610,7 +2693,7 @@ button.person:hover { background: var(--tint); }
         el('div', { class: 'row', style: 'justify-content:center' }, home() && button('', 'copy', 'Copy the registration link', () => copy(joinLink(), 'Registration link copied')), edits() && button('main', 'plus', 'Add Alumni', () => go('add')))),
       el('div', { class: 'sides' },
         el('div', { class: 'stack' }, board, el('section', { class: 'card received' }, el('h2', {}, 'Contributions Received'), projects.size ? lyingBars([...projects].sort((a, b) => b[1] - a[1]), cash, 5) : el('p', { class: 'soft' }, 'No payment has been recorded yet.'))),
-        el('div', { class: 'stack' }, paidBars, workBars, n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
+        el('div', { class: 'stack' }, paidBars, next, workBars, n > 0 && el('section', { class: 'card new' }, el('h2', {}, 'Newest Alumni'), el('ul', {}, all.slice(0, 5).map(p => el('li', {}, el('button', { type: 'button', onclick: () => go('person', p.id) }, faceOf(p),
           el('span', { class: 'grow' }, el('strong', {}, p.name), el('span', { class: 'soft' }, [p.year, position(p)].filter(Boolean).join(', '))), el('span', { class: 'soft' }, since(p.first))))))))),
     ];
   }
@@ -2937,7 +3020,10 @@ button.person:hover { background: var(--tint); }
   function shareFund(f, fresh) {
     const text = ['*' + f.name + '*', f.about, [f.each > 0 && 'Amount: ' + cash(f.each) + ' each', f.pay && 'How to pay: ' + f.pay, f.ends && 'Last day: ' + dayText(f.ends)].filter(Boolean).join('\n'),
       home() && db.settings.showGifts && 'You also find it on the alumni page: ' + home()].filter(Boolean).join('\n\n');
-    const box = popup(fresh ? 'The Contribution Has Started' : 'Tell the Group', [el('p', { class: 'say' }, fresh && db.settings.showGifts ? 'Everybody sees it when they sign in. You can also send this message to your WhatsApp group.' : 'You can send this message to your WhatsApp group.'),
+    tellGroup(fresh && 'The Contribution Has Started', fresh && db.settings.showGifts, text);
+  }
+  function tellGroup(title, seen, text) {
+    const box = popup(title || 'Tell the Group', [el('p', { class: 'say' }, seen ? 'Everybody sees it when they sign in. You can also send this message to your WhatsApp group.' : 'You can send this message to your WhatsApp group.'),
       el('p', { class: 'letter lines' }, text), el('div', { class: 'row under-letter' }, link(whatsApp('', text), 'btn', icon('chat'), 'WhatsApp'), button('', 'copy', 'Copy', () => copy(text)))], button('main', '', 'Done', () => box.close()));
   }
 
@@ -3071,6 +3157,74 @@ button.person:hover { background: var(--tint); }
     const here = now;
     db.gifts = await call('staffGiftRemove', { n: g.n, was: g.was });
     toast('Payment deleted');
+    if (now === here) draw();
+  });
+
+  /* ---------- Announcements ----------  Everybody sees them on their page. An event leaves it by itself when its day has passed. */
+  const TIMES = Array.from({ length: 40 }, (_, i) => { const h = 4 + Math.floor(i / 2); return (h % 12 || 12) + (i % 2 ? ':30' : ':00') + (h < 12 ? ' am' : ' pm'); }); /* every half hour, from 4 in the morning */
+  function events() {
+    const ahead = comingUp(db.events), past = db.events.filter(isOver).sort(byDay).reverse(), older = el('ul', { class: 'asks events past-days' });
+    const item = e => eventItem(e, little, id => call('staffLarge', id), el('div', { class: 'row' }, !isOver(e) && button('', 'chat', 'Share', () => shareEvent(e)), edits() && [editing(e.name, () => eventForm(e)), button('danger', 'bin', 'Delete', () => removeEvent(e), { 'aria-label': 'Delete ' + e.name })]));
+    const rest = past.length > 5 && el('div', { class: 'pager' }, button('plain', '', 'Show all ' + num(past.length), () => { rest.remove(); older.replaceChildren(...past.map(item)); }));
+    older.replaceChildren(...past.slice(0, 5).map(item));
+    return [
+      el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('horn'), 'Announcements'), edits() && button('main', 'plus', 'New announcement', () => eventForm())),
+        el('p', { class: 'note' }, ahead.length ? 'Everybody sees these on their page when they sign in. An event goes away by itself when its day has passed.'
+          : 'Nothing is announced now. ' + (edits() ? 'Post a meeting, a funeral, a reunion or other news here, and everybody sees it on their page when they sign in.' : 'When an admin posts something, everybody sees it on their page when they sign in.')),
+        ahead.length > 0 && el('ul', { class: 'asks events' }, ahead.map(item))),
+      past.length > 0 && el('section', { class: 'card' }, el('div', { class: 'title' }, el('h2', {}, icon('clock'), 'Past events')), el('p', { class: 'note' }, 'Members do not see these any more.'), older, rest),
+    ];
+  }
+
+  function eventForm(e = {}) {
+    const had = Boolean(e.n), name = el('input', { class: 'in', id: 'e-name', type: 'text', maxlength: 80, autocomplete: 'off', value: e.name || '' }), place = el('input', { class: 'in', id: 'e-place', type: 'text', maxlength: 120, autocomplete: 'off', value: e.place || '' });
+    const day = dateBox('e-day', 'Date', thisYear + 2, thisYear, true), time = el('select', { class: 'in', id: 'e-time' }, option('', 'Select'), options(TIMES.concat(e.time && !TIMES.includes(e.time) ? e.time : [])));
+    const about = el('textarea', { class: 'in', id: 'e-about', maxlength: 1000, rows: 4 }), wrong = el('p', { class: 'problem', style: 'margin:14px 0 0', role: 'alert', hidden: true }), say = text => { wrong.textContent = text; wrong.hidden = !text; };
+    day.set(e.day || '');
+    time.value = e.time || '';
+    about.value = e.about || '';
+    /* The picture. "sent" is what goes to the script: nothing while it stays as it is, both copies of a new one, or '' when it goes. */
+    let sent;
+    const file = el('input', { type: 'file', id: 'e-file', accept: 'image/*', hidden: true }), pick = button('', 'image', 'Choose a picture', () => file.click(), { id: 'e-flyer' }), shown = el('div', { class: 'row flyer-box' });
+    const drop = button('plain', '', 'Remove', () => { sent = e.flyer ? '' : undefined; drawFlyer(); });
+    const drawFlyer = () => {
+      const there = sent ? smallPicture('', sent.small) : sent === undefined && e.flyer && little.of(e.flyer, '');
+      pick.lastChild.textContent = there ? 'Another picture' : 'Choose a picture';
+      shown.replaceChildren(...[there, pick, there && drop, file].filter(Boolean));
+    };
+    file.onchange = async () => {
+      const one = file.files[0];
+      if (!one) return;
+      say('');
+      try { sent = await busy(pick, () => forFlyer(one)); } catch (err) { say(err.message); }
+      file.value = '';
+      drawFlyer();
+    };
+    drawFlyer();
+    const save = button('main', 'check', had ? 'Save' : 'Post', async () => {
+      const at = day.get(), [problem, spot] = !name.value.trim() ? ['Please give it a heading.', name] : at && day.says(at) ? [day.says(at), day.at()] : at && at < today() && at !== e.day ? ['This day has passed already.', day.at()] : time.value && !at ? ['Please choose the date too.', day.at()] : [];
+      say(problem || '');
+      if (problem) { spot.focus(); return; }
+      try {
+        db.events = await busy(save, () => call('staffEvent', { n: e.n, was: e.was, event: { name: name.value.trim(), day: at, time: time.value, place: place.value.trim(), about: about.value.trim() }, flyer: sent }));
+        box.close();
+        draw();
+        if (had) toast('Announcement changed'); else shareEvent(db.events[db.events.length - 1], true);
+      } catch (err) { say(err.message); }
+    });
+    const box = popup(had ? 'Change Announcement' : 'New Announcement', el('div', { class: 'gift-form' }, el('div', { class: 'grid' },
+      boxed('e-name', 'Heading', name, { size: 'whole', hint: 'For example End of Year Meeting.' }),
+      boxed('e-day', 'Date', day.node, { size: 'long', free: true }), boxed('e-time', 'Time', time, { size: 'third', free: true }),
+      boxed('e-place', 'Place', place, { size: 'whole', free: true }), boxed('e-about', 'Message', about, { size: 'whole', free: true }),
+      boxed('e-flyer', 'Picture or flyer', shown, { size: 'whole', free: true })), el('p', { class: 'hint', style: 'margin-top:14px' }, 'An event goes away by itself when its day has passed. Without a date it stays until you delete it.'), wrong),
+    [had && button('danger', 'bin', 'Delete', () => { box.close(); removeEvent(e); }), button('', '', 'Cancel', () => box.close()), save]);
+    name.focus();
+  }
+  const shareEvent = (e, fresh) => tellGroup(fresh && 'The Announcement Is Posted', fresh, [['*' + e.name + '*', whenLine(e), e.place].filter(Boolean).join('\n'), e.about, home() && 'You also find it on the alumni page: ' + home()].filter(Boolean).join('\n\n'));
+  const removeEvent = e => ask('Delete this announcement?', e.name + ' disappears' + (isOver(e) ? '' : ', also from the pages of the members') + '. This cannot be undone.', 'Delete', async () => {
+    const here = now;
+    db.events = await call('staffEventRemove', { n: e.n, was: e.was });
+    toast('Announcement deleted');
     if (now === here) draw();
   });
 
@@ -3229,7 +3383,7 @@ button.person:hover { background: var(--tint); }
   }
 
   /* ---------- Admins ---------- */
-  const MAY = { [FIRST]: 'Can view and edit: sees every detail, adds, changes and removes people, approves new ones, records contributions and looks after the gallery.', [SECOND]: 'Can only view: sees every detail of everybody and all the money, but cannot change anything.',
+  const MAY = { [FIRST]: 'Can view and edit: sees every detail, adds, changes and removes people, approves new ones, records contributions, posts announcements and looks after the gallery.', [SECOND]: 'Can only view: sees every detail of everybody and all the money, but cannot change anything.',
     [MAIN]: 'Can view and edit like a first admin, and also chooses the admins and changes the settings.' }, RIGHTS = Object.keys(MAY), SHORT = { [FIRST]: 'view and edit', [SECOND]: 'view only', [MAIN]: 'full control' };
   const kindOf = p => 'a ' + roleOf(p).toLowerCase(), changed = p => toast(p.name + ' is now ' + kindOf(p) + ': ' + SHORT[roleOf(p)]);
   const adminMessage = p => hello(p) + 'You are now ' + kindOf(p) + ' of the alumni records' + ({ [FIRST]: ': you can see and change them', [SECOND]: ': you can see everything, but not change it' }[roleOf(p)] || '') + '. ' + (hasPassword(p) || !passwordLink(p) ? 'Sign in as usual at ' + home() + ' and press Admin.' : 'First choose a password here: ' + passwordLink(p) + ' You are then signed in. Press Admin.') + (db.settings.code && !db.codes.has(p.id) ? ' The page then helps you to set up two-step sign-in with your phone.' : '');
