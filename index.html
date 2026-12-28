@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xXW6GzqMGuO4llPl6fbxS54lzrRDwhxQP6q2u64HUM8=' 'sha256-aWk/8J5DJeXdMWscYS7vuvN7ZFWSwOXDoqvw7Ngvd3o=' 'sha256-TAHpDsBrtlKnS4XR/1y7dYMwZYQ7eq9Gi7V0P61Pzs4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xXW6GzqMGuO4llPl6fbxS54lzrRDwhxQP6q2u64HUM8=' 'sha256-ezhv4AshJjgxk6nOKXbl8Dv29ep08HdIsP+DVhk/3TM=' 'sha256-dPfdrty/nG9I9JSg4/QhYodtx8TR0wMvZckZJCs0/50='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="version" content="05b8af34fceb">
+<meta name="version" content="f8ac04bee3f9">
 <meta name="theme-color" content="#0a1a66">
 <meta name="description" content="Connecting graduates. Tracking success. Building futures.">
 <meta property="og:type" content="website">
@@ -1520,7 +1520,7 @@ function wizard(set) {
 
   const names = { autocapitalize: 'words' };
   const pages = [
-    [!staff && el('p', { class: 'field whole soft' }, 'Only the boxes marked ', el('span', { class: 'req' }, '*'), ' must be filled in. Other alumni see your name, current position, phone number and photo. The rest is for the admins only.'),
+    [!staff && el('p', { class: 'field whole soft' }, 'Only the boxes marked ', el('span', { class: 'req' }, '*'), ' must be filled in. ', set.unseen ? 'Other alumni do not see you.' : 'Other alumni see your name, current position, phone number and photo. The rest is for the admins only.'),
       text('name', 'Full Name', { hint: fresh ? 'As in the school\'s records. Add your present name in brackets if it has changed.' : '', more: { autocomplete: 'name', autocapitalize: 'words' } }),
       pick('year', 'Year of Completion', yearsDown(thisYear, 1930), { size: 'quarter' }), pick('gender', 'Gender', L.genders, { size: 'quarter' }),
       phoneBox('phone', 'Phone Number', { hint: fresh ? 'You will sign in with this number.' : staff ? '' : 'You sign in with this number or your email.' }),
@@ -2058,6 +2058,7 @@ function twoCopies(img, w, h) {
 
   /* ---------- My Account: people look after it themselves ---------- */
   const redraw = () => { if (me) home('me'); };
+  const unseen = () => me.listed === false; /* an admin has hidden me, or I only look after the records */
 
   function myAccount() {
     const p = me.mine;
@@ -2083,12 +2084,12 @@ function twoCopies(img, w, h) {
         el('div', { class: 'inside' },
           el('div', { class: 'id-card' }, el('div', { class: 'my-face' }, face(me.name, me.photo), change, file),
             el('div', {}, el('h2', {}, me.name), el('p', { class: 'id' }, 'ID ' + me.id + (me.updated ? ', last updated on ' + dateText(new Date(me.updated)) : '')), ways(p))),
-          el('p', { class: 'soft', style: 'padding-bottom:16px' }, 'Other alumni see your name, current position, phone number and photo. The rest is for you and the admins only.'),
+          el('p', { class: 'soft', style: 'padding-bottom:16px' }, unseen() ? 'You are not in the alumni list: other alumni do not see you.' : 'Other alumni see your name, current position, phone number and photo. The rest is for you and the admins only.'),
           el('div', { class: 'halves' }, groups(p))));
   }
 
   function editMine() {
-    const form = wizard({ lists: DATA.lists, mode: 'update', person: me.mine, photo: me.photo, title: 'Edit My Details', text: 'Change what is out of date, then press Save.', cancel: redraw,
+    const form = wizard({ lists: DATA.lists, mode: 'update', person: me.mine, photo: me.photo, unseen: unseen(), title: 'Edit My Details', text: 'Change what is out of date, then press Save.', cancel: redraw,
       save: (answers, photo) => {
         const send = secret => mine('publicSave', { token, answers, photo, secret });
         return 'phone' in answers || 'email' in answers ? passwordAgain('You sign in with your phone number or email. To change them, please give your password.', DATA.salt, send) : send();
